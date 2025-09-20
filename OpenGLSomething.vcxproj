@@ -113,7 +113,7 @@
       <ConformanceMode>true</ConformanceMode>
       <LanguageStandard>stdcpp20</LanguageStandard>
       <FavorSizeOrSpeed>Speed</FavorSizeOrSpeed>
-      <AdditionalIncludeDirectories>D:\dfgslzf\OpenGLSomething\packages\epsitec-vld.2.5.1.1\lib\native\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>D:\dfgslzf\OpenGLSomething;D:\dfgslzf\OpenGLSomething\packages\epsitec-vld.2.5.1.1\lib\native\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
     </ClCompile>
     <Link>
       <SubSystem>Console</SubSystem>
@@ -135,7 +135,7 @@
       <LanguageStandard>stdcpp20</LanguageStandard>
       <FavorSizeOrSpeed>Speed</FavorSizeOrSpeed>
       <WholeProgramOptimization>false</WholeProgramOptimization>
-      <AdditionalIncludeDirectories>D:\dfgslzf\OpenGLSomething\packages\epsitec-vld.2.5.1.1\lib\native\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>D:\dfgslzf\OpenGLSomething;D:\dfgslzf\OpenGLSomething\packages\epsitec-vld.2.5.1.1\lib\native\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
     </ClCompile>
     <Link>
       <SubSystem>Console</SubSystem>
@@ -172,9 +172,14 @@
     <ClCompile Include="Main.cpp" />
     <ClCompile Include="renderer\Mesh.cpp" />
     <ClCompile Include="renderer\Renderer.cpp" />
-    <ClCompile Include="world\Block.cpp" />
-    <ClCompile Include="world\Chunk.cpp" />
-    <ClCompile Include="world\PerlinNoize.h" />
+    <ClCompile Include="world\block\BlockMeshGenerator.cpp" />
+    <ClCompile Include="world\chunk\Chunk.cpp" />
+    <ClCompile Include="world\chunk\ChunkGenerator.cpp" />
+    <ClCompile Include="world\chunk\ChunkMeshGenerator.cpp" />
+    <ClCompile Include="world\chunk\math\PerlinNoize.h" />
+    <ClCompile Include="world\World.cpp" />
+    <ClCompile Include="world\WorldMeshGenerator.cpp" />
+    <ClCompile Include="world\WorldUpdater.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="core\Game.h" />
@@ -199,9 +204,14 @@
     <ClInclude Include="renderer\Mesh.h" />
     <ClInclude Include="renderer\Renderer.h" />
     <ClInclude Include="renderer\Shader.h" />
-    <ClInclude Include="world\Block.h" />
-    <ClInclude Include="world\Chunk.h" />
+    <ClInclude Include="world\block\Block.h" />
+    <ClInclude Include="world\block\BlockMeshGenerator.h" />
+    <ClInclude Include="world\chunk\Chunk.h" />
+    <ClInclude Include="world\chunk\ChunkGenerator.h" />
+    <ClInclude Include="world\chunk\ChunkMeshGenerator.h" />
     <ClInclude Include="world\World.h" />
+    <ClInclude Include="world\WorldMeshGenerator.h" />
+    <ClInclude Include="world\WorldUpdater.h" />
   </ItemGroup>
   <ItemGroup>
     <Natvis Include="imgui\imgui.natvis" />

@@ -1,11 +1,13 @@
 #include "Block.h"
+#include "BlockMeshGenerator.h"
 
-std::vector<Vertex> BlockMeshFactory::cubeVertices;
-std::vector<unsigned int> BlockMeshFactory::cubeIndices;
+std::vector<Vertex> BlockMeshGenerator::cubeVertices;
+std::vector<unsigned int> BlockMeshGenerator::cubeIndices;
 
-BlockMeshFactory::BlockMeshFactory()
+BlockMeshGenerator::BlockMeshGenerator()
 {
-    cubeVertices = {
+    cubeVertices =
+    {
         // Back face (face 0) - нормаль (0,0,-1)
         {{-0.5f, -0.5f, -0.5f}, {0.0f, 0.0f, -1.0f}, {0.0f, 0.0f}, {1.0f, 0.0f, 0.0f}, {0.0f, 1.0f, 0.0f}}, // 0
         {{ 0.5f, -0.5f, -0.5f}, {0.0f, 0.0f, -1.0f}, {0.0f, 0.0625f}, {1.0f, 0.0f, 0.0f}, {0.0f, 1.0f, 0.0f}}, // 1
@@ -40,7 +42,8 @@ BlockMeshFactory::BlockMeshFactory()
         {{-0.5f,  0.5f, -0.5f}, {0.0f, 1.0f, 0.0f}, {0.0f, 0.0f}, {1.0f, 0.0f, 0.0f}, {0.0f, 0.0f, 1.0f}}, // 20
         {{ 0.5f,  0.5f, -0.5f}, {0.0f, 1.0f, 0.0f}, {0.0f, 0.0625f}, {1.0f, 0.0f, 0.0f}, {0.0f, 0.0f, 1.0f}}, // 21
         {{ 0.5f,  0.5f,  0.5f}, {0.0f, 1.0f, 0.0f}, {0.0625f, 0.0625f}, {1.0f, 0.0f, 0.0f}, {0.0f, 0.0f, 1.0f}}, // 22
-        {{-0.5f,  0.5f,  0.5f}, {0.0f, 1.0f, 0.0f}, {0.0625f, 0.0f}, {1.0f, 0.0f, 0.0f}, {0.0f, 0.0f, 1.0f}} };
+        {{-0.5f,  0.5f,  0.5f}, {0.0f, 1.0f, 0.0f}, {0.0625f, 0.0f}, {1.0f, 0.0f, 0.0f}, {0.0f, 0.0f, 1.0f}}
+    };
 
     cubeIndices = {
         0, 1, 2,  0, 2, 3,
@@ -52,44 +55,44 @@ BlockMeshFactory::BlockMeshFactory()
     };;
 }
 
-Mesh BlockMeshFactory::GetBlockMesh(const Block& block)
+Mesh BlockMeshGenerator::GetBlockMesh(const Block& block)
 {
     // WIP
     if (cubeIndices.empty())
     {
-        BlockMeshFactory();
+        BlockMeshGenerator();
     }
     Mesh newMesh;
     std::vector<Vertex> blockVertices;
     switch (block.type)
     {
-        case BlockType::Cube:
-        {
-            blockVertices = cubeVertices;
-            ApplyTextures(block, blockVertices);
-            newMesh.Create(blockVertices, cubeIndices);
-            return newMesh;
-            break;
-        }
-        case BlockType::HalfCube:
-        {
-            //
-        }
-        case BlockType::Plant:
-        {
-            //
-        }
-        case BlockType::Air:
-        {
-            break;
-        }
-        default:
-            break;
+    case BlockType::Cube:
+    {
+        blockVertices = cubeVertices;
+        ApplyTextures(block, blockVertices);
+        newMesh.Create(blockVertices, cubeIndices);
+        return newMesh;
+        break;
+    }
+    case BlockType::HalfCube:
+    {
+        //
+    }
+    case BlockType::Plant:
+    {
+        //
+    }
+    case BlockType::Air:
+    {
+        break;
+    }
+    default:
+        break;
     }
     return newMesh;
 }
 
-void BlockMeshFactory::ApplyTextures(const Block& block, std::vector<Vertex>& vertices)
+void BlockMeshGenerator::ApplyTextures(const Block& block, std::vector<Vertex>& vertices)
 {
     // пока упрощенная версия по понятным причинам
     switch (block.id)
@@ -112,8 +115,8 @@ void BlockMeshFactory::ApplyTextures(const Block& block, std::vector<Vertex>& ve
         SetFaceTextureCoordinates(vertices, 3, 2, 0);
         SetFaceTextureCoordinates(vertices, 4, 2, 0);
         SetFaceTextureCoordinates(vertices, 5, 2, 0);
-         SetFaceTextureCoordinates(vertices, 4, 2, 0);
-         break;
+        SetFaceTextureCoordinates(vertices, 4, 2, 0);
+        break;
     }
     case 3:
     {
@@ -128,7 +131,7 @@ void BlockMeshFactory::ApplyTextures(const Block& block, std::vector<Vertex>& ve
     }
 }
 
-void BlockMeshFactory::SetFaceTextureCoordinates(std::vector<Vertex>& vertices, int faceIndex, int texX, int texY)
+void BlockMeshGenerator::SetFaceTextureCoordinates(std::vector<Vertex>& vertices, int faceIndex, int texX, int texY)
 // Индексация граней куба:
 // 0 - Back face (задняя грань, z = -0.5f) - нормаль (0,0,-1)
 // 1 - Front face (передняя грань, z = 0.5f) - нормаль (0,0,1)  
@@ -151,9 +154,9 @@ void BlockMeshFactory::SetFaceTextureCoordinates(std::vector<Vertex>& vertices, 
 
     const float tileSize = 1.0f / 16.0f;
     const float offsetX = texX * tileSize;
-    const float offsetY = (texY) * tileSize;
+    const float offsetY = (texY)*tileSize;
 
-    const float uMin = offsetX ;
+    const float uMin = offsetX;
     const float uMax = offsetX + tileSize;
     const float vMin = offsetY;
     const float vMax = offsetY + tileSize;
@@ -199,9 +202,9 @@ void BlockMeshFactory::SetFaceTextureCoordinates(std::vector<Vertex>& vertices, 
         vertices[baseIndex + 3].texCoords = glm::vec2(uMax, vMax);
         vertices[baseIndex + 0].texCoords = glm::vec2(uMin, vMax);
         break;
-     
+
     }
-    
+
 }
 
 
