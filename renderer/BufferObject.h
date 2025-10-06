@@ -13,12 +13,12 @@
 #include <vector>
 #include <stdexcept>
 
-enum BufferType {
+enum class BufferType {
     ArrayBuffer = GL_ARRAY_BUFFER,
     ElementBuffer = GL_ELEMENT_ARRAY_BUFFER
 };
 
-enum DrawMode : int {
+enum class DrawMode : int {
     STATIC = GL_STATIC_DRAW,
     DYNAMIC = GL_DYNAMIC_DRAW,
     STREAM = GL_STREAM_DRAW

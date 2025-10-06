@@ -71,6 +71,7 @@ void Game::Run()
     auto worldUpdateLoop = std::thread(&Game::WorldUpdateLoop, this);
     MainLoop();
     worldUpdateLoop.join();
+    Cleanup();
 }
 
 static bool show_demo_window = true;
@@ -218,9 +219,7 @@ void Game::WorldUpdateLoop()
 {
     while (running)
     {
-       // world.updateChunks(m_camera->Position.x / 16.0f, m_camera->Position.z / 16.0f);
 
-      //  world.Initialise(m_camera->Position.x / 16.0f, rand());
         Sleep(1000);
     }
 }

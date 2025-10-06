@@ -93,9 +93,6 @@
     <ClCompile Include="world\World.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="world\WorldUpdater.cpp">
-      <Filter>Source Files</Filter>
-    </ClCompile>
     <ClCompile Include="world\WorldMeshGenerator.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
@@ -192,9 +189,6 @@
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="world\chunk\generation\ChunkGenerator.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
-    <ClInclude Include="world\WorldUpdater.h">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="world\WorldMeshGenerator.h">

@@ -54,7 +54,7 @@ private:
 	// временно тут 
 	void DoMovement();
 
-	Player player;
+	//Player player;
 	void Cleanup();
 private:
 	World world;
