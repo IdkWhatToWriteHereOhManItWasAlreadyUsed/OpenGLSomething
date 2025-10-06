@@ -21,8 +21,8 @@ Mesh::~Mesh()
 
 void Mesh::Create(const std::vector<Vertex>& verts, const std::vector<unsigned int>& inds)
 {
-    vertices = verts;
-    indices = inds;
+    m_vertices = verts;
+    m_indices = inds;
     SetupMesh();
 }
 
@@ -35,8 +35,8 @@ void Mesh::Destroy()
 
 void Mesh::SetupMesh()
 {
-    VBO->SetData(vertices, GL_STATIC_DRAW);
-    EBO->SetData(indices, GL_STATIC_DRAW);
+    VBO->SetData(m_vertices, GL_STATIC_DRAW);
+    EBO->SetData(m_indices, GL_STATIC_DRAW);
 
     VAO->Activate();
     VAO->AttachBuffer(VBO.get());
@@ -61,7 +61,7 @@ void Mesh::Unbind() const
 
 void Mesh::Draw()
 {
-    VAO->DrawElements(0, indices.size(), ElementType::UnsignedInt);
+    VAO->DrawElements(0, m_indices.size(), ElementType::UnsignedInt);
 }
 
 Mesh& Mesh::operator+=(const Mesh& other)
@@ -73,15 +73,21 @@ Mesh& Mesh::operator+=(const Mesh& other)
 // call setup after a sequence of this method's calls
 void Mesh::Append(const Mesh& other)
 {
-    if (other.vertices.empty() && other.indices.empty()) {
+    if (other.m_vertices.empty() && other.m_indices.empty()) {
         return;
     }
 
-    unsigned int vertexOffset = static_cast<unsigned int>(vertices.size());
+    unsigned int vertexOffset = static_cast<unsigned int>(m_vertices.size());
 
-    vertices.insert(vertices.end(), other.vertices.begin(), other.vertices.end());
+    m_vertices.insert(m_vertices.end(), other.m_vertices.begin(), other.m_vertices.end());
 
-    for (unsigned int index : other.indices) {
-        indices.push_back(index + vertexOffset);
+    for (unsigned int index : other.m_indices) {
+        m_indices.push_back(index + vertexOffset);
     }
+}
+
+void Mesh::ReserveMemory()
+{
+    m_vertices.reserve(120000);
+    m_indices.reserve(180000);
 }

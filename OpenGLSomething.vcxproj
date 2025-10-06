@@ -72,7 +72,7 @@
   </ImportGroup>
   <PropertyGroup Label="UserMacros" />
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
-    <LibraryPath>D:\dfgslzf\OpenGLSomething\packages\epsitec-vld.2.5.1.1\lib\native\address-model-64\lib;$(LibraryPath)</LibraryPath>
+    <LibraryPath>$(SolutionDir)\packages\epsitec-vld.2.5.1.1\lib\native\address-model-64\lib;$(LibraryPath)</LibraryPath>
     <IncludePath>$(VC_SourcePath);$(IncludePath)</IncludePath>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
@@ -114,7 +114,7 @@
       <ConformanceMode>true</ConformanceMode>
       <LanguageStandard>stdcpp20</LanguageStandard>
       <FavorSizeOrSpeed>Speed</FavorSizeOrSpeed>
-      <AdditionalIncludeDirectories>D:\dfgslzf\OpenGLSomething;D:\dfgslzf\OpenGLSomething\packages\epsitec-vld.2.5.1.1\lib\native\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>$(SolutionDir);$(SolutionDir)\packages\epsitec-vld.2.5.1.1\lib\native\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
     </ClCompile>
     <Link>
       <SubSystem>Console</SubSystem>
@@ -174,10 +174,12 @@
     <ClCompile Include="renderer\Mesh.cpp" />
     <ClCompile Include="renderer\Renderer.cpp" />
     <ClCompile Include="world\block\BlockMeshGenerator.cpp" />
-    <ClCompile Include="world\chunk\Chunk.cpp" />
-    <ClCompile Include="world\chunk\ChunkGenerator.cpp" />
-    <ClCompile Include="world\chunk\ChunkMeshGenerator.cpp" />
-    <ClCompile Include="world\chunk\math\PerlinNoize.h" />
+    <ClCompile Include="world\chunk\generation\ChunkGenerator.cpp" />
+    <ClCompile Include="world\chunk\ChunkInstance.cpp" />
+    <ClCompile Include="world\chunk\math\PerlinNoise.cpp" />
+    <ClCompile Include="world\chunk\math\PerlinNoise.h" />
+    <ClCompile Include="world\chunk\model\Chunk.cpp" />
+    <ClCompile Include="world\chunk\rendering\ChunkMesh.cpp" />
     <ClCompile Include="world\World.cpp" />
     <ClCompile Include="world\WorldMeshGenerator.cpp" />
     <ClCompile Include="world\WorldUpdater.cpp" />
@@ -207,9 +209,10 @@
     <ClInclude Include="renderer\Shader.h" />
     <ClInclude Include="world\block\Block.h" />
     <ClInclude Include="world\block\BlockMeshGenerator.h" />
-    <ClInclude Include="world\chunk\Chunk.h" />
-    <ClInclude Include="world\chunk\ChunkGenerator.h" />
-    <ClInclude Include="world\chunk\ChunkMeshGenerator.h" />
+    <ClInclude Include="world\chunk\model\Chunk.h" />
+    <ClInclude Include="world\chunk\generation\ChunkGenerator.h" />
+    <ClInclude Include="world\chunk\ChunkInstance.h" />
+    <ClInclude Include="world\chunk\rendering\ChunkMesh.h" />
     <ClInclude Include="world\World.h" />
     <ClInclude Include="world\WorldMeshGenerator.h" />
     <ClInclude Include="world\WorldUpdater.h" />

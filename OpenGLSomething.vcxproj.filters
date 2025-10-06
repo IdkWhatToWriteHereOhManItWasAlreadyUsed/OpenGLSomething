@@ -78,10 +78,7 @@
     <ClCompile Include="core\InputManager.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="world\chunk\Chunk.cpp">
-      <Filter>Source Files</Filter>
-    </ClCompile>
-    <ClCompile Include="world\chunk\math\PerlinNoize.h">
+    <ClCompile Include="world\chunk\math\PerlinNoise.h">
       <Filter>Source Files</Filter>
     </ClCompile>
     <ClCompile Include="player\Player.cpp">
@@ -90,7 +87,7 @@
     <ClCompile Include="world\block\BlockMeshGenerator.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="world\chunk\ChunkGenerator.cpp">
+    <ClCompile Include="world\chunk\generation\ChunkGenerator.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
     <ClCompile Include="world\World.cpp">
@@ -102,7 +99,16 @@
     <ClCompile Include="world\WorldMeshGenerator.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="world\chunk\ChunkMeshGenerator.cpp">
+    <ClCompile Include="world\chunk\math\PerlinNoise.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="world\chunk\ChunkInstance.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="world\chunk\model\Chunk.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="world\chunk\rendering\ChunkMesh.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
   </ItemGroup>
@@ -170,7 +176,7 @@
     <ClInclude Include="core\InputManager.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="world\chunk\Chunk.h">
+    <ClInclude Include="world\chunk\model\Chunk.h">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="world\block\Block.h">
@@ -185,7 +191,7 @@
     <ClInclude Include="world\block\BlockMeshGenerator.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="world\chunk\ChunkGenerator.h">
+    <ClInclude Include="world\chunk\generation\ChunkGenerator.h">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="world\WorldUpdater.h">
@@ -194,7 +200,10 @@
     <ClInclude Include="world\WorldMeshGenerator.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="world\chunk\ChunkMeshGenerator.h">
+    <ClInclude Include="world\chunk\ChunkInstance.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="world\chunk\rendering\ChunkMesh.h">
       <Filter>Header Files</Filter>
     </ClInclude>
   </ItemGroup>

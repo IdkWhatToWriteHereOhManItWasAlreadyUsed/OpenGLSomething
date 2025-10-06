@@ -1,6 +1,6 @@
 #pragma once
 
-#include "Chunk.h"
+#include "../world/chunk/Chunk.h"
 #include "../player/Player.h"
 #include <unordered_map>
 #include <vector>

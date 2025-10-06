@@ -1,4 +1,3 @@
-#include "Block.h"
 #include "BlockMeshGenerator.h"
 
 std::vector<Vertex> BlockMeshGenerator::cubeVertices;
@@ -206,41 +205,3 @@ void BlockMeshGenerator::SetFaceTextureCoordinates(std::vector<Vertex>& vertices
     }
 
 }
-
-
-
-/*
-void BlockMeshFactory::SetTextureCoordinates(std::vector<Vertex>& vertices, int texX, int texY)
-{
-    // ѕроверка корректности параметров
-    if (texX < 0 || texX > 15 || texY < 0 || texY > 15) {
-        std::cerr << "Texture coordinates out of range (0-15)" << std::endl;
-        return;
-    }
-
-    // –азмер одного квадрата в текстурных координатах (1/16 = 0.0625)
-    const float tileSize = 1.0f / 16.0f;
-
-    // —мещение дл€ выбранного квадрата
-    const float offsetX = texX * tileSize;
-    const float offsetY = (15 - texY) * tileSize; // OpenGL переворачивает Y координату
-
-    // Ѕазовые текстурные координаты дл€ одного квадрата
-    glm::vec2 baseTexCoords[4] = {
-        glm::vec2(0.0f, 0.0f),     // bottom-left
-        glm::vec2(0.0f, tileSize), // top-left
-        glm::vec2(tileSize, tileSize), // top-right
-        glm::vec2(tileSize, 0.0f)  // bottom-right
-    };
-
-    // ќбновл€ем текстурные координаты дл€ всех вершин
-    for (size_t i = 0; i < vertices.size(); i++) {
-        // ќпредел€ем, какой тип вершины (по индексу в группах по 4)
-        int faceVertexIndex = i % 4;
-
-        // ќбновл€ем текстурные координаты
-        vertices[i].texCoords.x = offsetX + baseTexCoords[faceVertexIndex].x;
-        vertices[i].texCoords.y = offsetY + baseTexCoords[faceVertexIndex].y;
-    }
-}
-*/

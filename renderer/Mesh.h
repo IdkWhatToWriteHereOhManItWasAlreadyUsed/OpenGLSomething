@@ -30,18 +30,17 @@ public:
 
     Mesh& operator+=(const Mesh& other);
     void Append(const Mesh& other);
+    void ReserveMemory();
 
-    size_t GetVertexCount() const { return vertices.size(); }
-    size_t GetIndexCount() const { return indices.size(); }
-    const std::vector<Vertex>& GetVertices() const { return vertices; }
-    const std::vector<unsigned int>& GetIndices() const { return indices; }
+    size_t GetVertexCount() const { return m_vertices.size(); }
+    size_t GetIndexCount() const { return m_indices.size(); }
+    const std::vector<Vertex>& GetVertices() const { return m_vertices; }
+    const std::vector<unsigned int>& GetIndices() const { return m_indices; }
     void SetupMesh();
-private:
-    
 
 private:
     std::unique_ptr<ArrayObject> VAO;
     std::unique_ptr<BufferObject> VBO, EBO;
-    std::vector<Vertex> vertices;
-    std::vector<unsigned int> indices;
+    std::vector<Vertex> m_vertices;
+    std::vector<unsigned int> m_indices;
 };
