@@ -1,11 +1,11 @@
 #include "ChunkGenerator.h"
 
 ChunkGenerator::ChunkGenerator(unsigned int seed)
-    : m_noise(seed)
 {
+    m_noise = PerlinNoise(seed);
 }
 
-void ChunkGenerator::GenerateChunk(ChunkInstance& chunk) const
+void ChunkGenerator::GenerateChunk(ChunkInstance& chunk) 
 {
     // —читаем, что высота чанка Ч 64 (y от 0 до 63)
     // x и z Ч от 0 до 15

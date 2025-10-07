@@ -133,9 +133,6 @@ void Game::MainLoop()
 
         int getLoadedChunksTime = GetTickCount64();
 
-        if (getLoadedChunksTime % 600 == 0)
-          world.updateChunks(m_camera->Position.x / 16.0f, m_camera->Position.z / 16.0f);
-
         auto visibleChunks = world.getLoadedChunks();
 
         getLoadedChunksTime = GetTickCount64() - getLoadedChunksTime;

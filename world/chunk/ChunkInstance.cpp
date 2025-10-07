@@ -1,12 +1,12 @@
 #include "ChunkInstance.h"
 
-ChunkInstance::ChunkInstance(int x, int z, int seed)
+ChunkInstance::ChunkInstance(int x, int z)
     : m_chunk(std::make_unique<Chunk>())
     , m_mesh(std::make_unique<ChunkMesh>())
 {
     m_chunk->x = x;
     m_chunk->z = z;
-    // Здесь в будущем будет генерация
+    
 }
 
 ChunkInstance::~ChunkInstance() = default;

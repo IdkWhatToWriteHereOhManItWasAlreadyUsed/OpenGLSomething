@@ -7,10 +7,10 @@
 class ChunkGenerator
 {
 private:
-    PerlinNoise m_noise;
-
-public:
+    static PerlinNoise m_noise;
     ChunkGenerator(unsigned int seed = 0);
-
-    void GenerateChunk(ChunkInstance& chunk) const;
+public:
+    
+    static void SetSeed(unsigned int seed = 0) { m_noise = PerlinNoise(seed); }
+    static void GenerateChunk(ChunkInstance& chunk);
 };

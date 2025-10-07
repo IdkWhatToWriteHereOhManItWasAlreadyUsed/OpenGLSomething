@@ -93,7 +93,7 @@
     <ClCompile Include="world\World.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="world\WorldMeshGenerator.cpp">
+    <ClCompile Include="world\rendering\WorldMeshGenerator.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
     <ClCompile Include="world\chunk\math\PerlinNoise.cpp">
@@ -191,7 +191,7 @@
     <ClInclude Include="world\chunk\generation\ChunkGenerator.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="world\WorldMeshGenerator.h">
+    <ClInclude Include="world\rendering\WorldMeshGenerator.h">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="world\chunk\ChunkInstance.h">
