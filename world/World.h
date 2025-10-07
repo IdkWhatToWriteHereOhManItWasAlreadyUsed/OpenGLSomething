@@ -46,10 +46,15 @@ class World
 private:
     std::unordered_map<std::pair<int, int>, std::unique_ptr<ChunkInstance>> m_loadedChunks;
     int m_loadingDistance = 6;
-    int m_seed;
+    std::vector< std::unique_ptr<Mesh>> m_worldMesh;
+private:
+    //int m_seed;
 public:
     World(int seed);
     ~World();
     void SetLoadingDistance(int distance) { m_loadingDistance = distance; }
     void UpdateChunks(float playerX, float playerZ);
+
+    // пока тут побудеть
+    std::vector< std::unique_ptr<Mesh>> GetWorldMesh();
 };

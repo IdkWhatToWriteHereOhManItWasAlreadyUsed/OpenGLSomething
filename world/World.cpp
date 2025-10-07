@@ -2,7 +2,7 @@
 
 World::World(int seed)
 {
-    m_seed = seed;
+   // m_seed = seed;
     ChunkGenerator::SetSeed(seed);
 }
 
@@ -13,7 +13,6 @@ World::~World()
 void World::UpdateChunks(float playerX, float playerZ)
 {
     auto playerChunkCoords = WorldToChunkCoords(playerX, playerZ);
-
     int minX = playerChunkCoords.first - m_loadingDistance;
     int maxX = playerChunkCoords.first + m_loadingDistance;
     int minZ = playerChunkCoords.second - m_loadingDistance;
@@ -30,9 +29,14 @@ void World::UpdateChunks(float playerX, float playerZ)
         }
     }
 
-    for (const auto& chunkPos : chunksToRemove) {
+    if (!chunksToRemove.size())
+        return;
+
+    m_worldMesh.clear();
+
+    for (const auto& chunkPos : chunksToRemove) 
         m_loadedChunks.erase(chunkPos);
-    }
+    
 
     int countNewChunks = 0;
 
@@ -45,6 +49,7 @@ void World::UpdateChunks(float playerX, float playerZ)
                 auto newChunk = std::make_unique<ChunkInstance>(x, z);
                 ChunkGenerator::GenerateChunk(*newChunk);
                 m_loadedChunks[{x , z}] = std::move(newChunk);
+                m_worldMesh.emplace_back(newChunk->GetMesh());
                 countNewChunks++;
             }
         }
@@ -55,4 +60,14 @@ void World::UpdateChunks(float playerX, float playerZ)
     std::cout << "Added chunks: " << countNewChunks << "\n";
     std::cout << "Square size: " << (2 * m_loadingDistance + 1) << "x" << (2 * m_loadingDistance + 1) << "\n";
 }
+
+std::vector<std::unique_ptr<Mesh>> World::GetWorldMesh()
+{
+    if (!m_worldMesh.size())
+        for (auto &key: m_loadedChunks)   
+            m_worldMesh.emplace_back(key.second->GetMesh());
+    return m_worldMesh;
+}
+
+
 

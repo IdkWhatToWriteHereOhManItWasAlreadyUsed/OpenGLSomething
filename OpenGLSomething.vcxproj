@@ -181,7 +181,6 @@
     <ClCompile Include="world\chunk\model\Chunk.cpp" />
     <ClCompile Include="world\chunk\rendering\ChunkMesh.cpp" />
     <ClCompile Include="world\World.cpp" />
-    <ClCompile Include="world\rendering\WorldMeshGenerator.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="core\Game.h" />
@@ -213,7 +212,6 @@
     <ClInclude Include="world\chunk\ChunkInstance.h" />
     <ClInclude Include="world\chunk\rendering\ChunkMesh.h" />
     <ClInclude Include="world\World.h" />
-    <ClInclude Include="world\rendering\WorldMeshGenerator.h" />
   </ItemGroup>
   <ItemGroup>
     <Natvis Include="imgui\imgui.natvis" />
