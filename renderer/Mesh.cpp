@@ -12,6 +12,8 @@ Mesh::Mesh(const Mesh& mesh)
     VAO = std::make_unique<ArrayObject>();
     VBO = std::make_unique<BufferObject>(BufferType::ArrayBuffer);
     EBO = std::make_unique<BufferObject>(BufferType::ElementBuffer);
+    m_vertices = mesh.m_vertices;
+    m_indices = mesh.m_indices;
 }
 
 Mesh::~Mesh()

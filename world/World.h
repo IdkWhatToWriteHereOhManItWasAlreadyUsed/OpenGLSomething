@@ -13,6 +13,7 @@
 #include <iostream>
 
 #include "chunk/ChunkInstance.h"
+#include "chunk/generation/ChunkGenerator.h"
 
 inline int WorldToChunkCoord(float coord) 
 {
@@ -34,27 +35,29 @@ struct ChunkPositionHash
     {
         auto hash1 = std::hash<int>{}(pos.first);
         auto hash2 = std::hash<int>{}(pos.second);
-        if (hash1 != hash2) {
+        if (hash1 != hash2) 
             return hash1 ^ (hash2 << 1);
-        }
+        
         return hash1;
     }
 };
 
+
 class World
 {
 private:
-    std::unordered_map<std::pair<int, int>, std::unique_ptr<ChunkInstance>> m_loadedChunks;
+    std::unordered_map<std::pair<int, int>, std::shared_ptr<ChunkInstance>, ChunkPositionHash> m_loadedChunks;
     int m_loadingDistance = 6;
-    std::vector< std::unique_ptr<Mesh>> m_worldMesh;
+    std::vector< std::shared_ptr<Mesh>> m_worldMesh;
 private:
     //int m_seed;
 public:
+    World();
     World(int seed);
     ~World();
     void SetLoadingDistance(int distance) { m_loadingDistance = distance; }
     void UpdateChunks(float playerX, float playerZ);
 
     // пока тут побудеть
-    std::vector< std::unique_ptr<Mesh>> GetWorldMesh();
+    std::vector<std::shared_ptr<Mesh>> GetWorldMesh();
 };

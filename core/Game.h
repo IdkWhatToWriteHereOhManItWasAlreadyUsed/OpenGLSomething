@@ -47,16 +47,13 @@ private:
 	std::unique_ptr<Renderer> m_renderer = nullptr;
 	std::unique_ptr<Camera> m_camera = nullptr;
 
-
 	void MainLoop();
 	void WorldUpdateLoop();
 
 	// временно тут 
 	void DoMovement();
-
-	//Player player;
 	void Cleanup();
 private:
-	World world;
+	World m_world;
 	int renderDistance = 8;
 };

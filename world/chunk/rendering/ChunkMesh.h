@@ -17,5 +17,6 @@ public:
     ~ChunkMesh();
 
     void SetBlockMesh(int x, int y, int z, const Mesh& blockMesh);
+  //  void SetBlockMesh(int x, int y, int z, Mesh blockMesh);
     std::unique_ptr<Mesh> GetCombinedMesh() const;
 };

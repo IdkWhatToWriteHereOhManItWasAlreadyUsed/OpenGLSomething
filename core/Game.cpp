@@ -2,6 +2,7 @@
 
 Game::Game() 
 {
+    m_world = World(rand());
 }
 
 bool Game::Initialise(int width, int height, std::string title)
@@ -76,7 +77,7 @@ static bool show_demo_window = true;
 
 void Game::MainLoop()
 {
-    world.Initialise(5, rand());
+    m_world.SetLoadingDistance(3);
     auto defaultShader = std::make_unique<Shader>("res/shaders/default.vs", "res/shaders/default.frag");
     
     while (!glfwWindowShouldClose(m_window))
@@ -129,18 +130,15 @@ void Game::MainLoop()
         m_renderer->Clear();
         m_renderer->ClearBatchQueue();
 
-        int getLoadedChunksTime = GetTickCount64();
+        auto getLoadedChunksTime = GetTickCount64();
 
-        auto visibleChunks = world.getLoadedChunks();
+        auto chunksMeshes = m_world.GetWorldMesh();
 
         getLoadedChunksTime = GetTickCount64() - getLoadedChunksTime;
 
-        int AddToBatchTime = GetTickCount64();
-        for (auto& chunk : visibleChunks)
-        {
-            if (chunk.second->mesh)
-                m_renderer->AddToBatch(*chunk.second->mesh, *defaultShader);
-        }
+        auto AddToBatchTime = GetTickCount64();
+        for (auto& mesh : chunksMeshes)
+            m_renderer->AddToBatch(*mesh, *defaultShader);
 
         AddToBatchTime = GetTickCount64() - AddToBatchTime;
 
@@ -148,14 +146,14 @@ void Game::MainLoop()
         glm::mat4 view = m_camera->GetViewMatrix();
         glm::mat4 projection = glm::perspective(m_camera->Zoom, (float)m_width / (float)m_height,   0.1f, static_cast<float>(renderDistance) * 100.0f);
 
-        int renderTime = GetTickCount64();
+        auto renderTime = GetTickCount64();
 
         m_renderer->Render(model, view, projection);
 
         renderTime = GetTickCount64() - renderTime;
 
         // имгуи
-   {
+    {
             ImGui::Begin("Debug Info");
 
             ImGui::Text("Application average %.3f ms/frame (%.1f FPS)",
@@ -174,7 +172,7 @@ void Game::MainLoop()
 
             ImGui::Text("Camera Zoom: %.2f", m_camera->Zoom);
 
-            ImGui::Text("Loaded Chunks: %zu", visibleChunks.size());
+            ImGui::Text("Loaded Chunks: %zu", chunksMeshes.size());
 
             ImGui::Text("Render Distance: %.1f", renderDistance);
 
@@ -207,14 +205,14 @@ void Game::MainLoop()
 
 
     running = false;
-    Cleanup();
+    //Cleanup();
 }
 
 void Game::WorldUpdateLoop()
 {
     while (running)
     {
-
+        m_world.UpdateChunks(m_camera->Position.x, m_camera->Position.z);
         Sleep(1000);
     }
 }

@@ -6,7 +6,6 @@ ChunkInstance::ChunkInstance(int x, int z)
 {
     m_chunk->x = x;
     m_chunk->z = z;
-    
 }
 
 ChunkInstance::~ChunkInstance() = default;

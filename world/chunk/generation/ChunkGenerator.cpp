@@ -1,46 +1,62 @@
 #include "ChunkGenerator.h"
+#include <iostream>
 
-ChunkGenerator::ChunkGenerator(unsigned int seed)
-{
-    m_noise = PerlinNoise(seed);
-}
+PerlinNoise ChunkGenerator::m_noise;
 
-void ChunkGenerator::GenerateChunk(ChunkInstance& chunk) 
+void ChunkGenerator::GenerateChunk(ChunkInstance& chunk)
 {
-    // Считаем, что высота чанка — 64 (y от 0 до 63)
-    // x и z — от 0 до 15
+    int blocksPlaced = 0;
+    int grassBlocks = 0;
+    int dirtBlocks = 0;
+    int airBlocks = 0;
+    int minHeight = 64;
+    int maxHeight = 0;
+
     for (int x = 0; x < 16; ++x)
     {
         for (int z = 0; z < 16; ++z)
         {
-            // Генерация высоты через шум Перлина
             double height = m_noise.noise(
-                (chunk.GetChunkX() * 16 + x) / 100.0, // масштабирование координат
-                0.0, // y не используется в шуме
+                (chunk.GetChunkX() * 16 + x) / 100.0,
+                0.0,
                 (chunk.GetChunkZ() * 16 + z) / 100.0
-            ) * 16.0 + 32.0; // масштабируем высоту (например, от 16 до 48)
+            ) * 16.0 + 32.0;
 
             int intHeight = static_cast<int>(height);
 
-            // Заполняем колонну
+            // Обновляем минимальную и максимальную высоту
+            if (intHeight < minHeight) minHeight = intHeight;
+            if (intHeight > maxHeight) maxHeight = intHeight;
+
             for (int y = 0; y < 64; ++y)
             {
                 if (y < intHeight)
                 {
-                    // Земля (id = 1)
                     chunk.setBlock(x, y, z, { BlockType::Cube, 1 });
+                    dirtBlocks++;
+                    blocksPlaced++;
                 }
                 else if (y == intHeight)
                 {
-                    // Трава (id = 2)
                     chunk.setBlock(x, y, z, { BlockType::Cube, 2 });
+                    grassBlocks++;
+                    blocksPlaced++;
                 }
                 else
                 {
-                    // Воздух (id = 0)
                     chunk.setBlock(x, y, z, { BlockType::Air, 0 });
+                    airBlocks++;
                 }
             }
         }
     }
+
+    std::cout << "Position: (" << chunk.GetChunkX() << ", " << chunk.GetChunkZ() << ")" << std::endl;
+    std::cout << "Height range: " << minHeight << " - " << maxHeight << std::endl;
+    std::cout << "Total blocks: " << (16 * 16 * 64) << std::endl;
+    std::cout << "Solid blocks: " << blocksPlaced << std::endl;
+    std::cout << "  - Grass: " << grassBlocks << std::endl;
+    std::cout << "  - Dirt: " << dirtBlocks << std::endl;
+    std::cout << "Air blocks: " << airBlocks << std::endl;
+    std::cout << "===============================" << std::endl;
 }

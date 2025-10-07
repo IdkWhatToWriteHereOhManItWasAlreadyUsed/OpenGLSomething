@@ -1,5 +1,9 @@
 #include "World.h"
 
+World::World()
+{
+}
+
 World::World(int seed)
 {
    // m_seed = seed;
@@ -24,12 +28,11 @@ void World::UpdateChunks(float playerX, float playerZ)
         int chunkX = key.first;
         int chunkZ = key.second;
 
-        if (chunkX < minX || chunkX > maxX || chunkZ < minZ || chunkZ > maxZ) {
-            chunksToRemove.emplace_back(chunkX, chunkZ);
-        }
+        if (chunkX < minX || chunkX > maxX || chunkZ < minZ || chunkZ > maxZ) 
+            chunksToRemove.emplace_back(chunkX, chunkZ);       
     }
 
-    if (!chunksToRemove.size())
+    if (!chunksToRemove.size() && m_loadedChunks.size())
         return;
 
     m_worldMesh.clear();
@@ -40,16 +43,16 @@ void World::UpdateChunks(float playerX, float playerZ)
 
     int countNewChunks = 0;
 
-    for (int x = playerX - m_loadingDistance; x < playerX + m_loadingDistance; ++x)
-        for (int z = playerZ - m_loadingDistance; z < playerZ + m_loadingDistance; ++z)
+    for (int x = minX; x < maxX; ++x)
+        for (int z = minZ; z < maxZ; ++z)
         {
             auto checkedChunkCoords = std::pair<int, int>{x , z};
             if (m_loadedChunks.find(checkedChunkCoords) == m_loadedChunks.end())
             {
-                auto newChunk = std::make_unique<ChunkInstance>(x, z);
+                auto newChunk = std::make_shared<ChunkInstance>(x, z);
                 ChunkGenerator::GenerateChunk(*newChunk);
-                m_loadedChunks[{x , z}] = std::move(newChunk);
-                m_worldMesh.emplace_back(newChunk->GetMesh());
+              //  m_worldMesh.emplace_back(newChunk->GetMesh());
+                m_loadedChunks[{x , z}] = newChunk;             
                 countNewChunks++;
             }
         }
@@ -61,7 +64,7 @@ void World::UpdateChunks(float playerX, float playerZ)
     std::cout << "Square size: " << (2 * m_loadingDistance + 1) << "x" << (2 * m_loadingDistance + 1) << "\n";
 }
 
-std::vector<std::unique_ptr<Mesh>> World::GetWorldMesh()
+std::vector<std::shared_ptr<Mesh>> World::GetWorldMesh()
 {
     if (!m_worldMesh.size())
         for (auto &key: m_loadedChunks)   

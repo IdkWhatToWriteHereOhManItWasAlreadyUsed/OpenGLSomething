@@ -5,7 +5,6 @@
 #include <renderer/Mesh.h>
 #include "model/Chunk.h"
 #include "rendering/ChunkMesh.h"
-#include "generation/ChunkGenerator.h"
 
 class ChunkInstance
 {

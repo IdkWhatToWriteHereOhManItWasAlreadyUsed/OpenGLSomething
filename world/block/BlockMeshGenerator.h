@@ -9,9 +9,9 @@ class BlockMeshGenerator
 private:
     static std::vector<Vertex> cubeVertices;
     static std::vector<unsigned int> cubeIndices;
+    static bool isInitialized;
 private:
-    BlockMeshGenerator();
-
+    static void Initialize();
     // static void SetTextureCoordinates(std::vector<Vertex>& vertices, int texX, int texY);
     static void ApplyTextures(const Block& block, std::vector<Vertex>& vertices);
     static void SetFaceTextureCoordinates(std::vector<Vertex>& vertices, int faceIndex, int texX, int texY);

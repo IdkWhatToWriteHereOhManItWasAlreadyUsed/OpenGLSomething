@@ -13,8 +13,15 @@ ChunkMesh::~ChunkMesh() = default;
 void ChunkMesh::SetBlockMesh(int x, int y, int z, const Mesh & blockMesh)
 {
     if (x >= 0 && x < 16 && y >= 0 && y < 64 && z >= 0 && z < 16)  
-        m_blockMeshes[x][z][y] = std::make_unique<Mesh>(blockMesh); 
-    
+        m_blockMeshes[x][z][y] = std::make_unique<Mesh>(blockMesh);  
+}
+
+void SetBlockMesh(int x, int y, int z, Mesh blockMesh)
+{
+    if (x >= 0 && x < 16 && y >= 0 && y < 64 && z >= 0 && z < 16)
+    {
+    }
+       // m_blockMeshes[x][z][y] = std::make_unique<Mesh>(blockMesh);
 }
 
 std::unique_ptr<Mesh> ChunkMesh::GetCombinedMesh() const
