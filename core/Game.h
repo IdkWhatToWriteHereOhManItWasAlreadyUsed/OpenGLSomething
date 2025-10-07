@@ -1,14 +1,16 @@
+#pragma once
 
 #include <cmath>
 #include <memory>
+#include <thread>
 #include <iostream>
 #include <Windows.h>
 
 #include <GL/glew.h>
 
-#include "../imgui/imgui.h"
-#include "../imgui/imgui_impl_glfw.h"
-#include "../imgui/imgui_impl_opengl3.h"
+#include <imgui/imgui.h>
+#include <imgui/imgui_impl_glfw.h>
+#include <imgui/imgui_impl_opengl3.h>
 
 #define GL_SILENCE_DEPRECATION    
 
@@ -18,10 +20,8 @@
 #include <glm/gtc/matrix_transform.hpp>
 #include <glm/gtc/type_ptr.hpp>
 
-#include "../renderer/Renderer.h"
-#include "../renderer/Mesh.h"
-#include "../player/Player.h"
-#include "../world/World.h"
+#include <renderer/Renderer.h>
+#include <world/World.h>
 
 #include "Camera.h"
 #include "InputManager.h"
