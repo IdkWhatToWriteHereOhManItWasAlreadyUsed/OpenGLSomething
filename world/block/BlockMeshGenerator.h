@@ -1,5 +1,6 @@
 #pragma once
 #include <vector>
+#include <array>
 #include <renderer/Mesh.h>
 #include "Block.h"
 
@@ -12,11 +13,18 @@ private:
     static bool isInitialized;
 private:
     static void Initialize();
-    // static void SetTextureCoordinates(std::vector<Vertex>& vertices, int texX, int texY);
-    static void ApplyTextures(const Block& block, std::vector<Vertex>& vertices);
+    static void ApplyTextures(const Block& block, std::vector<Vertex>& vertices, const std::array<bool, 6>& exclude);
     static void SetFaceTextureCoordinates(std::vector<Vertex>& vertices, int faceIndex, int texX, int texY);
 
 public:
-    static Mesh GetBlockMesh(const Block& block, int x, int z, int y);
+    static Mesh GetBlockMesh(
+        const Block& block,
+        const Block* back,
+        const Block* front,
+        const Block* left,
+        const Block* right,
+        const Block* bottom,
+        const Block* top
+    );
 
 };

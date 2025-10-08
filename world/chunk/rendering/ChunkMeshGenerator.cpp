@@ -6,8 +6,8 @@ Mesh ChunkMeshGenerator::GetChunkMesh(const Chunk& chunk)
     std::vector<Vertex> allVertices;
     std::vector<unsigned int> allIndices;
 
-    allVertices.reserve(120000);
-    allIndices.reserve(180000);
+    allVertices.reserve(12000);
+    allIndices.reserve(22000);
 
     unsigned baseIndex = 0;
 
@@ -20,43 +20,19 @@ Mesh ChunkMeshGenerator::GetChunkMesh(const Chunk& chunk)
                 auto block = chunk.GetBlock(x, z, y);
 
                 // ѕровер€ем, €вл€етс€ ли блок сплошным
-                if (!block.isSolid)  // или block.isSolid() Ч если метод
+                if (!block.isSolid)
                     continue;
 
-                // ѕровер€ем, все ли 6 соседей сплошные
-                bool allNeighborsSolid = true;
+                // ѕолучаем указатели на соседей (nullptr, если за пределами чанка)
+                const Block* back = (z - 1 >= 0) ? &chunk.GetBlock(x, z - 1, y) : nullptr;
+                const Block* front = (z + 1 < 16) ? &chunk.GetBlock(x, z + 1, y) : nullptr;
+                const Block* left = (x - 1 >= 0) ? &chunk.GetBlock(x - 1, z, y) : nullptr;
+                const Block* right = (x + 1 < 16) ? &chunk.GetBlock(x + 1, z, y) : nullptr;
+                const Block* bottom = (y - 1 >= 0) ? &chunk.GetBlock(x, z, y - 1) : nullptr;
+                const Block* top = (y + 1 < 64) ? &chunk.GetBlock(x, z, y + 1) : nullptr;
 
-                // ѕровер€ем 6 соседей: +x, -x, +y, -y, +z, -z
-                int dx[] = { 1, -1, 0, 0, 0, 0 };
-                int dz[] = { 0, 0, 1, -1, 0, 0 };
-                int dy[] = { 0, 0, 0, 0, 1, -1 };
-
-                for (int i = 0; i < 6; ++i)
-                {
-                    int nx = x + dx[i];
-                    int nz = z + dz[i];
-                    int ny = y + dy[i];
-
-                    // ѕровер€ем, в пределах ли координаты
-                    if (nx < 0 || nx >= 16 || nz < 0 || nz >= 16 || ny < 0 || ny >= 64)
-                    {
-                        allNeighborsSolid = false;
-                        break;
-                    }
-
-                    auto neighbor = chunk.GetBlock(nx, nz, ny);
-                    if (!neighbor.isSolid)  // или neighbor.isSolid()
-                    {
-                        allNeighborsSolid = false;
-                        break;
-                    }
-                }
-
-                if (allNeighborsSolid)
-                    continue;  // пропускаем, если все 6 соседей сплошные
-
-                // “еперь генерируем меш
-                auto blockMesh = BlockMeshGenerator::GetBlockMesh(block, x, z, y);
+                // √енерируем меш с учЄтом соседей
+                auto blockMesh = BlockMeshGenerator::GetBlockMesh(block, back, front, left, right, bottom, top);
 
                 auto& verts = blockMesh.GetVertices();
                 auto& inds = blockMesh.GetIndices();
@@ -64,7 +40,7 @@ Mesh ChunkMeshGenerator::GetChunkMesh(const Chunk& chunk)
                 if (!verts.size())
                     continue;
 
-                // поместить блок на координату
+                // —мещаем позиции вершин
                 for (int i = 0; i < verts.size(); i++)
                 {
                     verts[i].position.x += x + 16 * chunk.x;
@@ -82,8 +58,8 @@ Mesh ChunkMeshGenerator::GetChunkMesh(const Chunk& chunk)
         }
     }
 
-    if (!allVertices.empty()) 
+    if (!allVertices.empty())
         combinedMesh.Create(allVertices, allIndices);
-    
+
     return combinedMesh;
 }

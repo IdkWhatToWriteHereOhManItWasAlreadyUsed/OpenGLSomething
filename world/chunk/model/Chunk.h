@@ -18,5 +18,6 @@ public:
 	// другие параметры
 
 	void SetBlock(int x, int z, int y, const Block block);
-	Block GetBlock(int x, int z, int y) const;
+	const Block& GetBlock(int x, int z, int y) const;  
+	Block& GetBlock(int x, int z, int y);
 };

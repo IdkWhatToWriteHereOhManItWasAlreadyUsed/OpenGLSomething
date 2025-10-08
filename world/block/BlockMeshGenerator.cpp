@@ -58,72 +58,105 @@ void BlockMeshGenerator::Initialize()
     }
 }
 
-
-Mesh BlockMeshGenerator::GetBlockMesh(const Block& block, int x, int z, int y)
+Mesh BlockMeshGenerator::GetBlockMesh(
+    const Block& block,
+    const Block* back,
+    const Block* front,
+    const Block* left,
+    const Block* right,
+    const Block* bottom,
+    const Block* top
+)
 {
-    // WIP
     if (cubeIndices.empty())
     {
         BlockMeshGenerator::Initialize();
     }
-    Mesh newMesh;
+
+    if (block.type == BlockType::Air)
+        return Mesh();
+
     std::vector<Vertex> blockVertices;
-    switch (block.type)
+    std::vector<unsigned int> blockIndices;
+
+    // √рани: 0-3: Back, 4-7: Front, 8-11: Left, 12-15: Right, 16-19: Bottom, 20-23: Top
+    std::array<bool, 6> exclude = {
+        back && back->isSolid,
+        front && front->isSolid,
+        left && left->isSolid,
+        right && right->isSolid,
+        bottom && bottom->isSolid,
+        top && top->isSolid
+    };
+
+    unsigned vertexOffset = 0;
+
+    for (int face = 0; face < 6; ++face)
     {
-    case BlockType::Cube:
-    {
-        blockVertices = cubeVertices;
-        ApplyTextures(block, blockVertices);
-        newMesh.Create(blockVertices, cubeIndices);
-        break;
+        if (exclude[face])
+            continue;
+
+        int base = face * 4;
+        // ƒобавл€ем вершины этой грани
+        for (int i = 0; i < 4; ++i)
+        {
+            blockVertices.push_back(cubeVertices[(size_t)(base + i)]);
+        }
+
+        // ƒобавл€ем индексы (с учетом смещени€)
+        blockIndices.insert(blockIndices.end(), {
+            vertexOffset + 0,
+            vertexOffset + 1,
+            vertexOffset + 2,
+            vertexOffset + 0,
+            vertexOffset + 2,
+            vertexOffset + 3
+            });
+
+        vertexOffset += 4;
     }
-    case BlockType::HalfCube:
-    {
-        //
-    }
-    case BlockType::Plant:
-    {
-        //
-    }
-    case BlockType::Air:
-    {
-        break;
-    }
-    default:
-        break;
-    }
+
+    if (blockVertices.empty())
+        return Mesh();
+
+    // “еперь передаЄм список присутствующих граней
+    ApplyTextures(block, blockVertices, exclude);
+
+    Mesh newMesh;
+    newMesh.Create(blockVertices, blockIndices);
     return newMesh;
 }
 
-void BlockMeshGenerator::ApplyTextures(const Block& block, std::vector<Vertex>& vertices)
+void BlockMeshGenerator::ApplyTextures(const Block& block, std::vector<Vertex>& vertices, const std::array<bool, 6>& exclude)
 {
     // пока упрощенна€ верси€ по пон€тным причинам
     switch (block.id)
     {
     case 1:
     {
-        SetFaceTextureCoordinates(vertices, 0, 3, 0);
-        SetFaceTextureCoordinates(vertices, 1, 3, 0);
-        SetFaceTextureCoordinates(vertices, 2, 3, 0);
-        SetFaceTextureCoordinates(vertices, 3, 3, 0);
-        SetFaceTextureCoordinates(vertices, 4, 2, 0);
-        SetFaceTextureCoordinates(vertices, 5, 0, 0);
+        int faceOffset = 0;
+        if (!exclude[0]) { SetFaceTextureCoordinates(vertices, faceOffset, 3, 0); faceOffset += 4; }  // back
+        if (!exclude[1]) { SetFaceTextureCoordinates(vertices, faceOffset, 3, 0); faceOffset += 4; }  // front
+        if (!exclude[2]) { SetFaceTextureCoordinates(vertices, faceOffset, 3, 0); faceOffset += 4; }  // left
+        if (!exclude[3]) { SetFaceTextureCoordinates(vertices, faceOffset, 3, 0); faceOffset += 4; }  // right
+        if (!exclude[4]) { SetFaceTextureCoordinates(vertices, faceOffset, 2, 0); faceOffset += 4; }  // bottom
+        if (!exclude[5]) { SetFaceTextureCoordinates(vertices, faceOffset, 0, 0); faceOffset += 4; }  // top
         break;
     }
     case 2:
     {
-        SetFaceTextureCoordinates(vertices, 0, 2, 0);
-        SetFaceTextureCoordinates(vertices, 1, 2, 0);
-        SetFaceTextureCoordinates(vertices, 2, 2, 0);
-        SetFaceTextureCoordinates(vertices, 3, 2, 0);
-        SetFaceTextureCoordinates(vertices, 4, 2, 0);
-        SetFaceTextureCoordinates(vertices, 5, 2, 0);
-        SetFaceTextureCoordinates(vertices, 4, 2, 0);
+        int faceOffset = 0;
+        if (!exclude[0]) { SetFaceTextureCoordinates(vertices, faceOffset, 2, 0); faceOffset += 4; }
+        if (!exclude[1]) { SetFaceTextureCoordinates(vertices, faceOffset, 2, 0); faceOffset += 4; }
+        if (!exclude[2]) { SetFaceTextureCoordinates(vertices, faceOffset, 2, 0); faceOffset += 4; }
+        if (!exclude[3]) { SetFaceTextureCoordinates(vertices, faceOffset, 2, 0); faceOffset += 4; }
+        if (!exclude[4]) { SetFaceTextureCoordinates(vertices, faceOffset, 2, 0); faceOffset += 4; }
+        if (!exclude[5]) { SetFaceTextureCoordinates(vertices, faceOffset, 2, 0); faceOffset += 4; }
         break;
     }
     case 3:
     {
-        //
+        break;
     }
     case 4:
     {
@@ -134,27 +167,8 @@ void BlockMeshGenerator::ApplyTextures(const Block& block, std::vector<Vertex>& 
     }
 }
 
-void BlockMeshGenerator::SetFaceTextureCoordinates(std::vector<Vertex>& vertices, int faceIndex, int texX, int texY)
-// »ндексаци€ граней куба:
-// 0 - Back face (задн€€ грань, z = -0.5f) - нормаль (0,0,-1)
-// 1 - Front face (передн€€ грань, z = 0.5f) - нормаль (0,0,1)  
-// 2 - Left face (лева€ грань, x = -0.5f) - нормаль (-1,0,0)
-// 3 - Right face (права€ грань, x = 0.5f) - нормаль (1,0,0)
-// 4 - Bottom face (нижн€€ грань, y = -0.5f) - нормаль (0,-1,0)
-// 5 - Top face (верхн€€ грань, y = 0.5f) - нормаль (0,1,0)
-
-// —оответствие индексов в массиве вершин:
-// 0-3: Back face (грани 0)
-// 4-7: Front face (грани 1)  
-// 8-11: Left face (грани 2)
-// 12-15: Right face (грани 3)
-// 16-19: Bottom face (грани 4)
-// 20-23: Top face (грани 5)
+void BlockMeshGenerator::SetFaceTextureCoordinates(std::vector<Vertex>& vertices, int baseIndex, int texX, int texY)
 {
-    if (faceIndex < 0 || faceIndex > 5 || texX < 0 || texX > 15 || texY < 0 || texY > 15) {
-        return;
-    }
-
     const float tileSize = 1.0f / 16.0f;
     const float offsetX = texX * tileSize;
     const float offsetY = (texY)*tileSize;
@@ -164,9 +178,8 @@ void BlockMeshGenerator::SetFaceTextureCoordinates(std::vector<Vertex>& vertices
     const float vMin = offsetY;
     const float vMax = offsetY + tileSize;
 
-    int baseIndex = faceIndex * 4;
-
-    switch (faceIndex)
+    // ѕримен€ем UV-координаты дл€ 4 вершин грани
+    switch ((baseIndex / 4) % 6)  // определ€ем, кака€ грань по счЄту
     {
     case 0:  // Back
         vertices[baseIndex + 0].texCoords = glm::vec2(uMin, vMax);

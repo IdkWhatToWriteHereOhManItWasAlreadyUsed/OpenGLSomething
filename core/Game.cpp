@@ -66,7 +66,7 @@ static bool show_demo_window = true;
 
 void Game::MainLoop()
 {
-    m_world.SetLoadingDistance(6);
+    m_world.SetLoadingDistance(5);
     m_world.UpdateChunks(m_camera->Position.x, m_camera->Position.z);
     auto defaultShader = std::make_unique<Shader>("res/shaders/default.vs", "res/shaders/default.frag");
     
