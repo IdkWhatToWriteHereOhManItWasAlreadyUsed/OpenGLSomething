@@ -1,0 +1,14 @@
+#pragma once
+
+#include <vector>
+#include <memory>
+#include <array>
+#include <renderer/Mesh.h>
+#include <world/chunk/model/Chunk.h>
+#include <world/block/BlockMeshGenerator.h>
+
+class ChunkMeshGenerator
+{
+public:
+    static Mesh GetChunkMesh(const Chunk& chunk);
+};

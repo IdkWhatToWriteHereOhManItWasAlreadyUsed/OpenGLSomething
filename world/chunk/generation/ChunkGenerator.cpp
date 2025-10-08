@@ -32,19 +32,19 @@ void ChunkGenerator::GenerateChunk(ChunkInstance& chunk)
             {
                 if (y < intHeight)
                 {
-                    chunk.setBlock(x, y, z, { BlockType::Cube, 1 });
+                    chunk.setBlock(x, y, z, { BlockType::Cube, 2, true });
                     dirtBlocks++;
                     blocksPlaced++;
                 }
                 else if (y == intHeight)
                 {
-                    chunk.setBlock(x, y, z, { BlockType::Cube, 2 });
+                    chunk.setBlock(x, y, z, { BlockType::Cube, 1, true });
                     grassBlocks++;
                     blocksPlaced++;
                 }
                 else
                 {
-                    chunk.setBlock(x, y, z, { BlockType::Air, 0 });
+                    chunk.setBlock(x, y, z, { BlockType::Air, 0, false });
                     airBlocks++;
                 }
             }

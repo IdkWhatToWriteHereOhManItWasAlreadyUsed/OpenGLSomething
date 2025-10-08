@@ -12,6 +12,7 @@ struct Block
 {
     BlockType type;
     int id;
+    bool isSolid;
     // всякие другие свойства
 };
 

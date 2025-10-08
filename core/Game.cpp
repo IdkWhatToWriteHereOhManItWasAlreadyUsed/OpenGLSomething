@@ -2,7 +2,7 @@
 
 Game::Game() 
 {
-    m_world = World(rand());
+
 }
 
 bool Game::Initialise(int width, int height, std::string title)
@@ -20,47 +20,37 @@ bool Game::Initialise(int width, int height, std::string title)
         return false;
     glfwMakeContextCurrent(m_window);
     glfwSwapInterval(1);
-
     m_inputManager.Initialize(m_window);
-
-    // glfwSetInputMode(window, GLFW_CURSOR, GLFW_CURSOR_DISABLED);
     glewExperimental = GL_TRUE;
     glewInit();
-    glViewport(0, 0, width, height);
-    glEnable(GL_DEPTH_TEST);
     
-    /*
-    glEnable(GL_CULL_FACE);
-    glCullFace(GL_FRONT);
-    glFrontFace(GL_CW);
-    */
-    
-    IMGUI_CHECKVERSION();
-    ImGui::CreateContext();
-    m_inguiIO = std::make_unique<ImGuiIO>(ImGui::GetIO()); 
-    m_inguiIO->ConfigFlags |= ImGuiConfigFlags_NavEnableKeyboard;
+    // имгуи
+    {
+        IMGUI_CHECKVERSION();
+        ImGui::CreateContext();
+        m_inguiIO = std::make_unique<ImGuiIO>(ImGui::GetIO());
+        m_inguiIO->ConfigFlags |= ImGuiConfigFlags_NavEnableKeyboard;
 
-    ImGui::StyleColorsDark();
-    m_imguiStyle = std::make_unique<ImGuiStyle>(ImGui::GetStyle());
-    m_imguiStyle->ScaleAllSizes(main_scale);
-    m_imguiStyle->FontScaleDpi = main_scale;
-    ImGui_ImplGlfw_InitForOpenGL(m_window, true);
-    ImGui_ImplOpenGL3_Init(glsl_version);
+        ImGui::StyleColorsDark();
+        m_imguiStyle = std::make_unique<ImGuiStyle>(ImGui::GetStyle());
+        m_imguiStyle->ScaleAllSizes(main_scale);
+        m_imguiStyle->FontScaleDpi = main_scale;
+        ImGui_ImplGlfw_InitForOpenGL(m_window, true);
+        ImGui_ImplOpenGL3_Init(glsl_version);
+        glfwSetCursorPosCallback(m_window, ImGui_ImplGlfw_CursorPosCallback);
+        glfwSetMouseButtonCallback(m_window, ImGui_ImplGlfw_MouseButtonCallback);
+        glfwSetScrollCallback(m_window, ImGui_ImplGlfw_ScrollCallback);
+        glfwSetKeyCallback(m_window, ImGui_ImplGlfw_KeyCallback);
+        glfwSetCharCallback(m_window, ImGui_ImplGlfw_CharCallback);
+    }
 
-    m_renderer = std::make_unique<Renderer>();
     m_camera = std::make_unique<Camera>(glm::vec3(0.0f, 80.0f, 0.0f));
-
-    m_renderer->Initialize(width, height);
-    m_renderer->LoadTexture("res/textures/blocks.png");
+    m_renderer.Initialize(width * main_scale, height * main_scale);
+    m_renderer.LoadTexture("res/textures/blocks.png");
     m_width = width;
     m_height = height;
     m_inputManager.Initialize(m_window);
-
-    glfwSetCursorPosCallback(m_window, ImGui_ImplGlfw_CursorPosCallback);
-    glfwSetMouseButtonCallback(m_window, ImGui_ImplGlfw_MouseButtonCallback);
-    glfwSetScrollCallback(m_window, ImGui_ImplGlfw_ScrollCallback);
-    glfwSetKeyCallback(m_window, ImGui_ImplGlfw_KeyCallback);
-    glfwSetCharCallback(m_window, ImGui_ImplGlfw_CharCallback);
+    m_world = World(rand());
     return true;
 }
 
@@ -77,7 +67,8 @@ static bool show_demo_window = true;
 
 void Game::MainLoop()
 {
-    m_world.SetLoadingDistance(3);
+    m_world.SetLoadingDistance(1);
+    m_world.UpdateChunks(m_camera->Position.x, m_camera->Position.z);
     auto defaultShader = std::make_unique<Shader>("res/shaders/default.vs", "res/shaders/default.frag");
     
     while (!glfwWindowShouldClose(m_window))
@@ -102,7 +93,7 @@ void Game::MainLoop()
             }
 
             static float movementSpeed = m_camera->MovementSpeed;
-            if (ImGui::SliderFloat("Movement Speed", &movementSpeed, 1.0f, 10.0f)) {
+            if (ImGui::SliderFloat("Movement Speed", &movementSpeed, 1.0f, 30.0f)) {
                 m_camera->MovementSpeed = movementSpeed;
             }
 
@@ -127,28 +118,29 @@ void Game::MainLoop()
 
         DoMovement();       
 
-        m_renderer->Clear();
-        m_renderer->ClearBatchQueue();
+        m_renderer.Clear();
+        m_renderer.ClearBatchQueue();
 
         auto getLoadedChunksTime = GetTickCount64();
-
+        //
         auto chunksMeshes = m_world.GetWorldMesh();
-
+        //
         getLoadedChunksTime = GetTickCount64() - getLoadedChunksTime;
-
         auto AddToBatchTime = GetTickCount64();
+
         for (auto& mesh : chunksMeshes)
-            m_renderer->AddToBatch(*mesh, *defaultShader);
+        {          
+            m_renderer.AddToBatch(mesh, *defaultShader);
+        }
 
         AddToBatchTime = GetTickCount64() - AddToBatchTime;
-
-        glm::mat4 model = glm::mat4(1.0f);
-        glm::mat4 view = m_camera->GetViewMatrix();
-        glm::mat4 projection = glm::perspective(m_camera->Zoom, (float)m_width / (float)m_height,   0.1f, static_cast<float>(renderDistance) * 100.0f);
+        auto model = glm::mat4(1.0f);
+        auto view = m_camera->GetViewMatrix();
+        auto projection = glm::perspective(m_camera->Zoom, (float)m_width / (float)m_height,   0.1f, static_cast<float>(renderDistance) * 100.0f);
 
         auto renderTime = GetTickCount64();
 
-        m_renderer->Render(model, view, projection);
+        m_renderer.Render(model, view, projection);
 
         renderTime = GetTickCount64() - renderTime;
 
@@ -212,7 +204,7 @@ void Game::WorldUpdateLoop()
 {
     while (running)
     {
-        m_world.UpdateChunks(m_camera->Position.x, m_camera->Position.z);
+       // m_world.UpdateChunks(m_camera->Position.x, m_camera->Position.z);
         Sleep(1000);
     }
 }

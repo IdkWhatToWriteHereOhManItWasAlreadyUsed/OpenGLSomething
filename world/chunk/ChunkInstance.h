@@ -4,13 +4,14 @@
 
 #include <renderer/Mesh.h>
 #include "model/Chunk.h"
-#include "rendering/ChunkMesh.h"
+#include "rendering/ChunkMeshGenerator.h"
 
 class ChunkInstance
 {
 private:
     std::unique_ptr<Chunk> m_chunk;
-    std::unique_ptr<ChunkMesh> m_mesh;
+    Mesh m_mesh = Mesh();
+    bool m_isMeshValid = false;
 
     // std::unique_ptr<Collider> collider;
 public:
@@ -20,5 +21,5 @@ public:
     Block getBlock(int x, int y, int z);
     int GetChunkX() { return m_chunk->x; }
     int GetChunkZ() { return m_chunk->z; }
-    std::unique_ptr<Mesh> GetMesh() { return m_mesh->GetCombinedMesh(); }
+    Mesh& GetMesh();
 };

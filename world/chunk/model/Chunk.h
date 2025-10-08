@@ -8,7 +8,6 @@ using ChunkModelArray = std::array<std::array<std::array<T, 64>, 16>, 16>;
 
 class Chunk
 {
-private:
 	ChunkModelArray<Block> m_blocks;
 public:
 	Chunk();
@@ -19,5 +18,5 @@ public:
 	// другие параметры
 
 	void SetBlock(int x, int z, int y, const Block block);
-	Block GetBlock(int x, int z, int y);
+	Block GetBlock(int x, int z, int y) const;
 };

@@ -28,16 +28,16 @@ bool Renderer::Initialize(int windowWidth, int windowHeight)
 
     SetupOpenGLState();
 
+    SetViewport(0, 0, windowWidth, windowHeight);
+
     glEnable(GL_DEPTH_TEST);
     glDepthFunc(GL_LESS);
-
+  //  glEnable(GL_CULL_FACE);
+  
     glCullFace(currentCullFace);
     glFrontFace(currentFrontFace);
 
-    glEnable(GL_BLEND);
-    glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
-
-    std::cout << "Renderer initialized: " << m_width << "x" << m_height << std::endl;
+    std::cout << "Renderer initialized" << std::endl;
     return true;
 }
 
@@ -73,8 +73,7 @@ void Renderer::RenderMesh(Mesh& mesh, Shader& shader) const
 {
     shader.Use();
     glActiveTexture(GL_TEXTURE0);
-    glBindTexture(GL_TEXTURE_2D, m_blocksTexture);
-    //shader.SetUniformTexture("blockstexture", 0);
+    glBindTexture(GL_TEXTURE_2D, m_blocksTextureAtlas);
     mesh.Draw();
     glBindTexture(GL_TEXTURE_2D, 0);  
 }
@@ -86,7 +85,8 @@ void Renderer::ClearBatchQueue()
 
 void Renderer::Render(glm::mat4& model, glm::mat4& view, glm::mat4& projection)
 {
-    for (auto& item : batchQueue) {
+    for (auto& item : batchQueue) 
+    {
         item.shader->SetUniformMatrix4fv("view", view);
         item.shader->SetUniformMatrix4fv("projection", projection);
         item.shader->SetUniformMatrix4fv("model", model);
@@ -153,6 +153,6 @@ GLuint Renderer::LoadTexture(const std::string& filepath)
     SOIL_free_image_data(image);
     glBindTexture(GL_TEXTURE_2D, 0);
 
-    m_blocksTexture = textureID;
+    m_blocksTextureAtlas = textureID;
     return textureID;
 }

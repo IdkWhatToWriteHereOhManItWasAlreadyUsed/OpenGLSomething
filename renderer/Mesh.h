@@ -24,8 +24,8 @@ public:
     void Create(const std::vector<Vertex>& vertices, const std::vector<unsigned int>& indices);
     void Destroy();
 
-    void Bind() const;
-    void Unbind() const;
+    void Bind();
+    void Unbind();
     void Draw();
 
     Mesh& operator+=(const Mesh& other);
@@ -34,13 +34,14 @@ public:
 
     size_t GetVertexCount() const { return m_vertices.size(); }
     size_t GetIndexCount() const { return m_indices.size(); }
-    const std::vector<Vertex>& GetVertices() const { return m_vertices; }
-    const std::vector<unsigned int>& GetIndices() const { return m_indices; }
+    std::vector<Vertex>& GetVertices() { return m_vertices; }
+    std::vector<unsigned int>& GetIndices() { return m_indices; }
     void SetupMesh();
 
 private:
-    std::unique_ptr<ArrayObject> VAO;
-    std::unique_ptr<BufferObject> VBO, EBO;
+    ArrayObject VAO = ArrayObject();
+    BufferObject VBO = BufferObject(BufferType::ArrayBuffer); 
+    BufferObject EBO = (BufferType::ElementBuffer);
     std::vector<Vertex> m_vertices;
     std::vector<unsigned int> m_indices;
 };

@@ -15,7 +15,7 @@ void Chunk::SetBlock(int x, int z, int y, const Block block)
     m_blocks[x][z][y] = block;
 }
 
-Block Chunk::GetBlock(int x, int z, int y)
+Block Chunk::GetBlock(int x, int z, int y) const
 {
     return m_blocks[x][z][y];
 }

@@ -44,7 +44,7 @@ private:
 
 	GLuint m_width = 0, m_height = 0;
 private:
-	std::unique_ptr<Renderer> m_renderer = nullptr;
+	Renderer m_renderer;
 	std::unique_ptr<Camera> m_camera = nullptr;
 
 	void MainLoop();

@@ -26,7 +26,6 @@ public:
     void AttachBuffer(BufferObject* buffer);
     void AttribPointer(GLuint index, GLint elementsPerVertex, AttribType type, GLsizei stride, GLsizei offset);
 
-    void Draw(GLint start, GLsizei count);
     void DrawElements(GLint start, GLsizei count, ElementType type);
 
     void DisableAttribAll();

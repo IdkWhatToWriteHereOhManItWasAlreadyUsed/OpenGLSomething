@@ -36,19 +36,16 @@ void ArrayObject::AttribPointer(GLuint index, GLint elementsPerVertex, AttribTyp
     glVertexAttribPointer(index, elementsPerVertex, static_cast<GLenum>(type), GL_FALSE, stride, reinterpret_cast<void*>(offset) );
 }
 
-void ArrayObject::Draw(GLint start, GLsizei count) {
-    Activate();
-    glDrawArrays(GL_TRIANGLES, start, count);
-}
-
 void ArrayObject::DrawElements(GLint start, GLsizei count, ElementType type) {
     Activate();
-    glDrawElements(
-        GL_TRIANGLES,
-        count,
-        static_cast<GLenum>(type),
-        reinterpret_cast<void*>(start)
-    );
+    {
+        glDrawElements(
+            GL_TRIANGLES,
+            count,
+            static_cast<GLenum>(type),
+            reinterpret_cast<void*>(start)
+        );
+    }
     Deactivate();
 }
 

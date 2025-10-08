@@ -48,9 +48,9 @@ class World
 private:
     std::unordered_map<std::pair<int, int>, std::shared_ptr<ChunkInstance>, ChunkPositionHash> m_loadedChunks;
     int m_loadingDistance = 6;
-    std::vector< std::shared_ptr<Mesh>> m_worldMesh;
 private:
     //int m_seed;
+    std::vector<Mesh> m_chunkMeshes;
 public:
     World();
     World(int seed);
@@ -59,5 +59,5 @@ public:
     void UpdateChunks(float playerX, float playerZ);
 
     // пока тут побудеть
-    std::vector<std::shared_ptr<Mesh>> GetWorldMesh();
+    std::vector<Mesh> &GetWorldMesh();
 };

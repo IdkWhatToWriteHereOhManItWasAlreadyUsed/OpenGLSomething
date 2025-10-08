@@ -17,6 +17,6 @@ private:
     static void SetFaceTextureCoordinates(std::vector<Vertex>& vertices, int faceIndex, int texX, int texY);
 
 public:
-    static Mesh GetBlockMesh(const Block& block);  
+    static Mesh GetBlockMesh(const Block& block, int x, int z, int y);
 
 };

@@ -179,7 +179,7 @@
     <ClCompile Include="world\chunk\math\PerlinNoise.cpp" />
     <ClCompile Include="world\chunk\math\PerlinNoise.h" />
     <ClCompile Include="world\chunk\model\Chunk.cpp" />
-    <ClCompile Include="world\chunk\rendering\ChunkMesh.cpp" />
+    <ClCompile Include="world\chunk\rendering\ChunkMeshGenerator.cpp" />
     <ClCompile Include="world\World.cpp" />
   </ItemGroup>
   <ItemGroup>
@@ -210,7 +210,7 @@
     <ClInclude Include="world\chunk\model\Chunk.h" />
     <ClInclude Include="world\chunk\generation\ChunkGenerator.h" />
     <ClInclude Include="world\chunk\ChunkInstance.h" />
-    <ClInclude Include="world\chunk\rendering\ChunkMesh.h" />
+    <ClInclude Include="world\chunk\rendering\ChunkMeshGenerator.h" />
     <ClInclude Include="world\World.h" />
   </ItemGroup>
   <ItemGroup>

@@ -41,7 +41,7 @@ private:
     void RenderMesh(Mesh& mesh, Shader& shader) const;
 private:
     int m_width, m_height;
-    GLuint m_blocksTexture = -1;
+    GLuint m_blocksTextureAtlas = -1;
 
     bool depthTestEnabled;
     bool faceCullingEnabled;

@@ -59,7 +59,7 @@ void BlockMeshGenerator::Initialize()
 }
 
 
-Mesh BlockMeshGenerator::GetBlockMesh(const Block& block)
+Mesh BlockMeshGenerator::GetBlockMesh(const Block& block, int x, int z, int y)
 {
     // WIP
     if (cubeIndices.empty())
@@ -75,7 +75,6 @@ Mesh BlockMeshGenerator::GetBlockMesh(const Block& block)
         blockVertices = cubeVertices;
         ApplyTextures(block, blockVertices);
         newMesh.Create(blockVertices, cubeIndices);
-        return newMesh;
         break;
     }
     case BlockType::HalfCube:
@@ -167,46 +166,43 @@ void BlockMeshGenerator::SetFaceTextureCoordinates(std::vector<Vertex>& vertices
 
     int baseIndex = faceIndex * 4;
 
-
     switch (faceIndex)
     {
-    case 0:
-        vertices[baseIndex + 2].texCoords = glm::vec2(uMin, vMin);
-        vertices[baseIndex + 3].texCoords = glm::vec2(uMax, vMin);
-        vertices[baseIndex + 0].texCoords = glm::vec2(uMax, vMax);
-        vertices[baseIndex + 1].texCoords = glm::vec2(uMin, vMax);
-        break;
-    case 1:
-        vertices[baseIndex + 2].texCoords = glm::vec2(uMin, vMin);
-        vertices[baseIndex + 1].texCoords = glm::vec2(uMax, vMin);
-        vertices[baseIndex + 0].texCoords = glm::vec2(uMax, vMax);
-        vertices[baseIndex + 3].texCoords = glm::vec2(uMin, vMax);
-        break;
-    case 2:
-        vertices[baseIndex + 3].texCoords = glm::vec2(uMin, vMin);
-        vertices[baseIndex + 2].texCoords = glm::vec2(uMax, vMin);
+    case 0:  // Back
+        vertices[baseIndex + 0].texCoords = glm::vec2(uMin, vMax);
         vertices[baseIndex + 1].texCoords = glm::vec2(uMax, vMax);
-        vertices[baseIndex + 0].texCoords = glm::vec2(uMin, vMax);
+        vertices[baseIndex + 2].texCoords = glm::vec2(uMax, vMin);
+        vertices[baseIndex + 3].texCoords = glm::vec2(uMin, vMin);
         break;
-    case 3:
+    case 1:  // Front
+        vertices[baseIndex + 0].texCoords = glm::vec2(uMin, vMax);
         vertices[baseIndex + 1].texCoords = glm::vec2(uMin, vMin);
         vertices[baseIndex + 2].texCoords = glm::vec2(uMax, vMin);
         vertices[baseIndex + 3].texCoords = glm::vec2(uMax, vMax);
-        vertices[baseIndex + 0].texCoords = glm::vec2(uMin, vMax);
         break;
-    case 4:
-        vertices[baseIndex + 1].texCoords = glm::vec2(uMin, vMin);
+    case 2:  // Left
+        vertices[baseIndex + 0].texCoords = glm::vec2(uMin, vMax);
+        vertices[baseIndex + 1].texCoords = glm::vec2(uMax, vMax);
         vertices[baseIndex + 2].texCoords = glm::vec2(uMax, vMin);
-        vertices[baseIndex + 3].texCoords = glm::vec2(uMax, vMax);
-        vertices[baseIndex + 0].texCoords = glm::vec2(uMin, vMax);
+        vertices[baseIndex + 3].texCoords = glm::vec2(uMin, vMin);
         break;
-    case 5:
-        vertices[baseIndex + 1].texCoords = glm::vec2(uMin, vMin);
+    case 3:  // Right
+        vertices[baseIndex + 0].texCoords = glm::vec2(uMin, vMax);
+        vertices[baseIndex + 1].texCoords = glm::vec2(uMax, vMax);
         vertices[baseIndex + 2].texCoords = glm::vec2(uMax, vMin);
-        vertices[baseIndex + 3].texCoords = glm::vec2(uMax, vMax);
-        vertices[baseIndex + 0].texCoords = glm::vec2(uMin, vMax);
+        vertices[baseIndex + 3].texCoords = glm::vec2(uMin, vMin);
         break;
-
+    case 4:  // Bottom
+        vertices[baseIndex + 0].texCoords = glm::vec2(uMin, vMax);
+        vertices[baseIndex + 1].texCoords = glm::vec2(uMax, vMax);
+        vertices[baseIndex + 2].texCoords = glm::vec2(uMax, vMin);
+        vertices[baseIndex + 3].texCoords = glm::vec2(uMin, vMin);
+        break;
+    case 5:  // Top
+        vertices[baseIndex + 0].texCoords = glm::vec2(uMin, vMax);
+        vertices[baseIndex + 1].texCoords = glm::vec2(uMax, vMax);
+        vertices[baseIndex + 2].texCoords = glm::vec2(uMax, vMin);
+        vertices[baseIndex + 3].texCoords = glm::vec2(uMin, vMin);
+        break;
     }
-
 }

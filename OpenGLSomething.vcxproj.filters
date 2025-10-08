@@ -102,7 +102,7 @@
     <ClCompile Include="world\chunk\model\Chunk.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="world\chunk\rendering\ChunkMesh.cpp">
+    <ClCompile Include="world\chunk\rendering\ChunkMeshGenerator.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
   </ItemGroup>
@@ -191,7 +191,7 @@
     <ClInclude Include="world\chunk\ChunkInstance.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="world\chunk\rendering\ChunkMesh.h">
+    <ClInclude Include="world\chunk\rendering\ChunkMeshGenerator.h">
       <Filter>Header Files</Filter>
     </ClInclude>
   </ItemGroup>
