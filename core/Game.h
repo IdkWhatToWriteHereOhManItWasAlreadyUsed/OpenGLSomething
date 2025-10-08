@@ -30,6 +30,7 @@ class Game
 {
 public:
 	Game();
+	~Game() { Cleanup(); };
 	bool Initialise(int windth, int height, std::string title);
 	void Run();
 	bool running = false;

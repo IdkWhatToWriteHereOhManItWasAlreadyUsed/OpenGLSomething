@@ -67,9 +67,9 @@ Mesh ChunkMeshGenerator::GetChunkMesh(const Chunk& chunk)
                 // поместить блок на координату
                 for (int i = 0; i < verts.size(); i++)
                 {
-                    verts[i].position.x += x;
+                    verts[i].position.x += x + 16 * chunk.x;
                     verts[i].position.y += y;
-                    verts[i].position.z += z;
+                    verts[i].position.z += z + 16 * chunk.z;
                 }
 
                 allVertices.insert(allVertices.end(), verts.begin(), verts.end());

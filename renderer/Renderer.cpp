@@ -85,11 +85,11 @@ void Renderer::ClearBatchQueue()
 
 void Renderer::Render(glm::mat4& model, glm::mat4& view, glm::mat4& projection)
 {
+    batchQueue[7].shader->SetUniformMatrix4fv("view", view);
+    batchQueue[7].shader->SetUniformMatrix4fv("projection", projection);
+    batchQueue[7].shader->SetUniformMatrix4fv("model", model);
     for (auto& item : batchQueue) 
-    {
-        item.shader->SetUniformMatrix4fv("view", view);
-        item.shader->SetUniformMatrix4fv("projection", projection);
-        item.shader->SetUniformMatrix4fv("model", model);
+    {      
         RenderMesh(*item.mesh, *item.shader);
     }
   //  batchQueue.clear();

@@ -60,14 +60,13 @@ void Game::Run()
     auto worldUpdateLoop = std::thread(&Game::WorldUpdateLoop, this);
     MainLoop();
     worldUpdateLoop.join();
-    Cleanup();
 }
 
 static bool show_demo_window = true;
 
 void Game::MainLoop()
 {
-    m_world.SetLoadingDistance(1);
+    m_world.SetLoadingDistance(3);
     m_world.UpdateChunks(m_camera->Position.x, m_camera->Position.z);
     auto defaultShader = std::make_unique<Shader>("res/shaders/default.vs", "res/shaders/default.frag");
     
@@ -121,9 +120,13 @@ void Game::MainLoop()
         m_renderer.Clear();
         m_renderer.ClearBatchQueue();
 
+
+        // ВРЕМЕННО! удалить!!
+        m_world.UpdateChunks(m_camera->Position.x, m_camera->Position.z);
+
         auto getLoadedChunksTime = GetTickCount64();
         //
-        auto chunksMeshes = m_world.GetWorldMesh();
+        auto& chunksMeshes = m_world.GetWorldMesh();
         //
         getLoadedChunksTime = GetTickCount64() - getLoadedChunksTime;
         auto AddToBatchTime = GetTickCount64();
@@ -197,14 +200,13 @@ void Game::MainLoop()
 
 
     running = false;
-    //Cleanup();
 }
 
 void Game::WorldUpdateLoop()
 {
     while (running)
     {
-       // m_world.UpdateChunks(m_camera->Position.x, m_camera->Position.z);
+      //  m_world.UpdateChunks(m_camera->Position.x, m_camera->Position.z);
         Sleep(1000);
     }
 }
