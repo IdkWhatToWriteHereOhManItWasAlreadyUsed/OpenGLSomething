@@ -13,5 +13,7 @@ private:
 
 public:
     PerlinNoise(unsigned int seed = 0);
+
+    // Стандартный шум
     double noise(double x, double y, double z) const;
 };
