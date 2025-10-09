@@ -164,11 +164,8 @@
     <None Include="res\shaders\default.vs" />
   </ItemGroup>
   <ItemGroup>
-    <ClCompile Include="core\Game.cpp" />
+    <ClCompile Include="core\Camera.cpp" />
     <ClCompile Include="core\InputManager.cpp" />
-    <ClCompile Include="player\Player.cpp" />
-    <ClCompile Include="renderer\ArrayObject.cpp" />
-    <ClCompile Include="renderer\BufferObject.cpp" />
     <ClCompile Include="imgui\imgui.cpp" />
     <ClCompile Include="imgui\imgui_demo.cpp" />
     <ClCompile Include="imgui\imgui_draw.cpp" />
@@ -178,22 +175,10 @@
     <ClCompile Include="imgui\imgui_tables.cpp" />
     <ClCompile Include="imgui\imgui_widgets.cpp" />
     <ClCompile Include="Main.cpp" />
-    <ClCompile Include="renderer\Mesh.cpp" />
-    <ClCompile Include="renderer\Renderer.cpp" />
-    <ClCompile Include="world\chunk\generation\ChunkGenerator.cpp" />
-    <ClCompile Include="world\chunk\ChunkInstance.cpp" />
-    <ClCompile Include="world\chunk\math\PerlinNoise.cpp" />
-    <ClCompile Include="world\chunk\math\PerlinNoise.h" />
-    <ClCompile Include="world\chunk\model\Chunk.cpp" />
-    <ClCompile Include="world\chunk\rendering\ChunkMeshGenerator.cpp" />
-    <ClCompile Include="world\World.cpp" />
+    <ClCompile Include="renderer\Shader.cpp" />
   </ItemGroup>
   <ItemGroup>
-    <ClInclude Include="core\Game.h" />
     <ClInclude Include="core\InputManager.h" />
-    <ClInclude Include="player\Player.h" />
-    <ClInclude Include="renderer\ArrayObject.h" />
-    <ClInclude Include="renderer\BufferObject.h" />
     <ClInclude Include="core\Camera.h" />
     <ClInclude Include="imgui\imconfig.h" />
     <ClInclude Include="imgui\imgui.h" />
@@ -208,14 +193,6 @@
     <ClInclude Include="imgui\stb_rect_pack.h" />
     <ClInclude Include="imgui\stb_textedit.h" />
     <ClInclude Include="imgui\stb_truetype.h" />
-    <ClInclude Include="renderer\Mesh.h" />
-    <ClInclude Include="renderer\Renderer.h" />
-    <ClInclude Include="renderer\Shader.h" />
-    <ClInclude Include="world\chunk\model\Chunk.h" />
-    <ClInclude Include="world\chunk\generation\ChunkGenerator.h" />
-    <ClInclude Include="world\chunk\ChunkInstance.h" />
-    <ClInclude Include="world\chunk\rendering\ChunkMeshGenerator.h" />
-    <ClInclude Include="world\World.h" />
   </ItemGroup>
   <ItemGroup>
     <Natvis Include="imgui\imgui.natvis" />
