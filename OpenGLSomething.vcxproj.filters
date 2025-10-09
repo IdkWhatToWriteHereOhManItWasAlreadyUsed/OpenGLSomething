@@ -84,9 +84,6 @@
     <ClCompile Include="player\Player.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="world\block\BlockMeshGenerator.cpp">
-      <Filter>Source Files</Filter>
-    </ClCompile>
     <ClCompile Include="world\chunk\generation\ChunkGenerator.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
@@ -173,16 +170,10 @@
     <ClInclude Include="world\chunk\model\Chunk.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="world\block\Block.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
     <ClInclude Include="world\World.h">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="player\Player.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
-    <ClInclude Include="world\block\BlockMeshGenerator.h">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="world\chunk\generation\ChunkGenerator.h">
