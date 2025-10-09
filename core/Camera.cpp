@@ -1,8 +1,8 @@
 #include "Camera.h"
 
-const GLfloat YAW = -90.0f;
+const GLfloat YAW = 0.0f;
 const GLfloat PITCH = 0.0f;
-const GLfloat SPEED = 30.0f;
+const GLfloat SPEED = 15.0f;
 const GLfloat SENSITIVTY = 0.25f;
 const GLfloat ZOOM = 45.0f;
 
