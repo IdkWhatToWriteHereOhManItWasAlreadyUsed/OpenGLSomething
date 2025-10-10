@@ -16,65 +16,83 @@
 #include <iostream>
 #include <vector>
 
-struct Vertex {
+struct Vertex 
+{
     glm::vec3 Position;
-    glm::vec3 Normal;
     glm::vec2 TexCoords;
-    glm::vec3 Tangent;
-    glm::vec3 Bitangent;
 };
 
-const std::vector<GLfloat> cubeVertices = {
+/*
+            Face:
+
+     0 --------------------------> X  (TexCoords.X)
+     |   
+     |         <-
+     |       0---1
+     |    |  |  /|  ^
+     |    V  | / |  |
+     |       |/  |   
+     |       2---3
+     |         ->
+     |
+     V
+     
+    Y (TexCoords.y)
+*/
+
+const std::vector<Vertex> cubeVertices = 
+{
     // Back face
-    -0.5f, -0.5f, -0.5f, 0.0f, 0.0f, // Bottom-left
-     0.5f,  0.5f, -0.5f, 1.0f, 1.0f, // top-right
-     0.5f, -0.5f, -0.5f, 1.0f, 0.0f, // bottom-right
-    -0.5f,  0.5f, -0.5f, 0.0f, 1.0f, // top-left
+    {{-0.5f,  0.5f, -0.5f}, {0.0f, 0.0f}}, // top-left 0
+    {{ 0.5f,  0.5f, -0.5f}, {1.0f, 0.0f}}, // top-right 1
+    {{-0.5f, -0.5f, -0.5f}, {0.0f, 1.0f}}, // Bottom-left 2 
+    {{ 0.5f, -0.5f, -0.5f}, {1.0f, 1.0f}}, // bottom-right 3
+    
 
     // Front face
-    -0.5f, -0.5f,  0.5f, 0.0f, 0.0f, // bottom-left
-     0.5f, -0.5f,  0.5f, 1.0f, 0.0f, // bottom-right
-     0.5f,  0.5f,  0.5f, 1.0f, 1.0f, // top-right
-    -0.5f,  0.5f,  0.5f, 0.0f, 1.0f, // top-left
+    {{-0.5f,  0.5f,  0.5f}, {0.0f, 0.0f}}, // top-left
+    {{ 0.5f,  0.5f,  0.5f}, {1.0f, 0.0f}}, // top-right
+    {{-0.5f, -0.5f,  0.5f}, {0.0f, 1.0f}}, // bottom-left
+    {{ 0.5f, -0.5f,  0.5f}, {1.0f, 1.0f}}, // bottom-right
 
     // Left face
-    -0.5f,  0.5f,  0.5f, 1.0f, 0.0f, // top-right
-    -0.5f,  0.5f, -0.5f, 1.0f, 1.0f, // top-left
-    -0.5f, -0.5f, -0.5f, 0.0f, 1.0f, // bottom-left
-    -0.5f, -0.5f,  0.5f, 0.0f, 0.0f, // bottom-right
+    {{-0.5f,  0.5f, -0.5f}, {0.0f, 0.0f}}, // top-left
+    {{-0.5f,  0.5f,  0.5f}, {1.0f, 0.0f}}, // top-right
+    {{-0.5f, -0.5f, -0.5f}, {0.0f, 1.0f}}, // bottom-left
+    {{-0.5f, -0.5f,  0.5f}, {1.0f, 1.0f}}, // bottom-right
 
     // Right face
-     0.5f,  0.5f,  0.5f, 1.0f, 0.0f, // top-left
-     0.5f, -0.5f, -0.5f, 0.0f, 1.0f, // bottom-right
-     0.5f,  0.5f, -0.5f, 1.0f, 1.0f, // top-right
-     0.5f, -0.5f,  0.5f, 0.0f, 0.0f, // bottom-left
+    {{ 0.5f,  0.5f,  0.5f}, {0.0f, 0.0f}}, // top-left
+    {{ 0.5f,  0.5f, -0.5f}, {1.0f, 0.0f}}, // top-right
+    {{ 0.5f, -0.5f,  0.5f}, {0.0f, 1.0f}}, // bottom-left
+    {{ 0.5f, -0.5f, -0.5f}, {1.0f, 1.0f}}, // bottom-right
 
     // Bottom face
-    -0.5f, -0.5f, -0.5f, 0.0f, 1.0f, // top-right
-     0.5f, -0.5f, -0.5f, 1.0f, 1.0f, // top-left
-     0.5f, -0.5f,  0.5f, 1.0f, 0.0f, // bottom-left
-    -0.5f, -0.5f,  0.5f, 0.0f, 0.0f, // bottom-right
+    {{ 0.5f, -0.5f, -0.5f}, {0.0f, 0.0f}}, // top-left
+    {{-0.5f, -0.5f, -0.5f}, {1.0f, 0.0f}}, // top-right
+    {{ 0.5f, -0.5f,  0.5f}, {0.0f, 1.0f}}, // bottom-left
+    {{-0.5f, -0.5f,  0.5f}, {1.0f, 1.0f}}, // bottom-right
 
     // Top face
-    -0.5f,  0.5f, -0.5f, 0.0f, 1.0f, // top-left
-     0.5f,  0.5f,  0.5f, 1.0f, 0.0f, // bottom-right
-     0.5f,  0.5f, -0.5f, 1.0f, 1.0f, // top-right
-    -0.5f,  0.5f,  0.5f, 0.0f, 0.0f  // bottom-left
+    {{-0.5f,  0.5f, -0.5f}, {0.0f, 0.0f}}, // top-left
+    {{ 0.5f,  0.5f, -0.5f}, {1.0f, 0.0f}}, // top-right
+    {{-0.5f,  0.5f,  0.5f}, {0.0f, 1.0f}}, // bottom-left
+    {{ 0.5f,  0.5f,  0.5f}, {1.0f, 1.0f}}  // bottom-right
 };
  
 const std::vector<GLuint> cubeIndices = {
     // Back face
-    0, 1, 2,  1, 0, 3,
+    0, 2, 1,  1, 2, 3,
     // Front face
-    4, 5, 6,  6, 7, 4,
+    4, 6, 5,  5, 6, 7,
     // Left face
-    8, 9, 10, 10, 11, 8,
+    8, 10, 9, 9, 10, 11,
     // Right face
-    12, 13, 14, 13, 12, 15,
+    12, 14, 13, 13, 14, 15,
     // Bottom face
-    16, 17, 18, 18, 19, 16,
+    16, 18, 17, 17, 18, 19,
     // Top face
-    20, 21, 22, 21, 20, 23
+    20, 22, 21, 21, 22, 23
 };
 
 GLFWwindow* window = nullptr;
@@ -138,36 +156,13 @@ int main()
     glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, EBO);
     glBufferData(GL_ELEMENT_ARRAY_BUFFER, cubeIndices.size() * sizeof(GLuint), cubeIndices.data(), GL_STATIC_DRAW);
 
-    glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 5 * sizeof(GLfloat), (void*)0);
+    //
+    glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, sizeof(Vertex), (void*)offsetof(Vertex, Vertex::Position));
     glEnableVertexAttribArray(0);
 
-    /*
-    // Нормаль
-    glVertexAttribPointer(1, 3, GL_FLOAT, GL_FALSE, 14 * sizeof(GLfloat), (void*)(3 * sizeof(GLfloat)));
+    glVertexAttribPointer(1, 3, GL_FLOAT, GL_FALSE, 5 * sizeof(GLfloat), (void*)offsetof(Vertex, Vertex::TexCoords));
     glEnableVertexAttribArray(1);
-    */
-
-
-
-    // Текстурные координаты
-    //glVertexAttribPointer(2, 2, GL_FLOAT, GL_FALSE, 14 * sizeof(GLfloat), (void*)(6 * sizeof(GLfloat)));
-    //   glEnableVertexAttribArray(2);
-
-    glVertexAttribPointer(1, 3, GL_FLOAT, GL_FALSE, 5 * sizeof(GLfloat), (void*)(3 * sizeof(GLfloat)));
-    glEnableVertexAttribArray(1);
-
-
-
-    /*
-    // Тангент
-    glVertexAttribPointer(3, 3, GL_FLOAT, GL_FALSE, 14 * sizeof(GLfloat), (void*)(8 * sizeof(GLfloat)));
-    glEnableVertexAttribArray(3);
-
-    // Битангент
-    glVertexAttribPointer(4, 3, GL_FLOAT, GL_FALSE, 14 * sizeof(GLfloat), (void*)(11 * sizeof(GLfloat)));
-    glEnableVertexAttribArray(4);
-    */
-
+    //
 
     glBindVertexArray(0);
 
@@ -184,7 +179,6 @@ int main()
     unsigned char* image = SOIL_load_image("res/textures/blocks.png", &width, &height, 0, SOIL_LOAD_RGB);
     if (image)
     {
-  
         glTexImage2D(GL_TEXTURE_2D, 0, GL_RGB, width, height, 0, GL_RGB, GL_UNSIGNED_BYTE, image);
         glGenerateMipmap(GL_TEXTURE_2D);
     }
