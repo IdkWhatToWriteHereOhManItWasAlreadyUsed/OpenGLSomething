@@ -24,79 +24,64 @@ struct Vertex {
     glm::vec3 Bitangent;
 };
 
-// Ваши вершины и индексы куба
 const std::vector<GLfloat> cubeVertices = {
     // Back face
-    -0.5f, -0.5f, -0.5f,  1.0f, 0.0f, // (1,1) -> (1,0)
-     0.5f,  0.5f, -0.5f,  0.0f, 1.0f, // (0,0) -> (0,1)
-     0.5f, -0.5f, -0.5f,  1.0f, 1.0f, // (0,1) -> (1,1)
-     0.5f,  0.5f, -0.5f,  0.0f, 1.0f, // (0,0) -> (0,1)
-    -0.5f, -0.5f, -0.5f,  1.0f, 0.0f, // (1,1) -> (1,0)
-    -0.5f,  0.5f, -0.5f,  0.0f, 0.0f, // (1,0) -> (0,0)
+    -0.5f, -0.5f, -0.5f, 0.0f, 0.0f, // Bottom-left
+     0.5f,  0.5f, -0.5f, 1.0f, 1.0f, // top-right
+     0.5f, -0.5f, -0.5f, 1.0f, 0.0f, // bottom-right
+    -0.5f,  0.5f, -0.5f, 0.0f, 1.0f, // top-left
 
     // Front face
-    -0.5f, -0.5f,  0.5f,  1.0f, 0.0f, // (1,1) -> (1,0)
-     0.5f, -0.5f,  0.5f,  1.0f, 1.0f, // (0,1) -> (1,1)
-     0.5f,  0.5f,  0.5f,  0.0f, 1.0f, // (0,0) -> (0,1)
-     0.5f,  0.5f,  0.5f,  0.0f, 1.0f, // (0,0) -> (0,1)
-    -0.5f,  0.5f,  0.5f,  0.0f, 0.0f, // (1,0) -> (0,0)
-    -0.5f, -0.5f,  0.5f,  1.0f, 0.0f, // (1,1) -> (1,0)
+    -0.5f, -0.5f,  0.5f, 0.0f, 0.0f, // bottom-left
+     0.5f, -0.5f,  0.5f, 1.0f, 0.0f, // bottom-right
+     0.5f,  0.5f,  0.5f, 1.0f, 1.0f, // top-right
+    -0.5f,  0.5f,  0.5f, 0.0f, 1.0f, // top-left
 
     // Left face
-    -0.5f,  0.5f,  0.5f,  1.0f, 1.0f, // (0,1) -> (1,1)
-    -0.5f,  0.5f, -0.5f,  0.0f, 1.0f, // (0,0) -> (0,1)
-    -0.5f, -0.5f, -0.5f,  0.0f, 0.0f, // (1,0) -> (0,0)
-    -0.5f, -0.5f, -0.5f,  0.0f, 0.0f, // (1,0) -> (0,0)
-    -0.5f, -0.5f,  0.5f,  1.0f, 0.0f, // (1,1) -> (1,0)
-    -0.5f,  0.5f,  0.5f,  1.0f, 1.0f, // (0,1) -> (1,1)
+    -0.5f,  0.5f,  0.5f, 1.0f, 0.0f, // top-right
+    -0.5f,  0.5f, -0.5f, 1.0f, 1.0f, // top-left
+    -0.5f, -0.5f, -0.5f, 0.0f, 1.0f, // bottom-left
+    -0.5f, -0.5f,  0.5f, 0.0f, 0.0f, // bottom-right
 
     // Right face
-     0.5f,  0.5f,  0.5f,  1.0f, 0.0f, // (1,1) -> (1,0)
-     0.5f, -0.5f, -0.5f,  0.0f, 0.0f, // (1,1) -> (0,0)
-     0.5f,  0.5f, -0.5f,  0.0f, 1.0f, // (1,0) -> (0,1)
-     0.5f, -0.5f, -0.5f,  0.0f, 0.0f, // (1,1) -> (0,0)
-     0.5f,  0.5f,  0.5f,  1.0f, 0.0f, // (1,1) -> (1,0)
-     0.5f, -0.5f,  0.5f,  0.0f, 1.0f, // (1,0) -> (0,1)
+     0.5f,  0.5f,  0.5f, 1.0f, 0.0f, // top-left
+     0.5f, -0.5f, -0.5f, 0.0f, 1.0f, // bottom-right
+     0.5f,  0.5f, -0.5f, 1.0f, 1.0f, // top-right
+     0.5f, -0.5f,  0.5f, 0.0f, 0.0f, // bottom-left
 
     // Bottom face
-    -0.5f, -0.5f, -0.5f,  0.0f, 0.0f, // (1,0) -> (0,0)
-     0.5f, -0.5f, -0.5f,  0.0f, 1.0f, // (0,0) -> (0,1)
-     0.5f, -0.5f,  0.5f,  1.0f, 1.0f, // (0,1) -> (1,1)
-     0.5f, -0.5f,  0.5f,  1.0f, 1.0f, // (0,1) -> (1,1)
-    -0.5f, -0.5f,  0.5f,  1.0f, 0.0f, // (1,1) -> (1,0)
-    -0.5f, -0.5f, -0.5f,  0.0f, 0.0f, // (1,0) -> (0,0)
+    -0.5f, -0.5f, -0.5f, 0.0f, 1.0f, // top-right
+     0.5f, -0.5f, -0.5f, 1.0f, 1.0f, // top-left
+     0.5f, -0.5f,  0.5f, 1.0f, 0.0f, // bottom-left
+    -0.5f, -0.5f,  0.5f, 0.0f, 0.0f, // bottom-right
 
     // Top face
-    -0.5f,  0.5f, -0.5f,  0.0f, 0.0f, // (1,0) -> (0,0)
-     0.5f,  0.5f,  0.5f,  1.0f, 1.0f, // (0,1) -> (1,1)
-     0.5f,  0.5f, -0.5f,  0.0f, 1.0f, // (0,0) -> (0,1)
-     0.5f,  0.5f,  0.5f,  1.0f, 1.0f, // (0,1) -> (1,1)
-    -0.5f,  0.5f, -0.5f,  0.0f, 0.0f, // (1,0) -> (0,0)
-    -0.5f,  0.5f,  0.5f,  1.0f, 0.0f  // (1,1) -> (1,0)
+    -0.5f,  0.5f, -0.5f, 0.0f, 1.0f, // top-left
+     0.5f,  0.5f,  0.5f, 1.0f, 0.0f, // bottom-right
+     0.5f,  0.5f, -0.5f, 1.0f, 1.0f, // top-right
+    -0.5f,  0.5f,  0.5f, 0.0f, 0.0f  // bottom-left
 };
-
+ 
 const std::vector<GLuint> cubeIndices = {
     // Back face
-    0, 2, 1,  0, 3, 2,
+    0, 1, 2,  1, 0, 3,
     // Front face
-    4, 6, 5,  4, 7, 6,
+    4, 5, 6,  6, 7, 4,
     // Left face
-    8, 10, 9, 8, 11, 10,
+    8, 9, 10, 10, 11, 8,
     // Right face
-    12, 14, 13, 12, 15, 14,
+    12, 13, 14, 13, 12, 15,
     // Bottom face
-    16, 18, 17, 16, 19, 18,
+    16, 17, 18, 18, 19, 16,
     // Top face
-    20, 22, 21, 20, 23, 22
+    20, 21, 22, 21, 20, 23
 };
 
-// Глобальные переменные
 GLFWwindow* window = nullptr;
 Camera camera(glm::vec3(0.0f, 0.0f, 5.0f));
 GLfloat deltaTime = 0.0f;
 GLfloat lastFrame = 0.0f;
 
-// Для мыши
 bool firstMouse = true;
 double lastX = 400, lastY = 300;
 
@@ -118,7 +103,6 @@ int main()
     }
     glfwMakeContextCurrent(window);
 
-    // Инициализация GLEW
     glewExperimental = GL_TRUE;
     if (glewInit() != GLEW_OK)
     {
@@ -128,10 +112,8 @@ int main()
 
     glViewport(0, 0, 800, 600);
 
-    // Инициализация InputManager
     InputManager::Initialize(window);
 
-    // Инициализация ImGui
     IMGUI_CHECKVERSION();
     ImGui::CreateContext();
     ImGuiIO& io = ImGui::GetIO();
@@ -141,10 +123,8 @@ int main()
     ImGui_ImplGlfw_InitForOpenGL(window, true);
     ImGui_ImplOpenGL3_Init("#version 330");
 
-    // Загрузка шейдера
     Shader shader("res/shaders/default.vs", "res/shaders/default.frag");
 
-    // Создание VAO, VBO, EBO
     GLuint VAO, VBO, EBO;
     glGenVertexArrays(1, &VAO);
     glGenBuffers(1, &VBO);
@@ -158,7 +138,6 @@ int main()
     glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, EBO);
     glBufferData(GL_ELEMENT_ARRAY_BUFFER, cubeIndices.size() * sizeof(GLuint), cubeIndices.data(), GL_STATIC_DRAW);
 
-    // Позиция
     glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 5 * sizeof(GLfloat), (void*)0);
     glEnableVertexAttribArray(0);
 
@@ -172,7 +151,7 @@ int main()
 
     // Текстурные координаты
     //glVertexAttribPointer(2, 2, GL_FLOAT, GL_FALSE, 14 * sizeof(GLfloat), (void*)(6 * sizeof(GLfloat)));
-
+    //   glEnableVertexAttribArray(2);
 
     glVertexAttribPointer(1, 3, GL_FLOAT, GL_FALSE, 5 * sizeof(GLfloat), (void*)(3 * sizeof(GLfloat)));
     glEnableVertexAttribArray(1);
@@ -192,7 +171,6 @@ int main()
 
     glBindVertexArray(0);
 
-    // Загрузка текстуры
     GLuint texture;
     glGenTextures(1, &texture);
     glBindTexture(GL_TEXTURE_2D, texture);
@@ -216,14 +194,10 @@ int main()
     }
     SOIL_free_image_data(image);
 
-    // Включить отсечение граней
     glEnable(GL_DEPTH_TEST);
     glEnable(GL_CULL_FACE);
     glCullFace(GL_BACK);
     glFrontFace(GL_CCW);
-
-    // Скрыть курсор и захватить его
-   // glfwSetInputMode(window, GLFW_CURSOR, GLFW_CURSOR_DISABLED);
 
     while (!glfwWindowShouldClose(window))
     {
@@ -233,12 +207,10 @@ int main()
 
         processInput(window);
 
-        // Start the Dear ImGui frame
         ImGui_ImplOpenGL3_NewFrame();
         ImGui_ImplGlfw_NewFrame();
         ImGui::NewFrame();
 
-        // ImGui window
         ImGui::Begin("Camera Info");
         ImGui::Text("Position: (%.2f, %.2f, %.2f)", camera.Position.x, camera.Position.y, camera.Position.z);
         ImGui::Text("Yaw: %.2f", camera.Yaw);
@@ -250,26 +222,21 @@ int main()
 
         shader.Use();
 
-        // Привязываем текстуру
         glActiveTexture(GL_TEXTURE0);
         glBindTexture(GL_TEXTURE_2D, texture);
         shader.SetUniform1i("blocksTexture", 0);
 
-        // Матрица проекции
         glm::mat4 projection = glm::perspective(glm::radians(camera.Zoom), 800.0f / 600.0f, 0.1f, 100.0f);
         shader.SetUniformMatrix4fv("projection", projection);
 
-        // Матрица вида
         glm::mat4 view = camera.GetViewMatrix();
         shader.SetUniformMatrix4fv("view", view);
 
         glBindVertexArray(VAO);
 
-        // Первый куб
         glm::mat4 model = glm::translate(glm::mat4(1.0f), glm::vec3(-1.0f, 0.0f, 0.0f));
         shader.SetUniformMatrix4fv("model", model);
-       // glDrawElements(GL_TRIANGLES, cubeIndices.size(), GL_UNSIGNED_INT, 0);
-        glDrawArrays(GL_TRIANGLES, 0, 36);
+        glDrawElements(GL_TRIANGLES, cubeIndices.size(), GL_UNSIGNED_INT, 0);
 
         /*
         // Второй куб
@@ -279,7 +246,6 @@ int main()
         */
         glBindVertexArray(0);
 
-        // Render ImGui
         ImGui::Render();
         ImGui_ImplOpenGL3_RenderDrawData(ImGui::GetDrawData());
 
@@ -287,7 +253,6 @@ int main()
         glfwPollEvents();
     }
 
-    // Cleanup ImGui
     ImGui_ImplOpenGL3_Shutdown();
     ImGui_ImplGlfw_Shutdown();
     ImGui::DestroyContext();
