@@ -7,22 +7,13 @@
 #include <glm/gtc/matrix_transform.hpp>
 #include <glm/gtc/type_ptr.hpp>
 
-#include "renderer/Shader.h"
-#include "renderer/ArrayObject.h"
-#include "renderer/BufferObject.h"
+#include <imgui/imgui.h>
+#include <imgui/imgui_impl_glfw.h>
+#include <imgui/imgui_impl_opengl3.h>
+
+#include "renderer/Mesh.h"
 #include "core/Camera.h"
 #include "core/InputManager.h"
-
-#include "imgui/imgui.h"
-#include "imgui/imgui_impl_glfw.h"
-#include "imgui/imgui_impl_opengl3.h"
-
-
-struct Vertex
-{
-    glm::vec3 Position;
-    glm::vec2 TexCoords;
-};
 
 /*
             Face:

@@ -177,6 +177,7 @@
     <ClCompile Include="Main.cpp" />
     <ClCompile Include="renderer\ArrayObject.cpp" />
     <ClCompile Include="renderer\BufferObject.cpp" />
+    <ClCompile Include="renderer\Mesh.cpp" />
     <ClCompile Include="renderer\Shader.cpp" />
   </ItemGroup>
   <ItemGroup>
@@ -197,6 +198,7 @@
     <ClInclude Include="imgui\stb_truetype.h" />
     <ClInclude Include="renderer\ArrayObject.h" />
     <ClInclude Include="renderer\BufferObject.h" />
+    <ClInclude Include="renderer\Mesh.h" />
     <ClInclude Include="renderer\Shader.h" />
   </ItemGroup>
   <ItemGroup>
