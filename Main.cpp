@@ -6,6 +6,8 @@
 #include <glm/gtc/type_ptr.hpp>
 
 #include "renderer/Shader.h"
+#include "renderer/ArrayObject.h"
+#include "renderer/BufferObject.h"
 #include "core/Camera.h"
 #include "core/InputManager.h"
 
@@ -13,56 +15,73 @@
 #include "imgui/imgui_impl_glfw.h"
 #include "imgui/imgui_impl_opengl3.h"
 
-#include <iostream>
-#include <vector>
 
-struct Vertex {
+struct Vertex
+{
     glm::vec3 Position;
-    glm::vec3 Normal;
     glm::vec2 TexCoords;
-    glm::vec3 Tangent;
-    glm::vec3 Bitangent;
 };
 
-const std::vector<GLfloat> cubeVertices = {
+/*
+            Face:
+
+     0 --------------------------> X  (TexCoords.X)
+     |   
+     |         <-
+     |       0---1
+     |    |  |  /|  ^
+     |    V  | / |  |
+     |       |/  |   
+     |       2---3
+     |         ->
+     |
+     V
+     
+    Y (TexCoords.y)
+*/
+
+const std::vector<Vertex> cubeVertices =
+{
     // Back face
-    -0.5f, -0.5f, -0.5f, 0.0f, 0.0f, // Bottom-left
-     0.5f,  0.5f, -0.5f, 1.0f, 1.0f, // top-right
-     0.5f, -0.5f, -0.5f, 1.0f, 0.0f, // bottom-right
-    -0.5f,  0.5f, -0.5f, 0.0f, 1.0f, // top-left
+    {{-0.5f, -0.5f, -0.5f}, {0.0f, 0.0f}}, // Bottom-left
+    {{ 0.5f,  0.5f, -0.5f}, {1.0f, 1.0f}}, // top-right
+    {{ 0.5f, -0.5f, -0.5f}, {1.0f, 0.0f}}, // bottom-right
+    {{-0.5f,  0.5f, -0.5f}, {0.0f, 1.0f}}, // top-left
 
     // Front face
-    -0.5f, -0.5f,  0.5f, 0.0f, 0.0f, // bottom-left
-     0.5f, -0.5f,  0.5f, 1.0f, 0.0f, // bottom-right
-     0.5f,  0.5f,  0.5f, 1.0f, 1.0f, // top-right
-    -0.5f,  0.5f,  0.5f, 0.0f, 1.0f, // top-left
+    {{-0.5f, -0.5f,  0.5f}, {0.0f, 0.0f}}, // bottom-left
+    {{ 0.5f, -0.5f,  0.5f}, {1.0f, 0.0f}}, // bottom-right
+    {{ 0.5f,  0.5f,  0.5f}, {1.0f, 1.0f}}, // top-right
+    {{-0.5f,  0.5f,  0.5f}, {0.0f, 1.0f}}, // top-left
 
     // Left face
-    -0.5f,  0.5f,  0.5f, 1.0f, 0.0f, // top-right
-    -0.5f,  0.5f, -0.5f, 1.0f, 1.0f, // top-left
-    -0.5f, -0.5f, -0.5f, 0.0f, 1.0f, // bottom-left
-    -0.5f, -0.5f,  0.5f, 0.0f, 0.0f, // bottom-right
+    {{-0.5f,  0.5f,  0.5f}, {1.0f, 0.0f}}, // top-right
+    {{-0.5f,  0.5f, -0.5f}, {1.0f, 1.0f}}, // top-left
+    {{-0.5f, -0.5f, -0.5f}, {0.0f, 1.0f}}, // bottom-left
+    {{-0.5f, -0.5f,  0.5f}, {0.0f, 0.0f}}, // bottom-right
 
     // Right face
-     0.5f,  0.5f,  0.5f, 1.0f, 0.0f, // top-left
-     0.5f, -0.5f, -0.5f, 0.0f, 1.0f, // bottom-right
-     0.5f,  0.5f, -0.5f, 1.0f, 1.0f, // top-right
-     0.5f, -0.5f,  0.5f, 0.0f, 0.0f, // bottom-left
+    {{ 0.5f,  0.5f,  0.5f}, {1.0f, 0.0f}}, // top-left
+    {{ 0.5f, -0.5f, -0.5f}, {0.0f, 1.0f}}, // bottom-right
+    {{ 0.5f,  0.5f, -0.5f}, {1.0f, 1.0f}}, // top-right
+    {{ 0.5f, -0.5f,  0.5f}, {0.0f, 0.0f}}, // bottom-left
 
     // Bottom face
-    -0.5f, -0.5f, -0.5f, 0.0f, 1.0f, // top-right
-     0.5f, -0.5f, -0.5f, 1.0f, 1.0f, // top-left
-     0.5f, -0.5f,  0.5f, 1.0f, 0.0f, // bottom-left
-    -0.5f, -0.5f,  0.5f, 0.0f, 0.0f, // bottom-right
+    {{-0.5f, -0.5f, -0.5f}, {0.0f, 1.0f}}, // top-right
+    {{ 0.5f, -0.5f, -0.5f}, {1.0f, 1.0f}}, // top-left
+    {{ 0.5f, -0.5f,  0.5f}, {1.0f, 0.0f}}, // bottom-left
+    {{-0.5f, -0.5f,  0.5f}, {0.0f, 0.0f}}, // bottom-right
 
     // Top face
-    -0.5f,  0.5f, -0.5f, 0.0f, 1.0f, // top-left
-     0.5f,  0.5f,  0.5f, 1.0f, 0.0f, // bottom-right
-     0.5f,  0.5f, -0.5f, 1.0f, 1.0f, // top-right
-    -0.5f,  0.5f,  0.5f, 0.0f, 0.0f  // bottom-left
+    {{-0.5f,  0.5f, -0.5f}, {0.0f, 1.0f}}, // top-left
+    {{ 0.5f,  0.5f,  0.5f}, {1.0f, 0.0f}}, // bottom-right
+    {{ 0.5f,  0.5f, -0.5f}, {1.0f, 1.0f}}, // top-right
+    {{-0.5f,  0.5f,  0.5f}, {0.0f, 0.0f}}  // bottom-left
 };
- 
-const std::vector<GLuint> cubeIndices = {
+
+
+const std::vector<GLuint> cubeIndices =
+{
     // Back face
     0, 1, 2,  1, 0, 3,
     // Front face
@@ -94,16 +113,17 @@ int main()
     glfwWindowHint(GLFW_CONTEXT_VERSION_MINOR, 3);
     glfwWindowHint(GLFW_OPENGL_PROFILE, GLFW_OPENGL_CORE_PROFILE);
 
-    window = glfwCreateWindow(800, 600, "Two Cubes with Textures", nullptr, nullptr);
+    window = glfwCreateWindow(800, 600, "Bibidjon", nullptr, nullptr);
     if (window == nullptr)
     {
         std::cout << "Failed to create GLFW window" << std::endl;
         glfwTerminate();
         return -1;
     }
-    glfwMakeContextCurrent(window);
 
+    glfwMakeContextCurrent(window);
     glewExperimental = GL_TRUE;
+
     if (glewInit() != GLEW_OK)
     {
         std::cout << "Failed to initialize GLEW" << std::endl;
@@ -125,51 +145,18 @@ int main()
 
     Shader shader("res/shaders/default.vs", "res/shaders/default.frag");
 
-    GLuint VAO, VBO, EBO;
-    glGenVertexArrays(1, &VAO);
-    glGenBuffers(1, &VBO);
-    glGenBuffers(1, &EBO);
+    ArrayObject VAO;
+    BufferObject VBO(BufferType::ArrayBuffer), EBO(BufferType::ElementBuffer);
 
-    glBindVertexArray(VAO);
+    VAO.Activate();
+    VBO.Activate();
+    VBO.SetData(cubeVertices, GL_STATIC_DRAW);
+    EBO.Activate();
+    EBO.SetData(cubeIndices, GL_STATIC_DRAW);
+    VAO.AttribPointer(0, 3, AttribType::Float, sizeof(Vertex), offsetof(Vertex, Vertex::Position));
+    VAO.AttribPointer(1, 3, AttribType::Float, sizeof(Vertex), offsetof(Vertex, Vertex::TexCoords));
 
-    glBindBuffer(GL_ARRAY_BUFFER, VBO);
-    glBufferData(GL_ARRAY_BUFFER, cubeVertices.size() * sizeof(GLfloat), cubeVertices.data(), GL_STATIC_DRAW);
-
-    glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, EBO);
-    glBufferData(GL_ELEMENT_ARRAY_BUFFER, cubeIndices.size() * sizeof(GLuint), cubeIndices.data(), GL_STATIC_DRAW);
-
-    glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 5 * sizeof(GLfloat), (void*)0);
-    glEnableVertexAttribArray(0);
-
-    /*
-    // Нормаль
-    glVertexAttribPointer(1, 3, GL_FLOAT, GL_FALSE, 14 * sizeof(GLfloat), (void*)(3 * sizeof(GLfloat)));
-    glEnableVertexAttribArray(1);
-    */
-
-
-
-    // Текстурные координаты
-    //glVertexAttribPointer(2, 2, GL_FLOAT, GL_FALSE, 14 * sizeof(GLfloat), (void*)(6 * sizeof(GLfloat)));
-    //   glEnableVertexAttribArray(2);
-
-    glVertexAttribPointer(1, 3, GL_FLOAT, GL_FALSE, 5 * sizeof(GLfloat), (void*)(3 * sizeof(GLfloat)));
-    glEnableVertexAttribArray(1);
-
-
-
-    /*
-    // Тангент
-    glVertexAttribPointer(3, 3, GL_FLOAT, GL_FALSE, 14 * sizeof(GLfloat), (void*)(8 * sizeof(GLfloat)));
-    glEnableVertexAttribArray(3);
-
-    // Битангент
-    glVertexAttribPointer(4, 3, GL_FLOAT, GL_FALSE, 14 * sizeof(GLfloat), (void*)(11 * sizeof(GLfloat)));
-    glEnableVertexAttribArray(4);
-    */
-
-
-    glBindVertexArray(0);
+    VAO.Deactivate();
 
     GLuint texture;
     glGenTextures(1, &texture);
@@ -184,7 +171,6 @@ int main()
     unsigned char* image = SOIL_load_image("res/textures/blocks.png", &width, &height, 0, SOIL_LOAD_RGB);
     if (image)
     {
-  
         glTexImage2D(GL_TEXTURE_2D, 0, GL_RGB, width, height, 0, GL_RGB, GL_UNSIGNED_BYTE, image);
         glGenerateMipmap(GL_TEXTURE_2D);
     }
@@ -201,6 +187,9 @@ int main()
 
     while (!glfwWindowShouldClose(window))
     {
+        glClearColor(0.1f, 0.1f, 0.1f, 1.0f);
+        glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
+
         GLfloat currentFrame = glfwGetTime();
         deltaTime = currentFrame - lastFrame;
         lastFrame = currentFrame;
@@ -217,9 +206,6 @@ int main()
         ImGui::Text("Pitch: %.2f", camera.Pitch);
         ImGui::End();
 
-        glClearColor(0.1f, 0.1f, 0.1f, 1.0f);
-        glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
-
         shader.Use();
 
         glActiveTexture(GL_TEXTURE0);
@@ -232,19 +218,14 @@ int main()
         glm::mat4 view = camera.GetViewMatrix();
         shader.SetUniformMatrix4fv("view", view);
 
-        glBindVertexArray(VAO);
+        VAO.Activate();
 
         glm::mat4 model = glm::translate(glm::mat4(1.0f), glm::vec3(-1.0f, 0.0f, 0.0f));
         shader.SetUniformMatrix4fv("model", model);
-        glDrawElements(GL_TRIANGLES, cubeIndices.size(), GL_UNSIGNED_INT, 0);
 
-        /*
-        // Второй куб
-        model = glm::translate(glm::mat4(1.0f), glm::vec3(1.0f, 0.0f, 0.0f));
-        shader.SetUniformMatrix4fv("model", model);
-        glDrawElements(GL_TRIANGLES, cubeIndices.size(), GL_UNSIGNED_INT, 0);
-        */
-        glBindVertexArray(0);
+        VAO.DrawElements(0, cubeIndices.size());
+
+        VAO.Deactivate();
 
         ImGui::Render();
         ImGui_ImplOpenGL3_RenderDrawData(ImGui::GetDrawData());
@@ -256,11 +237,6 @@ int main()
     ImGui_ImplOpenGL3_Shutdown();
     ImGui_ImplGlfw_Shutdown();
     ImGui::DestroyContext();
-
-    glDeleteVertexArrays(1, &VAO);
-    glDeleteBuffers(1, &VBO);
-    glDeleteBuffers(1, &EBO);
-    glDeleteTextures(1, &texture);
 
     glfwTerminate();
     return 0;
