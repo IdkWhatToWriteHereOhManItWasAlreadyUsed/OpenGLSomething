@@ -165,6 +165,7 @@
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="core\Camera.cpp" />
+    <ClCompile Include="core\Game.cpp" />
     <ClCompile Include="core\InputManager.cpp" />
     <ClCompile Include="imgui\imgui.cpp" />
     <ClCompile Include="imgui\imgui_demo.cpp" />
@@ -178,9 +179,11 @@
     <ClCompile Include="renderer\ArrayObject.cpp" />
     <ClCompile Include="renderer\BufferObject.cpp" />
     <ClCompile Include="renderer\Mesh.cpp" />
+    <ClCompile Include="renderer\Renderer.cpp" />
     <ClCompile Include="renderer\Shader.cpp" />
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="core\Game.h" />
     <ClInclude Include="core\InputManager.h" />
     <ClInclude Include="core\Camera.h" />
     <ClInclude Include="imgui\imconfig.h" />
@@ -199,6 +202,7 @@
     <ClInclude Include="renderer\ArrayObject.h" />
     <ClInclude Include="renderer\BufferObject.h" />
     <ClInclude Include="renderer\Mesh.h" />
+    <ClInclude Include="renderer\Renderer.h" />
     <ClInclude Include="renderer\Shader.h" />
   </ItemGroup>
   <ItemGroup>

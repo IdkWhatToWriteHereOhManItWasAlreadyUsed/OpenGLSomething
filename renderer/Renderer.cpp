@@ -1,0 +1,107 @@
+#include "Renderer.h"
+
+Renderer::Renderer()
+{
+}
+
+Renderer::~Renderer()
+{
+}
+
+void Renderer::Initialise()
+{
+    glEnable(GL_DEPTH_TEST);
+
+    // параша
+    glEnable(GL_CULL_FACE);
+    glCullFace(GL_BACK);
+    glFrontFace(GL_CCW);
+    //
+    m_shader = Shader("res/shaders/default.vs", "res/shaders/default.frag");
+    InitTexture();
+}
+
+void Renderer::InitTexture()
+{
+    GLuint textureID;
+    int width, height, channels;
+
+    unsigned char* image = SOIL_load_image("res/textures/blocks.png", &width,
+        &height, &channels, SOIL_LOAD_AUTO);
+
+    if (image == nullptr) {
+        std::cerr << "Failed to load texture: " <<  "res/textures/blocks.png" << std::endl;
+        std::cerr << "SOIL error: " << SOIL_last_result() << std::endl;
+        return;
+    }
+
+    std::cout << "Loaded texture: " << "res/textures/blocks.png"
+        << " (" << width << "x" << height << ", " << channels << " channels)" << std::endl;
+
+    glGenTextures(1, &textureID);
+    glBindTexture(GL_TEXTURE_2D, textureID);
+
+    GLenum format;
+    if (channels == 1)
+        format = GL_RED;
+    else if (channels == 3)
+        format = GL_RGB;
+    else if (channels == 4)
+        format = GL_RGBA;
+    else {
+        std::cerr << "Unsupported number of channels: " << channels << std::endl;
+        SOIL_free_image_data(image);
+        return;
+    }
+
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_REPEAT);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_REPEAT);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR_MIPMAP_LINEAR);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+
+    if (channels == 4) {
+        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
+        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
+    }
+
+    glTexImage2D(GL_TEXTURE_2D, 0, format, width, height, 0, format, GL_UNSIGNED_BYTE, image);
+    glGenerateMipmap(GL_TEXTURE_2D);
+
+    SOIL_free_image_data(image);
+    glBindTexture(GL_TEXTURE_2D, 0);
+
+    m_blocksTextureAtlas = textureID;
+}
+
+void Renderer::ActivateTexture()
+{
+    glActiveTexture(GL_TEXTURE0);
+    glBindTexture(GL_TEXTURE_2D, m_blocksTextureAtlas);
+}
+
+void Renderer::AddToBatch(Mesh* mesh)
+{
+    m_batchQueue.push_back(mesh);
+}
+
+void Renderer::Clear()
+{
+    m_batchQueue.clear();
+    glClearColor(0.1f, 0.1f, 0.1f, 1.0f);
+    glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
+}
+
+void Renderer::RenderMeshes(const glm::mat4& model, const glm::mat4& view, const glm::mat4& projection)
+{
+    ActivateTexture();
+    m_shader.Use();
+    m_shader.SetUniformMatrix4fv("projection", projection);
+    m_shader.SetUniformMatrix4fv("view", view);
+    m_shader.SetUniformMatrix4fv("model", model);
+
+    for (auto mesh : m_batchQueue)
+    {
+        mesh->Draw();
+    }
+    glBindTexture(GL_TEXTURE_2D, 0);
+}

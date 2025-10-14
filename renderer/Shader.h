@@ -19,6 +19,8 @@ public:
     GLuint Program;
     std::unordered_map<std::string, GLint> uniformLocations;
 
+    Shader() {};
+
     Shader(const GLchar* vertexPath, const GLchar* fragmentPath, const GLchar* geometryPath = nullptr);
 
     void Use() const;

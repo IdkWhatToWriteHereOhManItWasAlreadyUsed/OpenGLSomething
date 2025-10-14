@@ -1,3 +1,5 @@
+#pragma once
+
 #include <vector>
 #include "ArrayObject.h"
 #include "BufferObject.h"
@@ -12,7 +14,7 @@ struct Vertex
 class Mesh
 {
 public:
-    Mesh(std::vector<Vertex> vertices, std::vector<unsigned> indices);
+    Mesh(std::vector<Vertex> vertices, std::vector<GLuint> indices);
     ~Mesh();
 
     void SetupMesh();
@@ -23,7 +25,7 @@ private:
     BufferObject m_EBO = BufferObject(BufferType::ElementBuffer);
 
     std::vector<Vertex> m_vertices;
-    std::vector<unsigned> m_indices;
+    std::vector<GLuint> m_indices;
     // множества текстур пока не будет. а мб и вообще не будет
     // std::vector<Texture>      textures;
 };
