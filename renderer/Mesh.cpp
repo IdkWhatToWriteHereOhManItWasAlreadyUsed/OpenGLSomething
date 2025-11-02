@@ -1,16 +1,64 @@
 #include "Mesh.h"
 
+// Конструктор, который **перемещает** вектора
 Mesh::Mesh(std::vector<Vertex> vertices, std::vector<GLuint> indices)
+    : m_vertices(std::move(vertices)),  // Перемещаем
+    m_indices(std::move(indices))
 {
-    m_vertices = vertices;
-    m_indices = indices;
     SetupMesh();
+}
+
+Mesh::Mesh()
+{
+}
+
+Mesh::Mesh(const Mesh& other)
+    : m_VAO(), 
+    m_VBO(BufferType::ArrayBuffer),
+    m_EBO(BufferType::ElementBuffer),
+    m_vertices(other.m_vertices),
+    m_indices(other.m_indices)
+{
+    SetupMesh();
+}
+
+
+Mesh& Mesh::operator=(const Mesh& other)
+{
+    if (this != &other) {
+        m_vertices = other.m_vertices; 
+        m_indices = other.m_indices; 
+        SetupMesh();
+    }
+    return *this;
+}
+
+
+Mesh::Mesh(Mesh&& other) noexcept
+    : m_VAO(std::move(other.m_VAO)),
+    m_VBO(std::move(other.m_VBO)),
+    m_EBO(std::move(other.m_EBO)),
+    m_vertices(std::move(other.m_vertices)),
+    m_indices(std::move(other.m_indices))
+{
+
+}
+
+Mesh& Mesh::operator=(Mesh&& other) noexcept
+{
+    if (this != &other) {
+        m_VAO = std::move(other.m_VAO);
+        m_VBO = std::move(other.m_VBO);
+        m_EBO = std::move(other.m_EBO);
+        m_vertices = std::move(other.m_vertices);
+        m_indices = std::move(other.m_indices);
+    }
+    return *this;
 }
 
 Mesh::~Mesh()
 {
 }
-
 
 void Mesh::SetupMesh()
 {
@@ -25,5 +73,5 @@ void Mesh::SetupMesh()
 
 void Mesh::Draw()
 {
-    m_VAO.DrawElements(0, m_indices.size());   
+    m_VAO.DrawElements(0, m_indices.size());
 }

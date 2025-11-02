@@ -9,6 +9,9 @@
 #include "renderer/Renderer.h"
 #include "core/Camera.h"
 #include "core/InputManager.h"
+#include <world/chunk/ChunkInstance.h>
+#include <world/chunk/generation/ChunkGenerator.h>
+#include "world/chunk/rendering/ChunkMeshGenerator.h"
 
 
 class Game

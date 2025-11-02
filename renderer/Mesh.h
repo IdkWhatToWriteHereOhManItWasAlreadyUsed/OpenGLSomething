@@ -1,9 +1,9 @@
 #pragma once
 
 #include <vector>
+#include <utility> 
 #include "ArrayObject.h"
 #include "BufferObject.h"
-#include "Shader.h"
 
 struct Vertex
 {
@@ -14,11 +14,24 @@ struct Vertex
 class Mesh
 {
 public:
+
     Mesh(std::vector<Vertex> vertices, std::vector<GLuint> indices);
+
+    Mesh();
     ~Mesh();
+
+    Mesh(const Mesh& other);
+    Mesh& operator=(const Mesh& other);
+
+    Mesh(Mesh&& other) noexcept;
+    Mesh& operator=(Mesh&& other) noexcept;
 
     void SetupMesh();
     void Draw();
+
+    std::vector<Vertex>& getVertices() { return m_vertices; }
+    std::vector<GLuint>& getIndices() { return m_indices; }
+
 private:
     ArrayObject m_VAO = ArrayObject();
     BufferObject m_VBO = BufferObject(BufferType::ArrayBuffer);
@@ -26,7 +39,4 @@ private:
 
     std::vector<Vertex> m_vertices;
     std::vector<GLuint> m_indices;
-    // множества текстур пока не будет. а мб и вообще не будет
-    // std::vector<Texture>      textures;
 };
-

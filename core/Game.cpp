@@ -9,7 +9,7 @@ std::vector<Vertex> cubeVertices =
     {{-0.5f,  0.5f, -0.5f}, {0.0f, 1.0f}}, // top-left
 
     // Front face
-    {{-0.5f, -0.5f,  0.5f}, {0.0f, 0.0f}}, // bottom-left
+    {{-1.5f, -0.5f,  0.5f}, {0.0f, 0.0f}}, // bottom-left
     {{ 0.5f, -0.5f,  0.5f}, {1.0f, 0.0f}}, // bottom-right
     {{ 0.5f,  0.5f,  0.5f}, {1.0f, 1.0f}}, // top-right
     {{-0.5f,  0.5f,  0.5f}, {0.0f, 1.0f}}, // top-left
@@ -122,6 +122,8 @@ bool Game::InitWindow()
 
 void Game::MainLoop()
 {
+    ChunkInstance chunk(0,0);
+    ChunkGenerator::GenerateChunk(chunk);
     while (!glfwWindowShouldClose(window))
     {
         m_renderer.Clear();
@@ -146,7 +148,8 @@ void Game::MainLoop()
         glm::mat4 view = camera.GetViewMatrix();
         glm::mat4 model = glm::translate(glm::mat4(1.0f), glm::vec3(-1.0f, 0.0f, 0.0f));
 
-        Mesh mesh(cubeVertices, cubeIndices);
+        Block block = { BlockType::Cube, 2, true };
+        Mesh mesh = chunk.GetMesh();
         m_renderer.AddToBatch(&mesh);
         m_renderer.RenderMeshes(model, view, projection);
        
