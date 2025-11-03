@@ -161,6 +161,8 @@
     <None Include="imgui\imgui.gdb" />
     <None Include="imgui\imgui.natstepfilter" />
     <None Include="packages.config" />
+    <None Include="res\blocks\blocks.json" />
+    <None Include="res\blocks\geometries.json" />
     <None Include="res\shaders\default.frag" />
     <None Include="res\shaders\default.vs" />
   </ItemGroup>
@@ -182,6 +184,7 @@
     <ClCompile Include="renderer\Mesh.cpp" />
     <ClCompile Include="renderer\Renderer.cpp" />
     <ClCompile Include="renderer\Shader.cpp" />
+    <ClCompile Include="world\block\BlocksManager.cpp" />
     <ClCompile Include="world\block\BlockMeshGenerator.cpp" />
     <ClCompile Include="world\chunk\ChunkInstance.cpp" />
     <ClCompile Include="world\chunk\generation\ChunkGenerator.cpp" />
@@ -214,6 +217,7 @@
     <ClInclude Include="renderer\Shader.h" />
     <ClInclude Include="world\block\Block.h" />
     <ClInclude Include="world\block\BlockMeshGenerator.h" />
+    <ClInclude Include="world\block\BlocksManager.h" />
     <ClInclude Include="world\chunk\ChunkInstance.h" />
     <ClInclude Include="world\chunk\generation\ChunkGenerator.h" />
     <ClInclude Include="world\chunk\math\PerlinNoise.h" />

@@ -12,6 +12,7 @@
 #include <world/chunk/ChunkInstance.h>
 #include <world/chunk/generation/ChunkGenerator.h>
 #include "world/chunk/rendering/ChunkMeshGenerator.h"
+#include <world/World.h>
 
 
 class Game
@@ -41,4 +42,5 @@ private:
 private:
 	// temporarily here
 	void ProcessInput(GLFWwindow* window);
+	World m_world;
 };

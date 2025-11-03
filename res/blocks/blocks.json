@@ -1,0 +1,121 @@
+﻿{
+  "blocks": {
+    "grass_block": {
+      "geometry_type": "cube",
+      "faces": {
+        "back": {
+          "textureAtlasIndex": 0,
+          "uv_coords": [
+            [ 1, 2 ], // BL
+            [ 2, 2 ], // BR
+            [ 2, 1 ], // TR
+            [ 1, 1 ] // TL
+        },
+        "front": {
+          "textureAtlasIndex": 0,
+          "uv_coords": [
+            [ 1, 2 ], // BL
+            [ 1, 1 ], // TL
+            [ 2, 1 ], // TR
+            [ 2, 2 ] // BR
+          ]
+        },
+        "left": {
+          "textureAtlasIndex": 0,
+          "uv_coords": [
+            [ 1, 2 ], // BL
+            [ 2, 2 ], // BR
+            [ 2, 1 ], // TR
+            [ 1, 1 ] // TL
+          ]
+        },
+        "right": {
+          "textureAtlasIndex": 0,
+          "uv_coords": [
+            [ 1, 2 ], // BL
+            [ 2, 2 ], // BR
+            [ 2, 1 ], // TR
+            [ 1, 1 ] // TL
+          ]
+        },
+        "bottom": {
+          "textureAtlasIndex": 0,
+          "uv_coords": [
+            [ 3, 0 ], // BL - например, земля
+            [ 3, 1 ], // TL
+            [ 2, 1 ], // TR
+            [ 2, 0 ] // BR
+          ]
+        },
+        "top": {
+          "textureAtlasIndex": 0,
+          "uv_coords": [
+            [ 0, 0 ], // BL - трава
+            [ 1, 0 ], // BR
+            [ 1, 1 ], // TR
+            [ 0, 1 ] // TL
+          ]
+        }
+      }
+    },
+    "dirt_block": {
+      "geometry_type": "cube",
+      "faces": {
+        "back": {
+          "textureAtlasIndex": 0,
+          "uv_coords": [
+            [ 2, 0 ],
+            [ 3, 0 ],
+            [ 3, 1 ],
+            [ 2, 1 ]
+          ]
+        },
+        "front": {
+          "textureAtlasIndex": 0,
+          "uv_coords": [
+            [ 2, 0 ],
+            [ 2, 1 ],
+            [ 3, 1 ],
+            [ 3, 0 ]
+          ]
+        },
+        "left": {
+          "textureAtlasIndex": 0,
+          "uv_coords": [
+            [ 2, 0 ],
+            [ 3, 0 ],
+            [ 3, 1 ],
+            [ 2, 1 ]
+          ]
+        },
+        "right": {
+          "textureAtlasIndex": 0,
+          "uv_coords": [
+            [ 2, 0 ],
+            [ 3, 0 ],
+            [ 3, 1 ],
+            [ 2, 1 ]
+          ]
+        },
+        "bottom": {
+          "textureAtlasIndex": 0,
+          "uv_coords": [
+            [ 2, 0 ],
+            [ 3, 0 ],
+            [ 3, 1 ],
+            [ 2, 1 ]
+          ]
+        },
+        "top": {
+          "textureAtlasIndex": 0,
+          "uv_coords": [
+            [ 2, 0 ],
+            [ 3, 0 ],
+            [ 3, 1 ],
+            [ 2, 1 ]
+          ]
+        }
+      }
+    }
+  }
+}

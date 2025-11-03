@@ -73,9 +73,8 @@ std::vector<Mesh>& World::GetWorldMesh()
        // m_chunkMeshes.emplace_back(BlockMeshGenerator::GetBlockMesh(block, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr));  
     }*/
        
-    return  m_chunkMeshes;
-
-    /*
+    //return  m_chunkMeshes;
+    
     if (!m_chunkMeshes.size())
     {
         m_chunkMeshes.reserve((size_t)m_loadingDistance * 2 + 1);
@@ -84,7 +83,7 @@ std::vector<Mesh>& World::GetWorldMesh()
             m_chunkMeshes.push_back(cnunk.second->GetMesh());
         }      
     }
-    return m_chunkMeshes;*/
+    return m_chunkMeshes;
 }
 
 

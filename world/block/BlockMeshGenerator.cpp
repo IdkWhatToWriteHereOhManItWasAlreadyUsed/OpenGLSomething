@@ -1,16 +1,15 @@
 #include "BlockMeshGenerator.h"
 #include <array>
 
-// Статические члены класса
+
 std::vector<Vertex> BlockMeshGenerator::cubeVertices;
-std::vector<unsigned int> BlockMeshGenerator::cubeIndices; // Не используется в логике
+std::vector<unsigned int> BlockMeshGenerator::cubeIndices;
 bool BlockMeshGenerator::isInitialized = false;
 
 void BlockMeshGenerator::Initialize()
 {
     if (isInitialized) return;
 
-    // Порядок для КАЖДОЙ грани: Bottom-left (BL), Bottom-right (BR), Top-right (TR), Top-left (TL)
     cubeVertices =
     {
         // Back face (z = -0.5f) - Порядок: BL, BR, TR, TL (стандартный)

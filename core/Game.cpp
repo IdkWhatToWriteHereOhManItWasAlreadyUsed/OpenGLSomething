@@ -57,9 +57,6 @@ std::vector<GLuint> cubeIndices =
 };
 
 
-
-
-
 bool Game::Initialise(int width, int height)
 {
     windowHeight = height;
@@ -70,6 +67,8 @@ bool Game::Initialise(int width, int height)
         return false;
 
     m_renderer.Initialise();
+    m_world = World(777);
+    m_world.SetLoadingDistance(8);
 	return true;
 }
 
@@ -122,8 +121,7 @@ bool Game::InitWindow()
 
 void Game::MainLoop()
 {
-    ChunkInstance chunk(0,0);
-    ChunkGenerator::GenerateChunk(chunk);
+    m_world.UpdateChunks(0, 0);
     while (!glfwWindowShouldClose(window))
     {
         m_renderer.Clear();
@@ -148,9 +146,10 @@ void Game::MainLoop()
         glm::mat4 view = camera.GetViewMatrix();
         glm::mat4 model = glm::translate(glm::mat4(1.0f), glm::vec3(-1.0f, 0.0f, 0.0f));
 
-        Block block = { BlockType::Cube, 2, true };
-        Mesh mesh = chunk.GetMesh();
-        m_renderer.AddToBatch(&mesh);
+        auto& worldMesh = m_world.GetWorldMesh();
+        for (auto& mesh : worldMesh)
+            m_renderer.AddToBatch(&mesh);
+
         m_renderer.RenderMeshes(model, view, projection);
        
         ImGui::Render();
