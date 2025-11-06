@@ -28,6 +28,7 @@ public:
 
     void SetupMesh();
     void Draw();
+    void Delete();
 
     std::vector<Vertex>& getVertices() { return m_vertices; }
     std::vector<GLuint>& getIndices() { return m_indices; }

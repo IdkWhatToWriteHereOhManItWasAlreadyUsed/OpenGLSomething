@@ -64,7 +64,7 @@ void World::UpdateChunks(float playerX, float playerZ)
     std::cout << "Added chunks: " << countNewChunks << "\n";
 }
 
-std::vector<Mesh>& World::GetWorldMesh()
+std::vector<Mesh*>& World::GetWorldMesh()
 {
     /*
     Block block = { BlockType::Cube, 2, true };
@@ -77,7 +77,6 @@ std::vector<Mesh>& World::GetWorldMesh()
     
     if (!m_chunkMeshes.size())
     {
-        m_chunkMeshes.reserve((size_t)m_loadingDistance * 2 + 1);
         for (auto& cnunk : m_loadedChunks)
         {
             m_chunkMeshes.push_back(cnunk.second->GetMesh());

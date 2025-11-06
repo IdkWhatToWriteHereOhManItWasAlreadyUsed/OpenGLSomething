@@ -50,7 +50,7 @@ private:
     int m_loadingDistance = 6;
 public:
     //int m_seed;
-    std::vector<Mesh> m_chunkMeshes;
+    std::vector<Mesh*> m_chunkMeshes;
 public:
     World();
     World(int seed);
@@ -59,5 +59,5 @@ public:
     void UpdateChunks(float playerX, float playerZ);
 
     // пока тут побудеть
-    std::vector<Mesh> &GetWorldMesh();
+    std::vector<Mesh*> &GetWorldMesh();
 };

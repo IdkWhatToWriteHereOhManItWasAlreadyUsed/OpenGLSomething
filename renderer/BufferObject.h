@@ -29,6 +29,8 @@ class BufferObject sealed
 public:
     BufferObject(BufferType type);
     ~BufferObject();
+    BufferObject(BufferObject&& other) noexcept;
+    BufferObject& operator=(BufferObject&& other) noexcept;
 
     template<typename T>
     void SetData(const std::vector<T>& data, GLenum hint)

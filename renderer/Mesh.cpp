@@ -1,11 +1,11 @@
 #include "Mesh.h"
 
-// Конструктор, который **перемещает** вектора
+
 Mesh::Mesh(std::vector<Vertex> vertices, std::vector<GLuint> indices)
-    : m_vertices(std::move(vertices)),  // Перемещаем
+    : m_vertices(std::move(vertices)),
     m_indices(std::move(indices))
 {
-    SetupMesh();
+    //SetupMesh();
 }
 
 Mesh::Mesh()
@@ -19,7 +19,7 @@ Mesh::Mesh(const Mesh& other)
     m_vertices(other.m_vertices),
     m_indices(other.m_indices)
 {
-    SetupMesh();
+   // SetupMesh();
 }
 
 
@@ -28,7 +28,7 @@ Mesh& Mesh::operator=(const Mesh& other)
     if (this != &other) {
         m_vertices = other.m_vertices; 
         m_indices = other.m_indices; 
-        SetupMesh();
+       // SetupMesh();
     }
     return *this;
 }
@@ -52,6 +52,7 @@ Mesh& Mesh::operator=(Mesh&& other) noexcept
         m_EBO = std::move(other.m_EBO);
         m_vertices = std::move(other.m_vertices);
         m_indices = std::move(other.m_indices);
+       // SetupMesh();
     }
     return *this;
 }
@@ -74,4 +75,11 @@ void Mesh::SetupMesh()
 void Mesh::Draw()
 {
     m_VAO.DrawElements(0, m_indices.size());
+}
+
+void Mesh::Delete()
+{
+    m_VAO.Delete();
+    m_VBO.Delete();
+    m_EBO.Delete();
 }

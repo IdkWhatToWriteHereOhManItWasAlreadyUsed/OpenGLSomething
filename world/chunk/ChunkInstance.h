@@ -21,5 +21,5 @@ public:
     Block getBlock(int x, int y, int z);
     int GetChunkX() { return m_chunk->x; }
     int GetChunkZ() { return m_chunk->z; }
-    Mesh& GetMesh();
+    Mesh* GetMesh();
 };

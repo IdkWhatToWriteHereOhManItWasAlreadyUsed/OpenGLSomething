@@ -15,6 +15,8 @@ class ArrayObject
 public:
     ArrayObject();
     ~ArrayObject();
+    ArrayObject(ArrayObject&& other) noexcept;
+    ArrayObject& operator=(ArrayObject&& other) noexcept;
 
     void Activate();
     void Deactivate();

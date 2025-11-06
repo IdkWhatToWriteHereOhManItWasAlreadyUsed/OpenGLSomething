@@ -55,7 +55,7 @@ void BlockMeshGenerator::Initialize()
     isInitialized = true;
 }
 
-Mesh BlockMeshGenerator::GetBlockMesh(
+std::pair<std::vector<Vertex>, std::vector<GLuint>> BlockMeshGenerator::GetBlockMesh(
     const Block& block,
     const Block* back,
     const Block* front,
@@ -69,12 +69,13 @@ Mesh BlockMeshGenerator::GetBlockMesh(
         BlockMeshGenerator::Initialize();
     }
 
-    if (block.type == BlockType::Air) {
-        return Mesh();
-    }
 
     std::vector<Vertex> blockVertices;
     std::vector<unsigned int> blockIndices;
+
+    if (block.type == BlockType::Air) {
+        return std::pair(blockVertices, blockIndices);
+    }
 
     // Грани: 0: Back, 1: Front, 2: Left, 3: Right, 4: Bottom, 5: Top
     std::array<bool, 6> excludeFace = {
@@ -114,5 +115,5 @@ Mesh BlockMeshGenerator::GetBlockMesh(
         vertexOffset += 4;
     }
 
-    return Mesh(std::move(blockVertices), std::move(blockIndices));
+    return std::pair(blockVertices, blockIndices);
 }

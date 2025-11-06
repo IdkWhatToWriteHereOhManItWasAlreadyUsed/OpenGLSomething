@@ -68,7 +68,7 @@ bool Game::Initialise(int width, int height)
 
     m_renderer.Initialise();
     m_world = World(777);
-    m_world.SetLoadingDistance(8);
+    m_world.SetLoadingDistance(12);
 	return true;
 }
 
@@ -142,13 +142,13 @@ void Game::MainLoop()
         ImGui::Text("Pitch: %.2f", camera.Pitch);
         ImGui::End();
 
-        glm::mat4 projection = glm::perspective(glm::radians(camera.Zoom), 800.0f / 600.0f, 0.1f, 100.0f);
+        glm::mat4 projection = glm::perspective(glm::radians(camera.Zoom), 800.0f / 600.0f, 0.1f, 400.0f);
         glm::mat4 view = camera.GetViewMatrix();
         glm::mat4 model = glm::translate(glm::mat4(1.0f), glm::vec3(-1.0f, 0.0f, 0.0f));
 
         auto& worldMesh = m_world.GetWorldMesh();
         for (auto& mesh : worldMesh)
-            m_renderer.AddToBatch(&mesh);
+            m_renderer.AddToBatch(mesh);
 
         m_renderer.RenderMeshes(model, view, projection);
        

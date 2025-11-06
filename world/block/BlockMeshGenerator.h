@@ -15,7 +15,7 @@ private:
     static void Initialize();
 
 public:
-    static Mesh GetBlockMesh(
+    static std::pair<std::vector<Vertex>, std::vector<GLuint>> GetBlockMesh(
         const Block& block,
         const Block* back,
         const Block* front,

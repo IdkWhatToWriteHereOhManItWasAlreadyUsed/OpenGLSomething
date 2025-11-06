@@ -1,6 +1,6 @@
 #include "ChunkMeshGenerator.h"
 
-Mesh ChunkMeshGenerator::GetChunkMesh(const Chunk& chunk)
+std::pair<std::vector<Vertex>, std::vector<GLuint>> ChunkMeshGenerator::GetChunkMesh(const Chunk& chunk)
 {
    // std::vector<Vertex> allVertices;
    // std::vector<unsigned int> allIndices;
@@ -9,7 +9,7 @@ Mesh ChunkMeshGenerator::GetChunkMesh(const Chunk& chunk)
     std::vector<unsigned int> allIndices;
 
     allVertices.reserve(12000);
-    allIndices.reserve(22000);
+    allIndices.reserve(20000);
 
     unsigned baseIndex = 0;
 
@@ -34,8 +34,8 @@ Mesh ChunkMeshGenerator::GetChunkMesh(const Chunk& chunk)
 
                 auto blockMesh = BlockMeshGenerator::GetBlockMesh(*block, back, front, left, right, bottom, top);
 
-                auto& verts = blockMesh.getVertices();
-                auto& inds = blockMesh.getIndices();
+                auto& verts = blockMesh.first;
+                auto& inds = blockMesh.second;
 
                 if (!verts.size())
                     continue;  
@@ -57,6 +57,6 @@ Mesh ChunkMeshGenerator::GetChunkMesh(const Chunk& chunk)
     }
 
 
-    return Mesh(allVertices, allIndices);
+    return std::pair(std::move(allVertices), std::move(allIndices));
     
 }

@@ -1,14 +1,39 @@
 #include "ArrayObject.h"
+#include <iostream>
+
 
 ArrayObject::ArrayObject()
-{
+{ 
     glGenVertexArrays(1, &m_arrayID);
+    std::cout << "a " << m_arrayID << '\n';
 }
 
 ArrayObject::~ArrayObject() 
 {
-    Delete();
+   // Delete();
 }
+
+ArrayObject::ArrayObject(ArrayObject&& other) noexcept
+{
+    //glGenVertexArrays(1, &m_arrayID);
+   // std::cout << "add " << m_arrayID << '\n';
+    glDeleteVertexArrays(1, &m_arrayID);
+    m_arrayID = other.m_arrayID;
+}
+
+ArrayObject& ArrayObject::operator=(ArrayObject&& other) noexcept
+{
+    if (this != &other) {
+        glDeleteVertexArrays(1, &m_arrayID);
+        m_arrayID = other.m_arrayID;
+        
+       // m_attribsList = std::move(other.m_attribsList);
+       // std::cout << "add " << m_arrayID << '\n';
+    }
+    return *this;
+}
+
+
 
 void ArrayObject::Activate() 
 {
@@ -59,6 +84,7 @@ void ArrayObject::Delete()
 {
     if (m_arrayID == 0) return;
     Deactivate();
+    std::cout << "d " << m_arrayID << '\n';
     glDeleteVertexArrays(1, &m_arrayID);
     m_arrayID = 0;
 }
