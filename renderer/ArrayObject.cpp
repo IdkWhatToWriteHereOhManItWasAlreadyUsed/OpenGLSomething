@@ -10,13 +10,10 @@ ArrayObject::ArrayObject()
 
 ArrayObject::~ArrayObject() 
 {
-   // Delete();
 }
 
 ArrayObject::ArrayObject(ArrayObject&& other) noexcept
 {
-    //glGenVertexArrays(1, &m_arrayID);
-   // std::cout << "add " << m_arrayID << '\n';
     glDeleteVertexArrays(1, &m_arrayID);
     m_arrayID = other.m_arrayID;
 }
@@ -26,9 +23,6 @@ ArrayObject& ArrayObject::operator=(ArrayObject&& other) noexcept
     if (this != &other) {
         glDeleteVertexArrays(1, &m_arrayID);
         m_arrayID = other.m_arrayID;
-        
-       // m_attribsList = std::move(other.m_attribsList);
-       // std::cout << "add " << m_arrayID << '\n';
     }
     return *this;
 }

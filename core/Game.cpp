@@ -1,5 +1,9 @@
 #include "Game.h"
 
+#include <windows.h> // debug memory
+#include <psapi.h>  
+
+/*
 std::vector<Vertex> cubeVertices =
 {
     // Back face
@@ -55,6 +59,11 @@ std::vector<GLuint> cubeIndices =
     // Top face
     20, 21, 22, 21, 20, 23
 };
+*/
+
+Game::Game()
+{
+}
 
 
 bool Game::Initialise(int width, int height)
@@ -67,14 +76,9 @@ bool Game::Initialise(int width, int height)
         return false;
 
     m_renderer.Initialise();
-    m_world = World(777);
-    m_world.SetLoadingDistance(12);
+    m_world.SetSeed(777);
+    m_world.SetLoadingDistance(6);
 	return true;
-}
-
-void Game::Run()
-{
-    MainLoop();
 }
 
 bool Game::InitIMGUI()
@@ -119,14 +123,34 @@ bool Game::InitWindow()
     return true;
 }
 
+void Game::Run()
+{
+    std::thread worldThread(&Game::WorldUpdateLoop, this);
+    MainLoop();
+    worldThread.join();
+}
+
 void Game::MainLoop()
 {
-    m_world.UpdateChunks(0, 0);
+    //m_world.UpdateChunks(camera.Position.x, camera.Position.z);
+
+    float lastTime = glfwGetTime();
+    int frameCount = 0;
+    float lastFPSTime = lastTime;
+    float displayedFPS = 0.0f;
+
+    PROCESS_MEMORY_COUNTERS pmc;
+    SIZE_T initialMemory = 0;
+    if (GetProcessMemoryInfo(GetCurrentProcess(), &pmc, sizeof(pmc)))
+    {
+        initialMemory = pmc.WorkingSetSize;
+    }
+
     while (!glfwWindowShouldClose(window))
     {
         m_renderer.Clear();
 
-        GLfloat currentFrame = glfwGetTime();
+        float currentFrame = glfwGetTime();
         deltaTime = currentFrame - lastFrame;
         lastFrame = currentFrame;
 
@@ -136,10 +160,30 @@ void Game::MainLoop()
         ImGui_ImplGlfw_NewFrame();
         ImGui::NewFrame();
 
-        ImGui::Begin("Camera Info");
+        frameCount++;
+        float timeSinceLastFPS = currentFrame - lastFPSTime;
+        if (timeSinceLastFPS >= 1.0f)
+        {
+            displayedFPS = static_cast<float>(frameCount) / timeSinceLastFPS;
+            frameCount = 0;
+            lastFPSTime = currentFrame;
+        }
+
+        SIZE_T currentMemory = 0;
+        if (GetProcessMemoryInfo(GetCurrentProcess(), &pmc, sizeof(pmc)))
+        {
+            currentMemory = pmc.WorkingSetSize;
+        }
+        float memoryMB = static_cast<float>(currentMemory) / (1024.0f * 1024.0f);
+        float memoryChangeMB = static_cast<float>(currentMemory - initialMemory) / (1024.0f * 1024.0f);
+
+        ImGui::Begin("Stats", nullptr, ImGuiWindowFlags_AlwaysAutoResize);
         ImGui::Text("Position: (%.2f, %.2f, %.2f)", camera.Position.x, camera.Position.y, camera.Position.z);
         ImGui::Text("Yaw: %.2f", camera.Yaw);
         ImGui::Text("Pitch: %.2f", camera.Pitch);
+        ImGui::Text("FPS: %.1f", displayedFPS);
+        ImGui::Text("Memory: %.2f MB", memoryMB);
+        ImGui::Text("Memory Change: %+f MB", memoryChangeMB);
         ImGui::End();
 
         glm::mat4 projection = glm::perspective(glm::radians(camera.Zoom), 800.0f / 600.0f, 0.1f, 400.0f);
@@ -148,10 +192,10 @@ void Game::MainLoop()
 
         auto& worldMesh = m_world.GetWorldMesh();
         for (auto& mesh : worldMesh)
-            m_renderer.AddToBatch(mesh);
+            m_renderer.AddToBatch(&mesh.second);
 
         m_renderer.RenderMeshes(model, view, projection);
-       
+
         ImGui::Render();
         ImGui_ImplOpenGL3_RenderDrawData(ImGui::GetDrawData());
 
@@ -160,6 +204,14 @@ void Game::MainLoop()
     }
 }
 
+void Game::WorldUpdateLoop()
+{
+    while (!glfwWindowShouldClose(window))
+    {
+        m_world.UpdateChunks(camera.Position.x, camera.Position.z);
+        ImGui_ImplGlfw_Sleep(1000);
+    }
+}
 
 void Game::ProcessInput(GLFWwindow* window)
 {
@@ -179,7 +231,6 @@ void Game::ProcessInput(GLFWwindow* window)
         camera.ProcessMouseMovement(mouseOffset.x, mouseOffset.y);
 }
 
-
 void Game::Cleanup()
 {
     ImGui_ImplOpenGL3_Shutdown();
@@ -187,8 +238,4 @@ void Game::Cleanup()
     ImGui::DestroyContext();
 
     glfwTerminate();
-}
-
-Game::Game()
-{
 }

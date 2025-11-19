@@ -10,5 +10,5 @@
 class ChunkMeshGenerator
 {
 public:
-    static std::pair<std::vector<Vertex>, std::vector<GLuint>> GetChunkMesh(const Chunk& chunk);
+    static std::pair<std::vector<Vertex>, std::vector<GLuint>> GetChunkMeshData(const Chunk& chunk);
 };

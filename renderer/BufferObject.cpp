@@ -8,7 +8,6 @@ BufferObject::BufferObject(BufferType type)
 
 BufferObject::~BufferObject() 
 {
-  //  Delete();
 }
 
 BufferObject::BufferObject(BufferObject&& other) noexcept

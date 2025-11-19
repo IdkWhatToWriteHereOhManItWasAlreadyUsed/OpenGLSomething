@@ -55,7 +55,7 @@ void BlockMeshGenerator::Initialize()
     isInitialized = true;
 }
 
-std::pair<std::vector<Vertex>, std::vector<GLuint>> BlockMeshGenerator::GetBlockMesh(
+std::pair<std::vector<Vertex>, std::vector<GLuint>> BlockMeshGenerator::GetBlockMeshData(
     const Block& block,
     const Block* back,
     const Block* front,

@@ -182,6 +182,8 @@
     <ClCompile Include="renderer\ArrayObject.cpp" />
     <ClCompile Include="renderer\BufferObject.cpp" />
     <ClCompile Include="renderer\Mesh.cpp" />
+    <ClCompile Include="renderer\MeshBuffers\MeshArrayBuffer.cpp" />
+    <ClCompile Include="renderer\MeshBuffers\MeshMapBuffer.cpp" />
     <ClCompile Include="renderer\Renderer.cpp" />
     <ClCompile Include="renderer\Shader.cpp" />
     <ClCompile Include="world\block\BlocksManager.cpp" />
@@ -213,6 +215,8 @@
     <ClInclude Include="renderer\ArrayObject.h" />
     <ClInclude Include="renderer\BufferObject.h" />
     <ClInclude Include="renderer\Mesh.h" />
+    <ClInclude Include="renderer\MeshBuffers\MeshArrayBuffer.h" />
+    <ClInclude Include="renderer\MeshBuffers\MeshMapBuffer.h" />
     <ClInclude Include="renderer\Renderer.h" />
     <ClInclude Include="renderer\Shader.h" />
     <ClInclude Include="world\block\Block.h" />

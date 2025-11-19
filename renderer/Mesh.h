@@ -4,6 +4,7 @@
 #include <utility> 
 #include "ArrayObject.h"
 #include "BufferObject.h"
+#include <glm/glm.hpp>
 
 struct Vertex
 {
@@ -14,18 +15,16 @@ struct Vertex
 class Mesh
 {
 public:
-
-    Mesh(std::vector<Vertex> vertices, std::vector<GLuint> indices);
-
     Mesh();
     ~Mesh();
 
-    Mesh(const Mesh& other);
-    Mesh& operator=(const Mesh& other);
+    Mesh(const Mesh&) = delete;
+    Mesh& operator=(const Mesh&) = delete;
 
     Mesh(Mesh&& other) noexcept;
     Mesh& operator=(Mesh&& other) noexcept;
 
+    void SetData(std::vector<Vertex> vertices, std::vector<GLuint> indices);
     void SetupMesh();
     void Draw();
     void Delete();

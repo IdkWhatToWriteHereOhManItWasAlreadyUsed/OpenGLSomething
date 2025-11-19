@@ -1,19 +1,22 @@
 #pragma once
 
 #include <memory>
+#include <vector>
+#include <utility> 
 
-#include <renderer/Mesh.h>
 #include "model/Chunk.h"
-#include "rendering/ChunkMeshGenerator.h"
+#include <renderer/Mesh.h>
+
+using VertexDataPair = std::pair<std::vector<Vertex>, std::vector<GLuint>>;
 
 class ChunkInstance
 {
 private:
     std::unique_ptr<Chunk> m_chunk;
-    Mesh m_mesh = Mesh();
-    bool m_isMeshValid = false;
 
-    // std::unique_ptr<Collider> collider;
+    VertexDataPair m_meshData;
+    bool m_isMeshDataValid = false;
+
 public:
     ChunkInstance(int x, int z);
     ~ChunkInstance();
@@ -21,5 +24,9 @@ public:
     Block getBlock(int x, int y, int z);
     int GetChunkX() { return m_chunk->x; }
     int GetChunkZ() { return m_chunk->z; }
-    Mesh* GetMesh();
+
+    const VertexDataPair& GetRawMeshData();
+
+    void InvalidateMeshData() { m_isMeshDataValid = false; }
+    void GenerateMeshDataIfNeeded();
 };

@@ -42,5 +42,6 @@ private:
 private:
 	// temporarily here
 	void ProcessInput(GLFWwindow* window);
+	void WorldUpdateLoop();
 	World m_world;
 };

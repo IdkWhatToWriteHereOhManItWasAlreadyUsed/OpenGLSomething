@@ -1,6 +1,6 @@
 #include "ChunkMeshGenerator.h"
 
-std::pair<std::vector<Vertex>, std::vector<GLuint>> ChunkMeshGenerator::GetChunkMesh(const Chunk& chunk)
+std::pair<std::vector<Vertex>, std::vector<GLuint>> ChunkMeshGenerator::GetChunkMeshData(const Chunk& chunk)
 {
    // std::vector<Vertex> allVertices;
    // std::vector<unsigned int> allIndices;
@@ -32,7 +32,7 @@ std::pair<std::vector<Vertex>, std::vector<GLuint>> ChunkMeshGenerator::GetChunk
                 const Block* top = (y + 1 < 64) ? chunk.GetBlock(x, z, y + 1) : nullptr;
 
 
-                auto blockMesh = BlockMeshGenerator::GetBlockMesh(*block, back, front, left, right, bottom, top);
+                auto blockMesh = BlockMeshGenerator::GetBlockMeshData(*block, back, front, left, right, bottom, top);
 
                 auto& verts = blockMesh.first;
                 auto& inds = blockMesh.second;

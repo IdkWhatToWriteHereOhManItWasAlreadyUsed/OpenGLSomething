@@ -1,4 +1,5 @@
 #include "Renderer.h"
+#include <soil.h>
 
 Renderer::Renderer()
 {
