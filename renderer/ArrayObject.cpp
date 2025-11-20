@@ -30,7 +30,7 @@ ArrayObject& ArrayObject::operator=(ArrayObject&& other) noexcept
 void ArrayObject::Create()
 {
     glGenVertexArrays(1, &m_arrayID);
-    std::cout << "a " << m_arrayID << '\n';
+   // std::cout << "a " << m_arrayID << '\n';
 }
 
 void ArrayObject::Activate()
@@ -82,7 +82,7 @@ void ArrayObject::Delete()
 {
     if (m_arrayID == 0) return;
     Deactivate();
-    std::cout << "d " << m_arrayID << '\n';
+   // std::cout << "d " << m_arrayID << '\n';
     glDeleteVertexArrays(1, &m_arrayID);
     m_arrayID = 0;
 }

@@ -77,7 +77,7 @@ bool Game::Initialise(int width, int height)
 
     m_renderer.Initialise();
     m_world.SetSeed(777);
-    m_world.SetLoadingDistance(6);
+    m_world.SetLoadingDistance(5);
 	return true;
 }
 
@@ -132,7 +132,7 @@ void Game::Run()
 
 void Game::MainLoop()
 {
-    //m_world.UpdateChunks(camera.Position.x, camera.Position.z);
+//    m_world.UpdateChunks(camera.Position.x, camera.Position.z);
 
     float lastTime = glfwGetTime();
     int frameCount = 0;
@@ -210,7 +210,7 @@ void Game::WorldUpdateLoop()
     while (!glfwWindowShouldClose(window))
     {
         m_world.UpdateChunks(camera.Position.x, camera.Position.z);
-        ImGui_ImplGlfw_Sleep(1000);
+        ImGui_ImplGlfw_Sleep(12);
     }
 }
 

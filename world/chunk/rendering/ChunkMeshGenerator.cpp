@@ -1,10 +1,7 @@
 #include "ChunkMeshGenerator.h"
 
-std::pair<std::vector<Vertex>, std::vector<GLuint>> ChunkMeshGenerator::GetChunkMeshData(const Chunk& chunk)
+std::pair<std::vector<Vertex>, std::vector<GLuint>> ChunkMeshGenerator::GetChunkMeshData(const Chunk& chunk, const Chunk* left, const Chunk* right, const Chunk* front, const Chunk* back)
 {
-   // std::vector<Vertex> allVertices;
-   // std::vector<unsigned int> allIndices;
-  //  return Mesh(allVertices, allIndices);
     std::vector<Vertex> allVertices;
     std::vector<unsigned int> allIndices;
 
@@ -24,21 +21,57 @@ std::pair<std::vector<Vertex>, std::vector<GLuint>> ChunkMeshGenerator::GetChunk
                 if (!block->isSolid)
                     continue;
 
-                const Block* back = (z - 1 >= 0) ? chunk.GetBlock(x, z - 1, y) : nullptr;
-                const Block* front = (z + 1 < 16) ? chunk.GetBlock(x, z + 1, y) : nullptr;
-                const Block* left = (x - 1 >= 0) ? chunk.GetBlock(x - 1, z, y) : nullptr;
-                const Block* right = (x + 1 < 16) ? chunk.GetBlock(x + 1, z, y) : nullptr;
-                const Block* bottom = (y - 1 >= 0) ? chunk.GetBlock(x, z, y - 1) : nullptr;
-                const Block* top = (y + 1 < 64) ? chunk.GetBlock(x, z, y + 1) : nullptr;
+                // Функции для получения соседних блоков с учетом соседних чанков
+                auto getBackBlock = [&]() -> const Block* {
+                    if (z - 1 >= 0) return chunk.GetBlock(x, z - 1, y);
+                    if (back) return back->GetBlock(x, 15, y); // Блок из заднего чанка
+                    return nullptr; // Если чанка нет, считаем что нет блока
+                    };
 
+                auto getFrontBlock = [&]() -> const Block* {
+                    if (z + 1 < 16) return chunk.GetBlock(x, z + 1, y);
+                    if (front) return front->GetBlock(x, 0, y); // Блок из переднего чанка
+                    return nullptr;
+                    };
 
-                auto blockMesh = BlockMeshGenerator::GetBlockMeshData(*block, back, front, left, right, bottom, top);
+                auto getLeftBlock = [&]() -> const Block* {
+                    if (x - 1 >= 0) return chunk.GetBlock(x - 1, z, y);
+                    if (left) return left->GetBlock(15, z, y); // Блок из левого чанка
+                    return nullptr;
+                    };
+
+                auto getRightBlock = [&]() -> const Block* {
+                    if (x + 1 < 16) return chunk.GetBlock(x + 1, z, y);
+                    if (right) return right->GetBlock(0, z, y); // Блок из правого чанка
+                    return nullptr;
+                    };
+
+                // Для верхних и нижних блоков соседние чанки не нужны (только по Y)
+                auto getBottomBlock = [&]() -> const Block* {
+                    return (y - 1 >= 0) ? chunk.GetBlock(x, z, y - 1) : nullptr;
+                    };
+
+                auto getTopBlock = [&]() -> const Block* {
+                    return (y + 1 < 64) ? chunk.GetBlock(x, z, y + 1) : nullptr;
+                    };
+
+                // Получаем соседние блоки
+                const Block* backBlock = getBackBlock();
+                const Block* frontBlock = getFrontBlock();
+                const Block* leftBlock = getLeftBlock();
+                const Block* rightBlock = getRightBlock();
+                const Block* bottomBlock = getBottomBlock();
+                const Block* topBlock = getTopBlock();
+
+                auto blockMesh = BlockMeshGenerator::GetBlockMeshData(
+                    *block, backBlock, frontBlock, leftBlock, rightBlock, bottomBlock, topBlock);
 
                 auto& verts = blockMesh.first;
                 auto& inds = blockMesh.second;
 
                 if (!verts.size())
-                    continue;  
+                    continue;
+
                 for (int i = 0; i < verts.size(); i++)
                 {
                     verts[i].Position.x += x + 16 * chunk.x;
@@ -56,7 +89,5 @@ std::pair<std::vector<Vertex>, std::vector<GLuint>> ChunkMeshGenerator::GetChunk
         }
     }
 
-
     return std::pair(std::move(allVertices), std::move(allIndices));
-    
 }

@@ -1,5 +1,6 @@
 #include "MeshMapBuffer.h"
 #include <algorithm>
+#include <iostream>
 
 MeshMapBuffer::MeshMapBuffer()
 {
@@ -20,6 +21,7 @@ GLuint MeshMapBuffer::Write(VertexDataPair&& data)
     }
 
     m_pending_writes[id] = std::move(data);
+    std::cout << "a " << id << '\n';
     return id;
 }
 
@@ -57,6 +59,7 @@ std::vector<BufferItem>& MeshMapBuffer::Read()
             m_meshes[id].mesh.Delete();
             m_meshes[id].isDeleted = true;
             m_indicesToAdd.push(id);
+            std::cout << "d " << id << '\n';
         }
     }
 

@@ -23,15 +23,23 @@ Block ChunkInstance::getBlock(int x, int y, int z)
 
 const VertexDataPair& ChunkInstance::GetRawMeshData()
 {
-    GenerateMeshDataIfNeeded();
+   // GenerateMeshDataIfNeeded();
     return m_meshData;
 }
 
-void ChunkInstance::GenerateMeshDataIfNeeded()
+void ChunkInstance::GenerateMeshDataIfNeeded(ChunkInstance* left, ChunkInstance* right, ChunkInstance* front, ChunkInstance* back)
 {
     if (!m_isMeshDataValid)
     {
-        m_meshData = ChunkMeshGenerator::GetChunkMeshData(*m_chunk);
+        m_meshData = ChunkMeshGenerator::GetChunkMeshData
+        (
+            *m_chunk, 
+            (left != nullptr) ? left->m_chunk.get(): nullptr,
+            (right != nullptr) ? right->m_chunk.get() : nullptr,
+            (front != nullptr) ? front->m_chunk.get() : nullptr,
+            (back != nullptr) ? back->m_chunk.get() : nullptr 
+        );
+
         m_isMeshDataValid = true;
     }
 }
