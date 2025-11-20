@@ -8,16 +8,14 @@ ChunkMeshGenerator::GetChunkMeshData(
     const Chunk* left, const Chunk* right, 
     const Chunk* front, const Chunk* back)
 {
+    unsigned baseIndex = 0;
+    std::array<const Chunk*, 4> neighbors = { left, right, front, back };
+
     std::vector<Vertex> allVertices;
     std::vector<unsigned int> allIndices;
 
     allVertices.reserve(15000);
     allIndices.reserve(22500);
-
-    unsigned baseIndex = 0;
-
-    // Предварительно вычисляем соседние блоки для граничных случаев
-    std::array<const Chunk*, 4> neighbors = { left, right, front, back };
 
     for (int x = 0; x < CHUNK_LENGTH; ++x)
     {
@@ -55,8 +53,10 @@ ChunkMeshGenerator::GetChunkMeshData(
 
                 // Проверяем, есть ли хотя бы одна видимая грань
                 bool hasVisibleFace = false;
-                for (int i = 0; i < 6; ++i) {
-                    if (!neighbors[i] || !neighbors[i]->isSolid) {
+                for (int i = 0; i < 6; ++i) 
+                {
+                    if (!neighbors[i] || !neighbors[i]->isSolid) 
+                    {
                         hasVisibleFace = true;
                         break;
                     }
@@ -77,7 +77,8 @@ ChunkMeshGenerator::GetChunkMeshData(
                 const float posY = static_cast<float>(y);
                 const float posZ = z + 16 * chunk.z;
 
-                for (auto& vertex : verts) {
+                for (auto& vertex : verts) 
+                {
                     vertex.Position.x += posX;
                     vertex.Position.y += posY;
                     vertex.Position.z += posZ;
@@ -85,9 +86,8 @@ ChunkMeshGenerator::GetChunkMeshData(
 
                 allVertices.insert(allVertices.end(), verts.begin(), verts.end());
 
-                for (unsigned int index : inds) {
-                    allIndices.push_back(index + baseIndex);
-                }
+                for (unsigned int index : inds) 
+                    allIndices.push_back(index + baseIndex);              
 
                 baseIndex += static_cast<unsigned int>(verts.size());
             }

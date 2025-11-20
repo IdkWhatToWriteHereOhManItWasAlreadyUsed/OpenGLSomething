@@ -17,10 +17,10 @@ void ChunkGenerator::GenerateChunk(ChunkInstance& chunk)
         for (int z = 0; z < CHUNK_WIDTH; ++z)
         {
             double height = m_noise.noise(
-                (chunk.GetChunkX() * 16 + x) / 100.0,
+                (chunk.GetChunkX() * 16 + x),
                 0.0,
-                (chunk.GetChunkZ() * 16 + z) / 100.0
-            ) * 16.0 + 32.0;
+                (chunk.GetChunkZ() * 16 + z)
+            );
 
             int intHeight = static_cast<int>(height);
 
