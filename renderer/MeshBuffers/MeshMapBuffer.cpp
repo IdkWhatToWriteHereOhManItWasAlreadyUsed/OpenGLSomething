@@ -11,13 +11,13 @@ GLuint MeshMapBuffer::Write(VertexDataPair&& data)
 {
     std::lock_guard<std::mutex> lock(m_mutex);
     GLuint id;
-    if (!m_indicesToAdd.empty()) {
+    if (!m_indicesToAdd.empty()) 
+    {
         id = m_indicesToAdd.top();
         m_indicesToAdd.pop();
     }
-    else {
+    else 
         id = m_maxIndexToAdd++;
-    }
 
     m_pending_writes[id] = std::move(data);
     std::cout << "a " << id << '\n';
@@ -27,19 +27,17 @@ GLuint MeshMapBuffer::Write(VertexDataPair&& data)
 void MeshMapBuffer::DeleteAt(GLuint id)
 {
     std::lock_guard<std::mutex> lock(m_mutex);
-    if (id < m_meshes.size() && !m_meshes[id].isDeleted) {
+    if (id < m_meshes.size() && !m_meshes[id].isDeleted) 
         m_indicesToDelete.push(id);
-    }
 }
 
 void MeshMapBuffer::Clear()
 {
     std::lock_guard<std::mutex> lock(m_mutex);
-    for (auto& item : m_meshes) {
-        if (!item.isDeleted) {
+    for (auto& item : m_meshes) 
+        if (!item.isDeleted) 
             item.mesh.Delete();
-        }
-    }
+
     m_meshes.clear();
     m_pending_writes.clear();
     while (!m_indicesToDelete.empty()) m_indicesToDelete.pop();
@@ -51,10 +49,12 @@ std::vector<BufferItem>& MeshMapBuffer::Read()
 {
     std::lock_guard<std::mutex> lock(m_mutex);
 
-    while (!m_indicesToDelete.empty()) {
+    while (!m_indicesToDelete.empty()) 
+    {
         GLuint id = m_indicesToDelete.top();
         m_indicesToDelete.pop();
         if (id < m_meshes.size() && !m_meshes[id].isDeleted) {
+
             m_meshes[id].mesh.Delete();
             m_meshes[id].isDeleted = true;
             m_indicesToAdd.push(id);
@@ -62,10 +62,10 @@ std::vector<BufferItem>& MeshMapBuffer::Read()
         }
     }
 
-    for (const auto& [id, data] : m_pending_writes) {
-        if (id >= m_meshes.size()) {
+    for (const auto& [id, data] : m_pending_writes) 
+    {
+        if (id >= m_meshes.size()) 
             m_meshes.resize(id + 1);
-        }
         m_meshes[id].mesh.Create();
         m_meshes[id].mesh.SetData(data.first, data.second);
         m_meshes[id].mesh.SetupMesh();

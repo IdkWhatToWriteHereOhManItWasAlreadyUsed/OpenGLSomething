@@ -49,9 +49,6 @@ void BlockMeshGenerator::Initialize()
         {{-0.5f,  0.5f,  0.5f}, {0.0f, 0.0f}}, // TL - 23
     };
 
-    // cubeIndices можно не использовать, оставим для совместимости или удалим
-    // cubeIndices.resize(0); // или определи как-то иначе, если нужно
-
     isInitialized = true;
 }
 
