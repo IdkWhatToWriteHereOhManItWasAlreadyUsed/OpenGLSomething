@@ -10,52 +10,49 @@ std::pair<std::vector<Vertex>, std::vector<GLuint>> ChunkMeshGenerator::GetChunk
 
     unsigned baseIndex = 0;
 
-    for (int x = 0; x < 16; ++x)
+    for (int x = 0; x < CHUNK_LENGTH; ++x)
     {
-        for (int z = 0; z < 16; ++z)
+        for (int z = 0; z < CHUNK_WIDTH; ++z)
         {
-            for (int y = 0; y < 64; ++y)
+            for (int y = 0; y < CHUNK_HEIGHT; ++y)
             {
                 auto block = chunk.GetBlock(x, z, y);
 
                 if (!block->isSolid)
                     continue;
 
-                // Функции для получения соседних блоков с учетом соседних чанков
                 auto getBackBlock = [&]() -> const Block* {
                     if (z - 1 >= 0) return chunk.GetBlock(x, z - 1, y);
-                    if (back) return back->GetBlock(x, 15, y); // Блок из заднего чанка
-                    return nullptr; // Если чанка нет, считаем что нет блока
+                    if (back) return back->GetBlock(x, 15, y);
+                    return nullptr; 
                     };
 
                 auto getFrontBlock = [&]() -> const Block* {
-                    if (z + 1 < 16) return chunk.GetBlock(x, z + 1, y);
-                    if (front) return front->GetBlock(x, 0, y); // Блок из переднего чанка
+                    if (z + 1 < CHUNK_WIDTH) return chunk.GetBlock(x, z + 1, y);
+                    if (front) return front->GetBlock(x, 0, y);
                     return nullptr;
                     };
 
                 auto getLeftBlock = [&]() -> const Block* {
                     if (x - 1 >= 0) return chunk.GetBlock(x - 1, z, y);
-                    if (left) return left->GetBlock(15, z, y); // Блок из левого чанка
+                    if (left) return left->GetBlock(15, z, y);
                     return nullptr;
                     };
 
                 auto getRightBlock = [&]() -> const Block* {
-                    if (x + 1 < 16) return chunk.GetBlock(x + 1, z, y);
-                    if (right) return right->GetBlock(0, z, y); // Блок из правого чанка
+                    if (x + 1 < CHUNK_LENGTH) return chunk.GetBlock(x + 1, z, y);
+                    if (right) return right->GetBlock(0, z, y);
                     return nullptr;
                     };
 
-                // Для верхних и нижних блоков соседние чанки не нужны (только по Y)
                 auto getBottomBlock = [&]() -> const Block* {
                     return (y - 1 >= 0) ? chunk.GetBlock(x, z, y - 1) : nullptr;
                     };
 
                 auto getTopBlock = [&]() -> const Block* {
-                    return (y + 1 < 64) ? chunk.GetBlock(x, z, y + 1) : nullptr;
+                    return (y + 1 < CHUNK_HEIGHT) ? chunk.GetBlock(x, z, y + 1) : nullptr;
                     };
 
-                // Получаем соседние блоки
                 const Block* backBlock = getBackBlock();
                 const Block* frontBlock = getFrontBlock();
                 const Block* leftBlock = getLeftBlock();

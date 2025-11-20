@@ -1,5 +1,4 @@
 #include "MeshMapBuffer.h"
-#include <algorithm>
 #include <iostream>
 
 MeshMapBuffer::MeshMapBuffer()

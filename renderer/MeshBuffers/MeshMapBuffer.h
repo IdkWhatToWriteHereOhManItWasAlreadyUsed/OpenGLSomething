@@ -32,6 +32,4 @@ private:
     std::stack<GLuint> m_indicesToAdd;
     GLuint m_maxIndexToAdd = 0;
     mutable std::mutex m_mutex;
-
-    //std::vector<Mesh> m_read_vector;
 };

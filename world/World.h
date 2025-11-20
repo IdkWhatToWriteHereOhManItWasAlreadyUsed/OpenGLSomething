@@ -41,7 +41,7 @@ inline std::pair<int, int> WorldToChunkCoords(float worldX, float worldZ)
 class World
 {
 private:
-    std::unordered_map<std::pair<int, int>, std::shared_ptr<ChunkInstance>, ChunkPositionHash> m_loadedChunks;
+    std::unordered_map<std::pair<int, int>, std::unique_ptr<ChunkInstance>, ChunkPositionHash> m_loadedChunks;
     int m_loadingDistance = 6;
     MeshMapBuffer m_meshBuffer;
 
@@ -52,5 +52,5 @@ public:
     void SetLoadingDistance(int distance) { m_loadingDistance = distance; }
     void SetSeed(int seed) { ChunkGenerator::SetSeed(seed); }
     void UpdateChunks(float playerX, float playerZ);
-    std::vector <BufferItem>& GetWorldMesh();
+    std::vector<BufferItem>& GetWorldMesh();
 };

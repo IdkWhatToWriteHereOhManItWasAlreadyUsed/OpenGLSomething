@@ -3,8 +3,12 @@
 #include <array>
 #include "world/block/Block.h"
 
+const int CHUNK_WIDTH = 16;
+const int CHUNK_LENGTH = 16;
+const int CHUNK_HEIGHT = 64;
+
 template<typename T>
-using ChunkModelArray = std::array<std::array<std::array<T, 64>, 16>, 16>;
+using ChunkModelArray = std::array<std::array<std::array<T, CHUNK_HEIGHT>, CHUNK_WIDTH>, CHUNK_LENGTH>;
 
 class Chunk
 {

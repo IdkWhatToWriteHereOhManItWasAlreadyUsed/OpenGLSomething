@@ -30,6 +30,7 @@ void World::UpdateChunks(float playerX, float playerZ)
     prevPlayerZ = playerZ;
 
     auto playerChunkCoords = WorldToChunkCoords(playerX, playerZ);
+
     auto minX = playerChunkCoords.first - m_loadingDistance;
     auto maxX = playerChunkCoords.first + m_loadingDistance;
     auto minZ = playerChunkCoords.second - m_loadingDistance;
@@ -43,7 +44,12 @@ void World::UpdateChunks(float playerX, float playerZ)
         auto chunkX = key.first;
         auto chunkZ = key.second;
 
-        if (chunkX < minX || chunkX > maxX || chunkZ < minZ || chunkZ > maxZ)
+        float distance = std::sqrt(
+            std::pow(chunkX - playerChunkCoords.first, 2) +
+            std::pow(chunkZ - playerChunkCoords.second, 2)
+        );
+
+        if (distance > m_loadingDistance)
             chunksToRemove.emplace_back(chunkX, chunkZ);
     }
 
@@ -61,19 +67,32 @@ void World::UpdateChunks(float playerX, float playerZ)
     {
         for (auto z = minZ; z <= maxZ; ++z)
         {
-            auto checkedChunkCoords = std::pair<int, int>{ x, z };
-            if (m_loadedChunks.find(checkedChunkCoords) == m_loadedChunks.end())
+            float distance = std::sqrt(
+                std::pow(x - playerChunkCoords.first, 2) +
+                std::pow(z - playerChunkCoords.second, 2)
+            );
+
+            if (distance <= m_loadingDistance)
             {
-                auto newChunk = std::make_shared<ChunkInstance>(x, z);
-                ChunkGenerator::GenerateChunk(*newChunk);
-                m_loadedChunks[checkedChunkCoords] = newChunk;
-                countNewChunks++;
+                auto checkedChunkCoords = std::pair<int, int>{ x, z };
+                if (m_loadedChunks.find(checkedChunkCoords) == m_loadedChunks.end())
+                {
+                    auto newChunk = std::make_unique<ChunkInstance>(x, z);
+                    ChunkGenerator::GenerateChunk(*newChunk);
+                    m_loadedChunks[checkedChunkCoords] = std::move(newChunk);
+                    countNewChunks++;
+                }
             }
         }
     }
     auto addEnd = high_resolution_clock::now();
 
     auto meshStart = high_resolution_clock::now();
+
+    double generateMeshTime = 0.0;
+    double getRawMeshDataTime = 0.0;
+    double writeMeshTime = 0.0;
+
     for (const auto& [key, chunk] : m_loadedChunks)
     {
         if (chunk->IsMeshValid())
@@ -102,23 +121,41 @@ void World::UpdateChunks(float playerX, float playerZ)
 
         auto& checkedChunk = m_loadedChunks[checkedChunkCoords];
 
+        auto start1 = std::chrono::high_resolution_clock::now();
         checkedChunk->GenerateMeshDataIfNeeded(left, right, front, back);
+        auto end1 = std::chrono::high_resolution_clock::now();
+        generateMeshTime += std::chrono::duration<double, std::milli>(end1 - start1).count();
+
+        auto start2 = std::chrono::high_resolution_clock::now();
         const auto& rawMeshData = checkedChunk->GetRawMeshData();
+        auto end2 = std::chrono::high_resolution_clock::now();
+        getRawMeshDataTime += std::chrono::duration<double, std::milli>(end2 - start2).count();
+
+        auto start3 = std::chrono::high_resolution_clock::now();
         checkedChunk->meshIDinBuffer = m_meshBuffer.Write(VertexDataPair(rawMeshData.first, rawMeshData.second));
+        auto end3 = std::chrono::high_resolution_clock::now();
+        writeMeshTime += std::chrono::duration<double, std::milli>(end3 - start3).count();
     }
+
     auto meshEnd = high_resolution_clock::now();
     auto totalEnd = high_resolution_clock::now();
 
-    auto removeTime = duration_cast<microseconds>(removeEnd - removeStart).count();
-    auto addTime = duration_cast<microseconds>(addEnd - addStart).count();
-    auto meshTime = duration_cast<microseconds>(meshEnd - meshStart).count();
-    auto totalTime = duration_cast<microseconds>(totalEnd - totalStart).count();
+    std::cout << "GenerateMeshDataIfNeeded: " << generateMeshTime << " ms" << std::endl;
+    std::cout << "GetRawMeshData: " << getRawMeshDataTime << " ms" << std::endl;
+    std::cout << "Write: " << writeMeshTime << " ms" << std::endl;
+    std::cout << "Total: " << (generateMeshTime + getRawMeshDataTime + writeMeshTime) << " ms" << std::endl;
+
+
+    auto removeTime = duration_cast<milliseconds>(removeEnd - removeStart).count();
+    auto addTime = duration_cast<milliseconds>(addEnd - addStart).count();
+    auto meshTime = duration_cast<milliseconds>(meshEnd - meshStart).count();
+    auto totalTime = duration_cast<milliseconds>(totalEnd - totalStart).count();
 
     std::cout << "Player at chunk: (" << playerChunkCoords.first << ", " << playerChunkCoords.second << ")\n";
     std::cout << "Loaded chunks: " << m_loadedChunks.size() << "\n";
     std::cout << "Removed chunks: " << chunksToRemove.size() << "\n";
     std::cout << "Added chunks: " << countNewChunks << "\n";
-    std::cout << "Timing - Remove: " << removeTime << "µs, Add: " << addTime << "µs, Mesh: " << meshTime << "ms, Total: " << totalTime << "µs\n";
+    std::cout << "Timing - Remove: " << removeTime << "ms, Add: " << addTime << "ms, Mesh: " << meshTime << "ms, Total: " << totalTime << "ms\n";
 }
 
 std::vector <BufferItem>& World::GetWorldMesh()

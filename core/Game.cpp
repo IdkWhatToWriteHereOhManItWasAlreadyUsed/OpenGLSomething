@@ -77,7 +77,7 @@ bool Game::Initialise(int width, int height)
 
     m_renderer.Initialise();
     m_world.SetSeed(777);
-    m_world.SetLoadingDistance(5);
+    m_world.SetLoadingDistance(1);
 	return true;
 }
 
@@ -132,8 +132,7 @@ void Game::Run()
 
 void Game::MainLoop()
 {
-//    m_world.UpdateChunks(camera.Position.x, camera.Position.z);
-
+    //m_world.UpdateChunks(camera.Position.x, camera.Position.z);
     float lastTime = glfwGetTime();
     int frameCount = 0;
     float lastFPSTime = lastTime;
@@ -145,6 +144,8 @@ void Game::MainLoop()
     {
         initialMemory = pmc.WorkingSetSize;
     }
+
+    static int loadingDistance = 1;
 
     while (!glfwWindowShouldClose(window))
     {
@@ -184,16 +185,22 @@ void Game::MainLoop()
         ImGui::Text("FPS: %.1f", displayedFPS);
         ImGui::Text("Memory: %.2f MB", memoryMB);
         ImGui::Text("Memory Change: %+f MB", memoryChangeMB);
+
+        if (ImGui::SliderInt("Loading Distance", &loadingDistance, 1, 30))
+        {
+            m_world.SetLoadingDistance(loadingDistance);
+        }
+
         ImGui::End();
 
-        glm::mat4 projection = glm::perspective(glm::radians(camera.Zoom), 800.0f / 600.0f, 0.1f, 400.0f);
+        glm::mat4 projection = glm::perspective(glm::radians(camera.Zoom), 800.0f / 600.0f, 0.1f, 1600.0f);
         glm::mat4 view = camera.GetViewMatrix();
         glm::mat4 model = glm::translate(glm::mat4(1.0f), glm::vec3(-1.0f, 0.0f, 0.0f));
 
         auto& worldMesh = m_world.GetWorldMesh();
         for (auto& mesh : worldMesh)
             if (!mesh.isDeleted)
-            m_renderer.AddToBatch(&mesh.mesh);
+                m_renderer.AddToBatch(&mesh.mesh);
 
         m_renderer.RenderMeshes(model, view, projection);
 
@@ -210,7 +217,7 @@ void Game::WorldUpdateLoop()
     while (!glfwWindowShouldClose(window))
     {
         m_world.UpdateChunks(camera.Position.x, camera.Position.z);
-        ImGui_ImplGlfw_Sleep(12);
+        ImGui_ImplGlfw_Sleep(20);
     }
 }
 

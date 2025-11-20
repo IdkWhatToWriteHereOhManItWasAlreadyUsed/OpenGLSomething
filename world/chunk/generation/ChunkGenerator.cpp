@@ -9,12 +9,12 @@ void ChunkGenerator::GenerateChunk(ChunkInstance& chunk)
     int grassBlocks = 0;
     int dirtBlocks = 0;
     int airBlocks = 0;
-    int minHeight = 64;
+    int minHeight = CHUNK_HEIGHT;
     int maxHeight = 0;
 
-    for (int x = 0; x < 16; ++x)
+    for (int x = 0; x < CHUNK_LENGTH; ++x)
     {
-        for (int z = 0; z < 16; ++z)
+        for (int z = 0; z < CHUNK_WIDTH; ++z)
         {
             double height = m_noise.noise(
                 (chunk.GetChunkX() * 16 + x) / 100.0,
@@ -24,11 +24,10 @@ void ChunkGenerator::GenerateChunk(ChunkInstance& chunk)
 
             int intHeight = static_cast<int>(height);
 
-            // ќбновл€ем минимальную и максимальную высоту
             if (intHeight < minHeight) minHeight = intHeight;
             if (intHeight > maxHeight) maxHeight = intHeight;
 
-            for (int y = 0; y < 64; ++y)
+            for (int y = 0; y < CHUNK_HEIGHT; ++y)
             {
                 if (y < intHeight)
                 {
@@ -53,7 +52,6 @@ void ChunkGenerator::GenerateChunk(ChunkInstance& chunk)
     /*
     std::cout << "Position: (" << chunk.GetChunkX() << ", " << chunk.GetChunkZ() << ")" << std::endl;
     std::cout << "Height range: " << minHeight << " - " << maxHeight << std::endl;
-    std::cout << "Total blocks: " << (16 * 16 * 64) << std::endl;
     std::cout << "Solid blocks: " << blocksPlaced << std::endl;
     std::cout << "  - Grass: " << grassBlocks << std::endl;
     std::cout << "  - Dirt: " << dirtBlocks << std::endl;
