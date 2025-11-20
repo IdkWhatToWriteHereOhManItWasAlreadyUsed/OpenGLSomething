@@ -72,11 +72,11 @@
   </ImportGroup>
   <PropertyGroup Label="UserMacros" />
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
-    <LibraryPath>$(SolutionDir)\packages\epsitec-vld.2.5.1.1\lib\native\address-model-64\lib;$(LibraryPath)</LibraryPath>
     <IncludePath>$(VC_SourcePath);$(IncludePath)</IncludePath>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
     <LibraryPath>D:\dfgslzf\OpenGLSomething\packages\epsitec-vld.2.5.1.1\lib\native\address-model-64\lib;$(LibraryPath)</LibraryPath>
+    <IncludePath>D:\dfgslzf;$(IncludePath)</IncludePath>
   </PropertyGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
     <ClCompile>
@@ -145,6 +145,7 @@
       <FavorSizeOrSpeed>Speed</FavorSizeOrSpeed>
       <WholeProgramOptimization>false</WholeProgramOptimization>
       <AdditionalIncludeDirectories>D:\dfgslzf\OpenGLSomething;D:\dfgslzf\OpenGLSomething\packages\epsitec-vld.2.5.1.1\lib\native\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <InlineFunctionExpansion>AnySuitable</InlineFunctionExpansion>
     </ClCompile>
     <Link>
       <SubSystem>Console</SubSystem>

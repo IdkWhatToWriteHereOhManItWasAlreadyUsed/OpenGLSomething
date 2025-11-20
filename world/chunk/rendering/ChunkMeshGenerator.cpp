@@ -24,6 +24,8 @@ ChunkMeshGenerator::GetChunkMeshData(
             for (int y = 0; y < CHUNK_HEIGHT; ++y)
             {
                 const Block* block = chunk.GetBlock(x, z, y);
+
+                // тупенько кнш но пока побудет
                 if (!block->isSolid) continue;
 
                 // Быстрая проверка видимости граней
