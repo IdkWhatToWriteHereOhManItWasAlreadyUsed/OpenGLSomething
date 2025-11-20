@@ -192,7 +192,8 @@ void Game::MainLoop()
 
         auto& worldMesh = m_world.GetWorldMesh();
         for (auto& mesh : worldMesh)
-            m_renderer.AddToBatch(&mesh.second);
+            if (!mesh.isDeleted)
+            m_renderer.AddToBatch(&mesh.mesh);
 
         m_renderer.RenderMeshes(model, view, projection);
 

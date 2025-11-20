@@ -50,7 +50,7 @@ void ChunkGenerator::GenerateChunk(ChunkInstance& chunk)
             }
         }
     }
-
+    /*
     std::cout << "Position: (" << chunk.GetChunkX() << ", " << chunk.GetChunkZ() << ")" << std::endl;
     std::cout << "Height range: " << minHeight << " - " << maxHeight << std::endl;
     std::cout << "Total blocks: " << (16 * 16 * 64) << std::endl;
@@ -58,5 +58,5 @@ void ChunkGenerator::GenerateChunk(ChunkInstance& chunk)
     std::cout << "  - Grass: " << grassBlocks << std::endl;
     std::cout << "  - Dirt: " << dirtBlocks << std::endl;
     std::cout << "Air blocks: " << airBlocks << std::endl;
-    std::cout << "===============================" << std::endl;
+    std::cout << "===============================" << std::endl;*/
 }

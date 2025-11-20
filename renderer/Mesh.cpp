@@ -41,6 +41,13 @@ void Mesh::SetupMesh()
     m_VAO.Deactivate();
 }
 
+void Mesh::Create()
+{
+    m_VAO.Create();
+    m_VBO.Create();
+    m_EBO.Create();
+}
+
 void Mesh::SetData(std::vector<Vertex> vertices, std::vector<GLuint> indices)
 {
     m_vertices = std::move(vertices);

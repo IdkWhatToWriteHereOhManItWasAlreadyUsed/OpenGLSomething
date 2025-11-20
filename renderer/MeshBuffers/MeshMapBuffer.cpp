@@ -1,60 +1,75 @@
 #include "MeshMapBuffer.h"
-#include <unordered_set>
+#include <algorithm>
 
 MeshMapBuffer::MeshMapBuffer()
 {
     m_meshes.reserve(1000);
     m_pending_writes.reserve(1000);
-    m_pending_deletes.reserve(100);
 }
 
-void MeshMapBuffer::WriteAt(std::pair<int, int> coords, VertexDataPair&& data)
+GLuint MeshMapBuffer::Write(VertexDataPair&& data)
 {
     std::lock_guard<std::mutex> lock(m_mutex);
-    m_pending_writes[coords] = std::move(data);
-}
-
-Mesh* MeshMapBuffer::ReadAt(std::pair<int, int> coords)
-{
-    std::lock_guard<std::mutex> lock(m_mutex);
-    auto it = m_meshes.find(coords);
-    if (it != m_meshes.end()) {
-        return &(it->second);
+    GLuint id;
+    if (!m_indicesToAdd.empty()) {
+        id = m_indicesToAdd.top();
+        m_indicesToAdd.pop();
     }
-    return nullptr;
+    else {
+        id = m_maxIndexToAdd++;
+    }
+
+    m_pending_writes[id] = std::move(data);
+    return id;
 }
 
-void MeshMapBuffer::DeleteAt(std::pair<int, int> coords)
+void MeshMapBuffer::DeleteAt(GLuint id)
 {
     std::lock_guard<std::mutex> lock(m_mutex);
-    m_pending_deletes.insert(coords);
+    if (id < m_meshes.size() && !m_meshes[id].isDeleted) {
+        m_indicesToDelete.push(id);
+    }
 }
 
 void MeshMapBuffer::Clear()
 {
     std::lock_guard<std::mutex> lock(m_mutex);
-    m_pending_writes.clear();
+    for (auto& item : m_meshes) {
+        if (!item.isDeleted) {
+            item.mesh.Delete();
+        }
+    }
     m_meshes.clear();
-    m_pending_deletes.clear();
+    m_pending_writes.clear();
+    while (!m_indicesToDelete.empty()) m_indicesToDelete.pop();
+    while (!m_indicesToAdd.empty()) m_indicesToAdd.pop();
+    m_maxIndexToAdd = 0;
 }
 
-std::unordered_map<std::pair<int, int>, Mesh, ChunkPositionHash>& MeshMapBuffer::Read()
+std::vector<BufferItem>& MeshMapBuffer::Read()
 {
     std::lock_guard<std::mutex> lock(m_mutex);
-    for (const auto& [coords, data] : m_pending_writes) {
-        Mesh mesh;
-        mesh.SetData(std::move(const_cast<VertexDataPair&>(data).first), std::move(const_cast<VertexDataPair&>(data).second));
-        mesh.SetupMesh();
-        m_meshes[coords] = std::move(mesh);
+
+    while (!m_indicesToDelete.empty()) {
+        GLuint id = m_indicesToDelete.top();
+        m_indicesToDelete.pop();
+        if (id < m_meshes.size() && !m_meshes[id].isDeleted) {
+            m_meshes[id].mesh.Delete();
+            m_meshes[id].isDeleted = true;
+            m_indicesToAdd.push(id);
+        }
+    }
+
+    for (const auto& [id, data] : m_pending_writes) {
+        if (id >= m_meshes.size()) {
+            m_meshes.resize(id + 1);
+        }
+        m_meshes[id].mesh.Create();
+        m_meshes[id].mesh.SetData(data.first, data.second);
+        m_meshes[id].mesh.SetupMesh();
+        m_meshes[id].isDeleted = false;
     }
     m_pending_writes.clear();
-
-    for (const auto& coords : m_pending_deletes)
-    {
-        m_meshes.at(coords).Delete();
-        m_meshes.erase(coords);
-    }
-    m_pending_deletes.clear();
 
     return m_meshes;
 }

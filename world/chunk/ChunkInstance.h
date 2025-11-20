@@ -29,4 +29,5 @@ public:
 
     void InvalidateMeshData() { m_isMeshDataValid = false; }
     void GenerateMeshDataIfNeeded();
+    GLuint meshIDinBuffer;
 };

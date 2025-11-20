@@ -33,7 +33,7 @@ void World::UpdateChunks(float playerX, float playerZ)
 
     for (const auto& chunkPos : chunksToRemove)
     {
-        m_meshBuffer.DeleteAt(chunkPos);
+        m_meshBuffer.DeleteAt(m_loadedChunks.at(chunkPos)->meshIDinBuffer);
         m_loadedChunks.erase(chunkPos);
     }
 
@@ -50,7 +50,7 @@ void World::UpdateChunks(float playerX, float playerZ)
                 ChunkGenerator::GenerateChunk(*newChunk);
                 newChunk->GenerateMeshDataIfNeeded();
                 const auto& rawMeshData = newChunk->GetRawMeshData();
-                m_meshBuffer.WriteAt(checkedChunkCoords, VertexDataPair(rawMeshData.first, rawMeshData.second));
+                newChunk->meshIDinBuffer = m_meshBuffer.Write(VertexDataPair(rawMeshData.first, rawMeshData.second));
                 m_loadedChunks[checkedChunkCoords] = newChunk;
                 countNewChunks++;
             }
@@ -63,7 +63,7 @@ void World::UpdateChunks(float playerX, float playerZ)
     std::cout << "Added chunks: " << countNewChunks << "\n";
 }
 
-std::unordered_map<std::pair<int, int>, Mesh, ChunkPositionHash>& World::GetWorldMesh()
+std::vector <BufferItem>& World::GetWorldMesh()
 {
     return m_meshBuffer.Read();
 }

@@ -36,6 +36,7 @@ public:
         glBufferData(m_type, data.size() * sizeof(T), data.data(), hint);
     }
 
+    void Create();
     void Activate();
     void Deactivate();
 

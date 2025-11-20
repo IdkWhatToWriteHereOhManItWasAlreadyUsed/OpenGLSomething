@@ -10,6 +10,18 @@
 #include "chunk/generation/ChunkGenerator.h"
 #include <renderer/MeshBuffers/MeshMapBuffer.h>
 
+struct ChunkPositionHash
+{
+    std::size_t operator()(const std::pair<int, int>& pos) const
+    {
+        auto hash1 = std::hash<int>{}(pos.first);
+        auto hash2 = std::hash<int>{}(pos.second);
+        if (hash1 != hash2)
+            return hash1 ^ (hash2 << 1);
+        return hash1;
+    }
+};
+
 
 inline int WorldToChunkCoord(float coord)
 {
@@ -40,5 +52,5 @@ public:
     void SetLoadingDistance(int distance) { m_loadingDistance = distance; }
     void SetSeed(int seed) { ChunkGenerator::SetSeed(seed); }
     void UpdateChunks(float playerX, float playerZ);
-    std::unordered_map<std::pair<int, int>, Mesh, ChunkPositionHash>& GetWorldMesh();
+    std::vector <BufferItem>& GetWorldMesh();
 };

@@ -24,6 +24,7 @@ public:
     Mesh(Mesh&& other) noexcept;
     Mesh& operator=(Mesh&& other) noexcept;
 
+    void Create();
     void SetData(std::vector<Vertex> vertices, std::vector<GLuint> indices);
     void SetupMesh();
     void Draw();

@@ -3,7 +3,7 @@
 BufferObject::BufferObject(BufferType type)
     : m_type(static_cast<GLenum>(type))
 {
-    glGenBuffers(1, &m_bufferID);
+
 }
 
 BufferObject::~BufferObject() 
@@ -29,6 +29,11 @@ BufferObject& BufferObject::operator=(BufferObject&& other) noexcept
         m_type = other.m_type;
     }
     return *this;
+}
+
+void BufferObject::Create()
+{
+    glGenBuffers(1, &m_bufferID);
 }
 
 void BufferObject::Activate()

@@ -4,8 +4,6 @@
 
 ArrayObject::ArrayObject()
 { 
-    glGenVertexArrays(1, &m_arrayID);
-    std::cout << "a " << m_arrayID << '\n';
 }
 
 ArrayObject::~ArrayObject() 
@@ -29,7 +27,13 @@ ArrayObject& ArrayObject::operator=(ArrayObject&& other) noexcept
 
 
 
-void ArrayObject::Activate() 
+void ArrayObject::Create()
+{
+    glGenVertexArrays(1, &m_arrayID);
+    std::cout << "a " << m_arrayID << '\n';
+}
+
+void ArrayObject::Activate()
 {
     m_active = true;
     glBindVertexArray(m_arrayID);

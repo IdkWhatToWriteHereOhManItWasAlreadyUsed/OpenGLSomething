@@ -18,6 +18,7 @@ public:
     ArrayObject(ArrayObject&& other) noexcept;
     ArrayObject& operator=(ArrayObject&& other) noexcept;
 
+    void Create();
     void Activate();
     void Deactivate();
     bool IsActive() const;
