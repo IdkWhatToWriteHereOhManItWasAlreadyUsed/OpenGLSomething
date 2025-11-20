@@ -70,6 +70,9 @@ std::pair<std::vector<Vertex>, std::vector<GLuint>> BlockMeshGenerator::GetBlock
     std::vector<Vertex> blockVertices;
     std::vector<unsigned int> blockIndices;
 
+    blockVertices.reserve(24);
+    blockIndices.reserve(36);
+
     if (block.type == BlockType::Air) {
         return std::pair(blockVertices, blockIndices);
     }

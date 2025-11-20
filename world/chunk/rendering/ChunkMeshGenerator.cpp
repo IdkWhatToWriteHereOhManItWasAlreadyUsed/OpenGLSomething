@@ -1,14 +1,23 @@
 #include "ChunkMeshGenerator.h"
+#include <chrono>
+#include <iostream>
 
-std::pair<std::vector<Vertex>, std::vector<GLuint>> ChunkMeshGenerator::GetChunkMeshData(const Chunk& chunk, const Chunk* left, const Chunk* right, const Chunk* front, const Chunk* back)
+std::pair<std::vector<Vertex>, std::vector<GLuint>> 
+ChunkMeshGenerator::GetChunkMeshData(
+    const Chunk& chunk, 
+    const Chunk* left, const Chunk* right, 
+    const Chunk* front, const Chunk* back)
 {
     std::vector<Vertex> allVertices;
     std::vector<unsigned int> allIndices;
 
-    allVertices.reserve(12000);
-    allIndices.reserve(20000);
+    allVertices.reserve(15000);
+    allIndices.reserve(22500);
 
     unsigned baseIndex = 0;
+
+    // ѕредварительно вычисл€ем соседние блоки дл€ граничных случаев
+    std::array<const Chunk*, 4> neighbors = { left, right, front, back };
 
     for (int x = 0; x < CHUNK_LENGTH; ++x)
     {
@@ -16,70 +25,69 @@ std::pair<std::vector<Vertex>, std::vector<GLuint>> ChunkMeshGenerator::GetChunk
         {
             for (int y = 0; y < CHUNK_HEIGHT; ++y)
             {
-                auto block = chunk.GetBlock(x, z, y);
+                const Block* block = chunk.GetBlock(x, z, y);
+                if (!block->isSolid) continue;
 
-                if (!block->isSolid)
-                    continue;
+                // Ѕыстра€ проверка видимости граней
+                const Block* neighbors[6] = { nullptr };
 
-                auto getBackBlock = [&]() -> const Block* {
-                    if (z - 1 >= 0) return chunk.GetBlock(x, z - 1, y);
-                    if (back) return back->GetBlock(x, 15, y);
-                    return nullptr; 
-                    };
+                // Back (z-1)
+                if (z > 0) neighbors[0] = chunk.GetBlock(x, z - 1, y);
+                else if (back) neighbors[0] = back->GetBlock(x, CHUNK_WIDTH - 1, y);
 
-                auto getFrontBlock = [&]() -> const Block* {
-                    if (z + 1 < CHUNK_WIDTH) return chunk.GetBlock(x, z + 1, y);
-                    if (front) return front->GetBlock(x, 0, y);
-                    return nullptr;
-                    };
+                // Front (z+1)
+                if (z < CHUNK_WIDTH - 1) neighbors[1] = chunk.GetBlock(x, z + 1, y);
+                else if (front) neighbors[1] = front->GetBlock(x, 0, y);
 
-                auto getLeftBlock = [&]() -> const Block* {
-                    if (x - 1 >= 0) return chunk.GetBlock(x - 1, z, y);
-                    if (left) return left->GetBlock(15, z, y);
-                    return nullptr;
-                    };
+                // Left (x-1)
+                if (x > 0) neighbors[2] = chunk.GetBlock(x - 1, z, y);
+                else if (left) neighbors[2] = left->GetBlock(CHUNK_LENGTH - 1, z, y);
 
-                auto getRightBlock = [&]() -> const Block* {
-                    if (x + 1 < CHUNK_LENGTH) return chunk.GetBlock(x + 1, z, y);
-                    if (right) return right->GetBlock(0, z, y);
-                    return nullptr;
-                    };
+                // Right (x+1)
+                if (x < CHUNK_LENGTH - 1) neighbors[3] = chunk.GetBlock(x + 1, z, y);
+                else if (right) neighbors[3] = right->GetBlock(0, z, y);
 
-                auto getBottomBlock = [&]() -> const Block* {
-                    return (y - 1 >= 0) ? chunk.GetBlock(x, z, y - 1) : nullptr;
-                    };
+                // Bottom (y-1)
+                if (y > 0) neighbors[4] = chunk.GetBlock(x, z, y - 1);
 
-                auto getTopBlock = [&]() -> const Block* {
-                    return (y + 1 < CHUNK_HEIGHT) ? chunk.GetBlock(x, z, y + 1) : nullptr;
-                    };
+                // Top (y+1)
+                if (y < CHUNK_HEIGHT - 1) neighbors[5] = chunk.GetBlock(x, z, y + 1);
 
-                const Block* backBlock = getBackBlock();
-                const Block* frontBlock = getFrontBlock();
-                const Block* leftBlock = getLeftBlock();
-                const Block* rightBlock = getRightBlock();
-                const Block* bottomBlock = getBottomBlock();
-                const Block* topBlock = getTopBlock();
+                // ѕровер€ем, есть ли хот€ бы одна видима€ грань
+                bool hasVisibleFace = false;
+                for (int i = 0; i < 6; ++i) {
+                    if (!neighbors[i] || !neighbors[i]->isSolid) {
+                        hasVisibleFace = true;
+                        break;
+                    }
+                }
+
+                if (!hasVisibleFace) continue;
 
                 auto blockMesh = BlockMeshGenerator::GetBlockMeshData(
-                    *block, backBlock, frontBlock, leftBlock, rightBlock, bottomBlock, topBlock);
+                    *block, neighbors[0], neighbors[1], neighbors[2],
+                    neighbors[3], neighbors[4], neighbors[5]);
 
                 auto& verts = blockMesh.first;
                 auto& inds = blockMesh.second;
 
-                if (!verts.size())
-                    continue;
+                if (verts.empty()) continue;
 
-                for (int i = 0; i < verts.size(); i++)
-                {
-                    verts[i].Position.x += x + 16 * chunk.x;
-                    verts[i].Position.y += y;
-                    verts[i].Position.z += z + 16 * chunk.z;
+                const float posX = x + 16 * chunk.x;
+                const float posY = static_cast<float>(y);
+                const float posZ = z + 16 * chunk.z;
+
+                for (auto& vertex : verts) {
+                    vertex.Position.x += posX;
+                    vertex.Position.y += posY;
+                    vertex.Position.z += posZ;
                 }
 
                 allVertices.insert(allVertices.end(), verts.begin(), verts.end());
 
-                for (unsigned int index : inds)
+                for (unsigned int index : inds) {
                     allIndices.push_back(index + baseIndex);
+                }
 
                 baseIndex += static_cast<unsigned int>(verts.size());
             }

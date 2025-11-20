@@ -140,22 +140,22 @@ void World::UpdateChunks(float playerX, float playerZ)
     auto meshEnd = high_resolution_clock::now();
     auto totalEnd = high_resolution_clock::now();
 
-    std::cout << "GenerateMeshDataIfNeeded: " << generateMeshTime << " ms" << std::endl;
+   /* std::cout << "GenerateMeshDataIfNeeded: " << generateMeshTime << " ms" << std::endl;
     std::cout << "GetRawMeshData: " << getRawMeshDataTime << " ms" << std::endl;
     std::cout << "Write: " << writeMeshTime << " ms" << std::endl;
     std::cout << "Total: " << (generateMeshTime + getRawMeshDataTime + writeMeshTime) << " ms" << std::endl;
 
-
+    */
     auto removeTime = duration_cast<milliseconds>(removeEnd - removeStart).count();
     auto addTime = duration_cast<milliseconds>(addEnd - addStart).count();
     auto meshTime = duration_cast<milliseconds>(meshEnd - meshStart).count();
     auto totalTime = duration_cast<milliseconds>(totalEnd - totalStart).count();
-
+    /*
     std::cout << "Player at chunk: (" << playerChunkCoords.first << ", " << playerChunkCoords.second << ")\n";
     std::cout << "Loaded chunks: " << m_loadedChunks.size() << "\n";
     std::cout << "Removed chunks: " << chunksToRemove.size() << "\n";
     std::cout << "Added chunks: " << countNewChunks << "\n";
-    std::cout << "Timing - Remove: " << removeTime << "ms, Add: " << addTime << "ms, Mesh: " << meshTime << "ms, Total: " << totalTime << "ms\n";
+    std::cout << "Timing - Remove: " << removeTime << "ms, Add: " << addTime << "ms, Mesh: " << meshTime << "ms, Total: " << totalTime << "ms\n";*/
 }
 
 std::vector <BufferItem>& World::GetWorldMesh()

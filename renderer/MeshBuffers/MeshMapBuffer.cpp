@@ -20,7 +20,7 @@ GLuint MeshMapBuffer::Write(VertexDataPair&& data)
         id = m_maxIndexToAdd++;
 
     m_pending_writes[id] = std::move(data);
-    std::cout << "a " << id << '\n';
+  //  std::cout << "a " << id << '\n';
     return id;
 }
 
@@ -58,7 +58,7 @@ std::vector<BufferItem>& MeshMapBuffer::Read()
             m_meshes[id].mesh.Delete();
             m_meshes[id].isDeleted = true;
             m_indicesToAdd.push(id);
-            std::cout << "d " << id << '\n';
+          //  std::cout << "d " << id << '\n';
         }
     }
 
