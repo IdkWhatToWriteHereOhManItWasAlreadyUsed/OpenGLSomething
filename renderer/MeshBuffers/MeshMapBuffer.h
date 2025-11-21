@@ -12,8 +12,8 @@ using VertexDataPair = std::pair<std::vector<Vertex>, std::vector<GLuint>>;
 
 struct BufferItem
 {
-    Mesh mesh;
     bool isDeleted;
+    Mesh mesh;
 };
 
 class MeshMapBuffer
@@ -28,8 +28,11 @@ public:
 private:
     std::vector<BufferItem> m_meshes;
     std::unordered_map<GLuint, VertexDataPair> m_pending_writes;
+
     std::stack<GLuint> m_indicesToDelete;
     std::stack<GLuint> m_indicesToAdd;
     GLuint m_maxIndexToAdd = 0;
     mutable std::mutex m_mutex;
+
+    GLuint getLowestAvaliableID();
 };

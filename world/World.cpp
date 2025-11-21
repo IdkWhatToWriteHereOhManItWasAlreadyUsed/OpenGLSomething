@@ -1,6 +1,10 @@
 #include <chrono>
 #include "World.h"
 
+#include <iostream>
+#include <windows.h>
+#include <psapi.h>
+
 
 World::World()
 {
@@ -71,6 +75,50 @@ void World::UpdateChunks(float playerX, float playerZ)
                     auto newChunk = std::make_unique<ChunkInstance>(x, z);
                     ChunkGenerator::GenerateChunk(*newChunk);
                     m_loadedChunks[checkedChunkCoords] = std::move(newChunk);
+
+
+                    ChunkInstance* left = nullptr;
+                    ChunkInstance* right = nullptr;
+                    ChunkInstance* front = nullptr;
+                    ChunkInstance* back = nullptr;
+
+                    auto leftCoords = std::pair<int, int>{ x - 1, z };
+                    auto rightCoords = std::pair<int, int>{ x + 1, z };
+                    auto frontCoords = std::pair<int, int>{ x, z + 1 };
+                    auto backCoords = std::pair<int, int>{ x, z - 1 };
+
+                    if (m_loadedChunks.find(leftCoords) != m_loadedChunks.end())
+                        left = m_loadedChunks[leftCoords].get();
+                    if (m_loadedChunks.find(rightCoords) != m_loadedChunks.end())
+                        right = m_loadedChunks[rightCoords].get();
+                    if (m_loadedChunks.find(frontCoords) != m_loadedChunks.end())
+                        front = m_loadedChunks[frontCoords].get();
+                    if (m_loadedChunks.find(backCoords) != m_loadedChunks.end())
+                        back = m_loadedChunks[backCoords].get();
+
+                    if (left)
+                    {        
+                        m_meshBuffer.DeleteAt(left->meshIDinBuffer);
+                        left->InvalidateMeshData();
+                    }
+                    
+                    if (right)
+                    {
+               
+                        m_meshBuffer.DeleteAt(right->meshIDinBuffer);
+                        right->InvalidateMeshData();
+                    }
+                    if (back)
+                    {
+                  
+                        m_meshBuffer.DeleteAt(back->meshIDinBuffer);
+                        back->InvalidateMeshData();
+                    }
+                    if (front)
+                    {                   
+                        m_meshBuffer.DeleteAt(front->meshIDinBuffer);
+                        front->InvalidateMeshData();
+                    }
                 }
             }
         }

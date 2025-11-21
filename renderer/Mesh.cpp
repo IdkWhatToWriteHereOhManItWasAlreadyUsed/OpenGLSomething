@@ -64,4 +64,6 @@ void Mesh::Delete()
     m_VAO.Delete();
     m_VBO.Delete();
     m_EBO.Delete();
+    m_vertices.clear();
+    m_indices.clear();
 }

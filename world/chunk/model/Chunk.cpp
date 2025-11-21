@@ -2,12 +2,10 @@
 
 Chunk::Chunk()
 {
-
 }
 
 Chunk::~Chunk()
 {
-
 }
 
 void Chunk::SetBlock(int x, int z, int y, const Block block)

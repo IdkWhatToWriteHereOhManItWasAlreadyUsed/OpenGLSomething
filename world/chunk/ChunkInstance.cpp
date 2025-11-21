@@ -1,14 +1,17 @@
 #include "ChunkInstance.h"
 #include "rendering/ChunkMeshGenerator.h"
+#include <iostream>
 
 ChunkInstance::ChunkInstance(int x, int z)
-    : m_chunk(std::make_unique<Chunk>())
 {
+    m_chunk = std::make_unique<Chunk>();
     m_chunk->x = x;
     m_chunk->z = z;
 }
 
-ChunkInstance::~ChunkInstance() = default;
+ChunkInstance::~ChunkInstance()
+{
+}
 
 void ChunkInstance::setBlock(int x, int y, int z, const Block& block)
 {

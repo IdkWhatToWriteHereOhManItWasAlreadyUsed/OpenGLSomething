@@ -28,7 +28,7 @@ public:
     const VertexDataPair& GetRawMeshData();
 
     bool IsMeshValid() { return m_isMeshDataValid; }
-    void InvalidateMeshData() { m_isMeshDataValid = false; }
+    void InvalidateMeshData() { m_isMeshDataValid = false; meshIDinBuffer = 0; }
     void GenerateMeshDataIfNeeded(ChunkInstance* left, ChunkInstance* right, ChunkInstance* front, ChunkInstance* back);
-    GLuint meshIDinBuffer;
+    GLuint meshIDinBuffer = 0;
 };

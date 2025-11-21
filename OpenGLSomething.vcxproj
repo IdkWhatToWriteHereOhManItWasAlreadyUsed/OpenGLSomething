@@ -144,7 +144,7 @@
       <LanguageStandard>stdcpp20</LanguageStandard>
       <FavorSizeOrSpeed>Speed</FavorSizeOrSpeed>
       <WholeProgramOptimization>false</WholeProgramOptimization>
-      <AdditionalIncludeDirectories>D:\dfgslzf\OpenGLSomething;D:\dfgslzf\OpenGLSomething\packages\epsitec-vld.2.5.1.1\lib\native\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>D:\dfgslzf;D:\dfgslzf\OpenGLSomething;D:\dfgslzf\OpenGLSomething\packages\epsitec-vld.2.5.1.1\lib\native\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
     </ClCompile>
     <Link>
       <SubSystem>Console</SubSystem>

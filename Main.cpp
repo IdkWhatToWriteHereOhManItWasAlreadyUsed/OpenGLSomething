@@ -79,6 +79,7 @@ std::vector<GLuint> cubeIndices =
 
 int main()
 {
+    setlocale(LC_ALL, "rus");
     Game game;
     if (game.Initialise(800, 600))
         game.Run();

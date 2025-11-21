@@ -217,7 +217,7 @@ void Game::WorldUpdateLoop()
     while (!glfwWindowShouldClose(window))
     {
         m_world.UpdateChunks(camera.Position.x, camera.Position.z);
-        ImGui_ImplGlfw_Sleep(20);
+        ImGui_ImplGlfw_Sleep(100);
     }
 }
 
