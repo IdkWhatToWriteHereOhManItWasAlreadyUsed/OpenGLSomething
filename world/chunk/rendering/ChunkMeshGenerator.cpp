@@ -1,6 +1,4 @@
 #include "ChunkMeshGenerator.h"
-#include <chrono>
-#include <iostream>
 
 std::pair<std::vector<Vertex>, std::vector<GLuint>> 
 ChunkMeshGenerator::GetChunkMeshData(
@@ -26,34 +24,41 @@ ChunkMeshGenerator::GetChunkMeshData(
             for (int y = 0; y < CHUNK_HEIGHT; ++y)
             {
                 const Block* block = chunk.GetBlock(x, z, y);
-                if (!block->isSolid) continue;
 
-                // Ѕыстра€ проверка видимости граней
+                if (block->type == BlockType::Air) 
+                    continue;
+
                 const Block* neighbors[6] = { nullptr };
 
-                // Back (z-1)
-                if (z > 0) neighbors[0] = chunk.GetBlock(x, z - 1, y);
-                else if (back) neighbors[0] = back->GetBlock(x, CHUNK_WIDTH - 1, y);
+                if (z > 0) 
+                    neighbors[0] = chunk.GetBlock(x, z - 1, y);
+                else 
+                    if (back) 
+                        neighbors[0] = back->GetBlock(x, CHUNK_WIDTH - 1, y);
 
-                // Front (z+1)
                 if (z < CHUNK_WIDTH - 1) neighbors[1] = chunk.GetBlock(x, z + 1, y);
-                else if (front) neighbors[1] = front->GetBlock(x, 0, y);
+                else 
+                    if (front) 
+                        neighbors[1] = front->GetBlock(x, 0, y);
 
-                // Left (x-1)
-                if (x > 0) neighbors[2] = chunk.GetBlock(x - 1, z, y);
-                else if (left) neighbors[2] = left->GetBlock(CHUNK_LENGTH - 1, z, y);
+                if (x > 0) 
+                    neighbors[2] = chunk.GetBlock(x - 1, z, y);
+                else
+                    if (left) 
+                        neighbors[2] = left->GetBlock(CHUNK_LENGTH - 1, z, y);
 
-                // Right (x+1)
-                if (x < CHUNK_LENGTH - 1) neighbors[3] = chunk.GetBlock(x + 1, z, y);
-                else if (right) neighbors[3] = right->GetBlock(0, z, y);
+                if (x < CHUNK_LENGTH - 1) 
+                    neighbors[3] = chunk.GetBlock(x + 1, z, y);
+                else 
+                    if (right)
+                        neighbors[3] = right->GetBlock(0, z, y);
 
-                // Bottom (y-1)
-                if (y > 0) neighbors[4] = chunk.GetBlock(x, z, y - 1);
+                if (y > 0) 
+                    neighbors[4] = chunk.GetBlock(x, z, y - 1);
 
-                // Top (y+1)
-                if (y < CHUNK_HEIGHT - 1) neighbors[5] = chunk.GetBlock(x, z, y + 1);
+                if (y < CHUNK_HEIGHT - 1) 
+                    neighbors[5] = chunk.GetBlock(x, z, y + 1);
 
-                // ѕровер€ем, есть ли хот€ бы одна видима€ грань
                 bool hasVisibleFace = false;
                 for (int i = 0; i < 6; ++i) {
                     if (!neighbors[i] || !neighbors[i]->isSolid) {
@@ -62,7 +67,8 @@ ChunkMeshGenerator::GetChunkMeshData(
                     }
                 }
 
-                if (!hasVisibleFace) continue;
+                if (!hasVisibleFace) 
+                    continue;
 
                 auto blockMesh = BlockMeshGenerator::GetBlockMeshData(
                     *block, neighbors[0], neighbors[1], neighbors[2],
