@@ -24,43 +24,41 @@ void BlockMeshGenerator::Initialize()
     cubeVertices =
     {
         // Back face (z = -0.5f) 
-         {{ 0.5f,  0.5f, -0.5f}, {0.0f, 0.0f}},        // TR
-         {{-0.5f,  0.5f, -0.5f}, {0.0625f, 0.0f}},     // TL
-         {{-0.5f, -0.5f, -0.5f}, {0.0625f, 0.0625f}},  // BL
-         {{ 0.5f, -0.5f, -0.5f}, {0.0f, 0.0625f}},     // BR
+   {{ 0.5f,  0.5f, -0.5f}, {0.125f, 0.0f}},        // TR (+2*0.0625)
+   {{-0.5f,  0.5f, -0.5f}, {0.1875f, 0.0f}},     // TL (+2*0.0625)
+   {{-0.5f, -0.5f, -0.5f}, {0.1875f, 0.0625f}},  // BL (+2*0.0625)
+   {{ 0.5f, -0.5f, -0.5f}, {0.125f, 0.0625f}},     // BR (+2*0.0625)
 
-         // Front face (z = 0.5f) 
-         {{-0.5f,  0.5f,  0.5f}, {0.0f, 0.0f}},        // TL
-         {{ 0.5f,  0.5f,  0.5f}, {0.0625f, 0.0f}},     // TR
-         {{ 0.5f, -0.5f,  0.5f}, {0.0625f, 0.0625f}},  // BR
-         {{-0.5f, -0.5f,  0.5f}, {0.0f, 0.0625f}},     // BL
+   // Front face (z = 0.5f) 
+   {{-0.5f,  0.5f,  0.5f}, {0.0625f, 0.0f}},        // TL (+1*0.0625)
+   {{ 0.5f,  0.5f,  0.5f}, {0.125f, 0.0f}},     // TR (+1*0.0625)
+   {{ 0.5f, -0.5f,  0.5f}, {0.125f, 0.0625f}},  // BR (+1*0.0625)
+   {{-0.5f, -0.5f,  0.5f}, {0.0625f, 0.0625f}},     // BL (+1*0.0625)
 
-         // Top face (y = 0.5f)
-         {{-0.5f,  0.5f, -0.5f}, {0.0f, 0.0f}},     // BL (far left)
-         {{ 0.5f,  0.5f, -0.5f}, {0.0625f, 0.0f}},  // BR (far right)
-         {{ 0.5f,  0.5f,  0.5f}, {0.0625f, 0.0625f}},     // TR (near right)
-         {{-0.5f,  0.5f,  0.5f}, {0.0f, 0.0625f}},        // TL (near left)
+   // Top face (y = 0.5f)
+   {{-0.5f,  0.5f, -0.5f}, {0.0f, 0.0f}},     // BL (far left)
+   {{ 0.5f,  0.5f, -0.5f}, {0.0625f, 0.0f}},  // BR (far right)
+   {{ 0.5f,  0.5f,  0.5f}, {0.0625f, 0.0625f}},     // TR (near right)
+   {{-0.5f,  0.5f,  0.5f}, {0.0f, 0.0625f}},        // TL (near left)
 
+   // Bottom face (y = -0.5f)
+   {{-0.5f,  -0.5f,  0.5f}, {0.3125f, 0.0f}},        // TL (+5*0.0625)
+   {{ 0.5f,  -0.5f,  0.5f}, {0.375f, 0.0f}},     // TR (+5*0.0625)
+   {{ 0.5f,  -0.5f, -0.5f}, {0.375f, 0.0625f}},  // BR (+5*0.0625)
+   {{-0.5f,  -0.5f, -0.5f}, {0.3125f, 0.0625f}},     // BL (+5*0.0625)
 
-         // Bottom face (y = -0.5f)
-         {{-0.5f,  -0.5f,  0.5f}, {0.0f, 0.0f}},        // TL (near left)
-         {{ 0.5f,  -0.5f,  0.5f}, {0.0625f, 0.0f}},     // TR (near right)
-         {{ 0.5f,  -0.5f, -0.5f}, {0.0625f, 0.0625f}},  // BR (far right)
-         {{-0.5f,  -0.5f, -0.5f}, {0.0f, 0.0625f}},     // BL (far left)
+   // Left face (x = -0.5f)
+   {{-0.5f,  0.5f, -0.5f}, {0.1875f, 0.0f}},        // TL (+3*0.0625)
+   {{-0.5f,  0.5f,  0.5f}, {0.25f, 0.0f}},     // TR (+3*0.0625)
+   {{-0.5f, -0.5f,  0.5f}, {0.25f, 0.0625f}},  // BR (+3*0.0625)
+   {{-0.5f, -0.5f, -0.5f}, {0.1875f, 0.0625f}},     // BL (+3*0.0625)
 
+   // Right face (x = 0.5f)
+   {{ 0.5f,  0.5f,  0.5f}, {0.25f, 0.0f}},        // TL (+4*0.0625)
+   {{ 0.5f,  0.5f, -0.5f}, {0.3125f, 0.0f}},     // TR (+4*0.0625)
+   {{ 0.5f, -0.5f, -0.5f}, {0.3125f, 0.0625f}},  // BR (+4*0.0625)
+   {{ 0.5f, -0.5f,  0.5f}, {0.25f, 0.0625f}},     // BL (+4*0.0625)
 
-
-         // Right face (x = 0.5f)
-         {{ 0.5f,  0.5f,  0.5f}, {0.0f, 0.0f}},        // TL (top near)
-         {{ 0.5f,  0.5f, -0.5f}, {0.0625f, 0.0f}},     // TR (top far)
-         {{ 0.5f, -0.5f, -0.5f}, {0.0625f, 0.0625f}},  // BR (bottom far)
-         {{ 0.5f, -0.5f,  0.5f}, {0.0f, 0.0625f}},     // BL (bottom near)
-
-         // Left face (x = -0.5f)
-         {{-0.5f,  0.5f, -0.5f}, {0.0f, 0.0f}},        // TL (top far)
-         {{-0.5f,  0.5f,  0.5f}, {0.0625f, 0.0f}},     // TR (top near)
-         {{-0.5f, -0.5f,  0.5f}, {0.0625f, 0.0625f}},  // BR (bottom near)
-         {{-0.5f, -0.5f, -0.5f}, {0.0f, 0.0625f}},     // BL (bottom far)
 
 
         /*
@@ -125,12 +123,12 @@ std::pair<std::vector<Vertex>, std::vector<GLuint>> BlockMeshGenerator::GetBlock
 
     // Грани: 0: Back, 1: Front, 2: Left, 3: Right, 4: Bottom, 5: Top
     std::array<bool, 6> excludeFace = {
-        back && back->isSolid,
-        front && front->isSolid,
-        left && left->isSolid,
-        right && right->isSolid,
-        bottom && bottom->isSolid,
-        top && top->isSolid
+       back && back->isSolid,     // Back face (0-3)
+       front && front->isSolid,   // Front face (4-7)
+       top&& top->isSolid,       // Top face (8-11)
+       bottom&& bottom->isSolid, // Bottom face (12-15)
+       left && left->isSolid,     // Left face (20-23)
+       right && right->isSolid   // Right face (16-19)
     };
 
     unsigned int vertexOffset = 0;

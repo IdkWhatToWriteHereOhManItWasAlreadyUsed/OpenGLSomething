@@ -5,7 +5,6 @@
 
 #pragma comment(lib, "psapi.lib")
 
-// Функция для получения текущего потребления памяти процесса (в KB)
 SIZE_T getMemoryUsage() {
     PROCESS_MEMORY_COUNTERS pmc;
     if (GetProcessMemoryInfo(GetCurrentProcess(), &pmc, sizeof(pmc))) {
@@ -30,9 +29,6 @@ ChunkMeshGenerator::GetChunkMeshData(
 
     unsigned baseIndex = 0;
 
-    // Предварительно вычисляем соседние блоки для граничных случаев
-    std::array<const Chunk*, 4> neighbors = { left, right, front, back };
-
     for (int x = 0; x < CHUNK_LENGTH; ++x)
     {
         for (int z = 0; z < CHUNK_WIDTH; ++z)
@@ -46,28 +42,29 @@ ChunkMeshGenerator::GetChunkMeshData(
 
                 const Block* neighbors[6] = { nullptr };
 
-                if (z > 0)
-                    neighbors[0] = chunk.GetBlock(x, z - 1, y);
-                else
-                    if (back)
-                        neighbors[0] = back->GetBlock(x, CHUNK_WIDTH - 1, y);
-
-                if (z < CHUNK_WIDTH - 1) neighbors[1] = chunk.GetBlock(x, z + 1, y);
-                else
-                    if (front)
-                        neighbors[1] = front->GetBlock(x, 0, y);
-
                 if (x > 0)
-                    neighbors[2] = chunk.GetBlock(x - 1, z, y);
+                    neighbors[0] = chunk.GetBlock(x - 1, z, y);
                 else
                     if (left)
-                        neighbors[2] = left->GetBlock(CHUNK_LENGTH - 1, z, y);
+                        neighbors[0] = left->GetBlock(CHUNK_LENGTH - 1, z, y);
 
                 if (x < CHUNK_LENGTH - 1)
-                    neighbors[3] = chunk.GetBlock(x + 1, z, y);
+                    neighbors[1] = chunk.GetBlock(x + 1, z, y);
                 else
                     if (right)
-                        neighbors[3] = right->GetBlock(0, z, y);
+                        neighbors[1] = right->GetBlock(0, z, y);
+
+                if (z > 0)
+                    neighbors[2] = chunk.GetBlock(x, z - 1, y);
+                else
+                    if (back)
+                        neighbors[2] = back->GetBlock(x, CHUNK_WIDTH - 1, y);
+
+                if (z < CHUNK_WIDTH - 1)
+                    neighbors[3] = chunk.GetBlock(x, z + 1, y);
+                else
+                    if (front)
+                        neighbors[3] = front->GetBlock(x, 0, y);
 
                 if (y > 0)
                     neighbors[4] = chunk.GetBlock(x, z, y - 1);
@@ -87,16 +84,15 @@ ChunkMeshGenerator::GetChunkMeshData(
                     continue;
 
                 auto blockMesh = BlockMeshGenerator::GetBlockMeshData(
-                    *block, neighbors[0], neighbors[1], neighbors[2],
-                    neighbors[3], neighbors[4], neighbors[5]);
+                    *block,
+                    neighbors[2],  // back (Z-1)
+                    neighbors[3],  // front (Z+1) 
+                    neighbors[0],  // left (X-1)
+                    neighbors[1],  // right (X+1)
+                    neighbors[4],  // bottom (Y-1)
+                    neighbors[5]   // top (Y+1)
+                );
 
-                ////
-
-                blockMesh = BlockMeshGenerator::GetBlockMeshData(
-                    *block, nullptr, nullptr, nullptr,
-                    nullptr, nullptr, nullptr);
-
-                return blockMesh;
                 auto& verts = blockMesh.first;
                 auto& inds = blockMesh.second;
 
@@ -125,15 +121,11 @@ ChunkMeshGenerator::GetChunkMeshData(
 
     SIZE_T endMemory = getMemoryUsage();
 
-    // Вычисляем размер данных вершин и индексов в KB
     SIZE_T verticesSizeKB = (allVertices.size() * sizeof(Vertex)) / 1024;
     SIZE_T indicesSizeKB = (allIndices.size() * sizeof(GLuint)) / 1024;
     SIZE_T totalDataSizeKB = verticesSizeKB + indicesSizeKB;
 
-    // Вычисляем разницу в памяти (исключая размер самих данных)
     SIZE_T memoryDifference = (endMemory - startMemory) - totalDataSizeKB;
-
-    // Выводим только если разница более 10 KB
 
     /*
     if (memoryDifference > 10 && memoryDifference < 3000) {
