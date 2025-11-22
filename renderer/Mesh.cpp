@@ -6,7 +6,6 @@ Mesh::Mesh()
 
 Mesh::~Mesh()
 {
-    //Delete();
 }
 
 Mesh::Mesh(Mesh&& other) noexcept

@@ -1,17 +1,5 @@
 #include "ChunkMeshGenerator.h"
-#include <windows.h>
-#include <psapi.h>
 #include <iostream>
-
-#pragma comment(lib, "psapi.lib")
-
-SIZE_T getMemoryUsage() {
-    PROCESS_MEMORY_COUNTERS pmc;
-    if (GetProcessMemoryInfo(GetCurrentProcess(), &pmc, sizeof(pmc))) {
-        return pmc.WorkingSetSize / 1024;
-    }
-    return 0;
-}
 
 std::pair<std::vector<Vertex>, std::vector<GLuint>>
 ChunkMeshGenerator::GetChunkMeshData(
@@ -19,8 +7,6 @@ ChunkMeshGenerator::GetChunkMeshData(
     const Chunk* left, const Chunk* right,
     const Chunk* front, const Chunk* back)
 {
-    SIZE_T startMemory = getMemoryUsage();
-
     std::vector<Vertex> allVertices;
     std::vector<unsigned int> allIndices;
 
@@ -35,7 +21,7 @@ ChunkMeshGenerator::GetChunkMeshData(
         {
             for (int y = 0; y < CHUNK_HEIGHT; ++y)
             {
-                const Block* block = chunk.GetBlock(x, z, y);
+                const auto block = chunk.GetBlock(x, z, y);
 
                 if (block->type == BlockType::Air)
                     continue;
@@ -118,22 +104,6 @@ ChunkMeshGenerator::GetChunkMeshData(
             }
         }
     }
-
-    SIZE_T endMemory = getMemoryUsage();
-
-    SIZE_T verticesSizeKB = (allVertices.size() * sizeof(Vertex)) / 1024;
-    SIZE_T indicesSizeKB = (allIndices.size() * sizeof(GLuint)) / 1024;
-    SIZE_T totalDataSizeKB = verticesSizeKB + indicesSizeKB;
-
-    SIZE_T memoryDifference = (endMemory - startMemory) - totalDataSizeKB;
-
-    /*
-    if (memoryDifference > 10 && memoryDifference < 3000) {
-        std::cout << "разница " << memoryDifference
-            << " KB (вершины: " << verticesSizeKB << " KB, индексы: " << indicesSizeKB
-            << " KB, всего данных: " << totalDataSizeKB << " KB)" << std::endl;
-    }
-    */
 
     return std::pair(allVertices, allIndices);
 }

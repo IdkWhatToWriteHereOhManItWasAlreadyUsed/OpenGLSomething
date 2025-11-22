@@ -33,6 +33,8 @@
     </None>
     <None Include="res\blocks\geometries.json" />
     <None Include="res\blocks\blocks.json" />
+    <None Include="res\shaders\line.vs" />
+    <None Include="res\shaders\line.frag" />
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="Main.cpp">

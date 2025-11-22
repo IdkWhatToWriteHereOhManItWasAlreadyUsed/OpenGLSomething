@@ -166,6 +166,8 @@
     <None Include="res\blocks\geometries.json" />
     <None Include="res\shaders\default.frag" />
     <None Include="res\shaders\default.vs" />
+    <None Include="res\shaders\line.frag" />
+    <None Include="res\shaders\line.vs" />
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="core\Camera.cpp" />

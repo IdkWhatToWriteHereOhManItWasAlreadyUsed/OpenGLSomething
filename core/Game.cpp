@@ -130,53 +130,6 @@ void Game::Run()
     worldThread.join();
 }
 
-void renderAxisWidget(const glm::mat4& viewMatrix, const glm::mat4& projectionMatrix) {
-    // Отключаем запись в буфер глубины для всегда видимого виджета
-    glDisable(GL_DEPTH_TEST);
-
-    // Сохраняем текущие матрицы
-    glMatrixMode(GL_PROJECTION);
-    glPushMatrix();
-    glLoadMatrixf(glm::value_ptr(projectionMatrix));
-
-    glMatrixMode(GL_MODELVIEW);
-    glPushMatrix();
-    glLoadMatrixf(glm::value_ptr(viewMatrix));
-
-    // Позиция виджета в правом верхнем углу
-    glm::mat4 widgetTransform = glm::translate(glm::mat4(1.0f), glm::vec3(0.8f, 0.8f, -1.0f));
-    widgetTransform = glm::scale(widgetTransform, glm::vec3(0.1f)); // Масштаб
-
-    glMultMatrixf(glm::value_ptr(widgetTransform));
-
-    // Рисуем оси
-    glBegin(GL_LINES);
-
-    // Ось X - красный
-    glColor3f(1.0f, 0.0f, 0.0f);
-    glVertex3f(0.0f, 0.0f, 0.0f);
-    glVertex3f(1.0f, 0.0f, 0.0f);
-
-    // Ось Y - зеленый
-    glColor3f(0.0f, 1.0f, 0.0f);
-    glVertex3f(0.0f, 0.0f, 0.0f);
-    glVertex3f(0.0f, 1.0f, 0.0f);
-
-    // Ось Z - синий
-    glColor3f(0.0f, 0.0f, 1.0f);
-    glVertex3f(0.0f, 0.0f, 0.0f);
-    glVertex3f(0.0f, 0.0f, 1.0f);
-
-    glEnd();
-
-    // Восстанавливаем состояние
-    glMatrixMode(GL_PROJECTION);
-    glPopMatrix();
-    glMatrixMode(GL_MODELVIEW);
-    glPopMatrix();
-    glEnable(GL_DEPTH_TEST);
-}
-
 void Game::MainLoop()
 {
     //m_world.UpdateChunks(camera.Position.x, camera.Position.z);
@@ -233,14 +186,16 @@ void Game::MainLoop()
         ImGui::Text("Memory: %.2f MB", memoryMB);
         ImGui::Text("Memory Change: %+f MB", memoryChangeMB);
 
-        if (ImGui::SliderInt("Loading Distance", &loadingDistance, 1, 30))
-        {
+        if (ImGui::SliderInt("Loading Distance", &loadingDistance, 1, 52))
             m_world.SetLoadingDistance(loadingDistance);
-        }
 
         ImGui::End();
 
-        glm::mat4 projection = glm::perspective(glm::radians(camera.Zoom), 800.0f / 600.0f, 0.1f, 1600.0f);
+        glm::mat4 projection = glm::perspective(
+            glm::radians(camera.Zoom), 
+            800.0f / 600.0f, 0.1f, 
+            1500.0f
+        );
         glm::mat4 view = camera.GetViewMatrix();
         glm::mat4 model = glm::translate(glm::mat4(1.0f), glm::vec3(-1.0f, 0.0f, 0.0f));
 
@@ -250,8 +205,6 @@ void Game::MainLoop()
                 m_renderer.AddToBatch(&mesh.mesh);
 
         m_renderer.RenderMeshes(model, view, projection);
-
-        renderAxisWidget(view, projection);
 
         ImGui::Render();
         ImGui_ImplOpenGL3_RenderDrawData(ImGui::GetDrawData());

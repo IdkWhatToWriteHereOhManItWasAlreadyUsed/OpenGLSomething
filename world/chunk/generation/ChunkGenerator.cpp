@@ -24,8 +24,11 @@ void ChunkGenerator::GenerateChunk(ChunkInstance& chunk)
 
             int intHeight = static_cast<int>(height);
 
-            if (intHeight < minHeight) minHeight = intHeight;
-            if (intHeight > maxHeight) maxHeight = intHeight;
+            if (intHeight < minHeight) 
+                minHeight = intHeight;
+
+            if (intHeight > maxHeight) 
+                maxHeight = intHeight;
 
             for (int y = 0; y < CHUNK_HEIGHT; ++y)
             {
@@ -35,17 +38,18 @@ void ChunkGenerator::GenerateChunk(ChunkInstance& chunk)
                     dirtBlocks++;
                     blocksPlaced++;
                 }
-                else if (y == intHeight)
-                {
-                    chunk.setBlock(x, y, z, { BlockType::Cube, 1, true });
-                    grassBlocks++;
-                    blocksPlaced++;
-                }
-                else
-                {
-                    chunk.setBlock(x, y, z, { BlockType::Air, 0, false });
-                    airBlocks++;
-                }
+                else 
+                    if (y == intHeight)
+                    {
+                        chunk.setBlock(x, y, z, { BlockType::Cube, 1, true });
+                        grassBlocks++;
+                        blocksPlaced++;
+                    }
+                    else
+                    {
+                        chunk.setBlock(x, y, z, { BlockType::Air, 0, false });
+                        airBlocks++;
+                    }
             }
         }
     }

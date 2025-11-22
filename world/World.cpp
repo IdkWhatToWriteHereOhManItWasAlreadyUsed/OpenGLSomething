@@ -1,11 +1,6 @@
 #include <chrono>
 #include "World.h"
 
-#include <iostream>
-#include <windows.h>
-#include <psapi.h>
-
-
 World::World()
 {
 }
@@ -52,6 +47,8 @@ void World::UpdateChunks(float playerX, float playerZ)
             chunksToRemove.emplace_back(chunkX, chunkZ);
     }
 
+    std::unordered_set<GLuint> chunkMeshesToDelete;
+
     for (const auto& chunkPos : chunksToRemove)
     {
         m_meshBuffer.DeleteAt(m_loadedChunks.at(chunkPos)->meshIDinBuffer);
@@ -76,7 +73,6 @@ void World::UpdateChunks(float playerX, float playerZ)
                     ChunkGenerator::GenerateChunk(*newChunk);
                     m_loadedChunks[checkedChunkCoords] = std::move(newChunk);
 
-
                     ChunkInstance* left = nullptr;
                     ChunkInstance* right = nullptr;
                     ChunkInstance* front = nullptr;
@@ -97,26 +93,23 @@ void World::UpdateChunks(float playerX, float playerZ)
                         back = m_loadedChunks[backCoords].get();
 
                     if (left)
-                    {        
-                        m_meshBuffer.DeleteAt(left->meshIDinBuffer);
+                    {
+                        chunkMeshesToDelete.insert(left->meshIDinBuffer);
                         left->InvalidateMeshData();
-                    }
-                    
+                    }                    
                     if (right)
                     {
-               
-                        m_meshBuffer.DeleteAt(right->meshIDinBuffer);
+                        chunkMeshesToDelete.insert(right->meshIDinBuffer);
                         right->InvalidateMeshData();
                     }
                     if (back)
                     {
-                  
-                        m_meshBuffer.DeleteAt(back->meshIDinBuffer);
+                        chunkMeshesToDelete.insert(back->meshIDinBuffer);
                         back->InvalidateMeshData();
                     }
                     if (front)
-                    {                   
-                        m_meshBuffer.DeleteAt(front->meshIDinBuffer);
+                    {
+                        chunkMeshesToDelete.insert(front->meshIDinBuffer);
                         front->InvalidateMeshData();
                     }
                 }
@@ -128,6 +121,7 @@ void World::UpdateChunks(float playerX, float playerZ)
     {
         if (chunk->IsMeshValid())
             continue;
+
         ChunkInstance* left = nullptr;
         ChunkInstance* right = nullptr;
         ChunkInstance* front = nullptr;
@@ -154,6 +148,11 @@ void World::UpdateChunks(float playerX, float playerZ)
         checkedChunk->GenerateMeshDataIfNeeded(left, right, front, back);
         const auto& rawMeshData = checkedChunk->GetRawMeshData();
         checkedChunk->meshIDinBuffer = m_meshBuffer.Write(VertexDataPair(rawMeshData.first, rawMeshData.second));
+    }
+
+    for (const auto meshID : chunkMeshesToDelete)
+    {
+        m_meshBuffer.DeleteAt(meshID);
     }
 }
 

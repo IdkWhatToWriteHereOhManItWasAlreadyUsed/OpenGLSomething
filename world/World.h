@@ -50,6 +50,7 @@ public:
     World(int seed);
     ~World();
     void SetLoadingDistance(int distance) { m_loadingDistance = distance; }
+    int GetLoadingDistance() const { return m_loadingDistance; }
     void SetSeed(int seed) { ChunkGenerator::SetSeed(seed); }
     void UpdateChunks(float playerX, float playerZ);
     std::vector<BufferItem>& GetWorldMesh();
