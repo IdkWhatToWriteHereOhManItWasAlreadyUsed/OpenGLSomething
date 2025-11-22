@@ -184,8 +184,9 @@
     <ClCompile Include="Main.cpp" />
     <ClCompile Include="renderer\ArrayObject.cpp" />
     <ClCompile Include="renderer\BufferObject.cpp" />
+    <ClCompile Include="renderer\Frustum.cpp" />
     <ClCompile Include="renderer\Mesh.cpp" />
-    <ClCompile Include="renderer\MeshBuffers\MeshMapBuffer.cpp" />
+    <ClCompile Include="renderer\GraphicalDataBuffers\GraphicalDataBuffer.cpp" />
     <ClCompile Include="renderer\Renderer.cpp" />
     <ClCompile Include="renderer\Shader.cpp" />
     <ClCompile Include="world\block\BlocksManager.cpp" />
@@ -216,8 +217,9 @@
     <ClInclude Include="imgui\stb_truetype.h" />
     <ClInclude Include="renderer\ArrayObject.h" />
     <ClInclude Include="renderer\BufferObject.h" />
+    <ClInclude Include="renderer\Frustum.h" />
     <ClInclude Include="renderer\Mesh.h" />
-    <ClInclude Include="renderer\MeshBuffers\MeshMapBuffer.h" />
+    <ClInclude Include="renderer\GraphicalDataBuffers\ChunkGraphicalDataBuffer.h" />
     <ClInclude Include="renderer\Renderer.h" />
     <ClInclude Include="renderer\Shader.h" />
     <ClInclude Include="world\block\Block.h" />
@@ -227,6 +229,7 @@
     <ClInclude Include="world\chunk\generation\ChunkGenerator.h" />
     <ClInclude Include="world\chunk\math\PerlinNoise.h" />
     <ClInclude Include="world\chunk\model\Chunk.h" />
+    <ClInclude Include="world\chunk\rendering\ChunkGraphicalData.h" />
     <ClInclude Include="world\chunk\rendering\ChunkMeshGenerator.h" />
     <ClInclude Include="world\World.h" />
   </ItemGroup>

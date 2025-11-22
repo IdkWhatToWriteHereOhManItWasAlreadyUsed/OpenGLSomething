@@ -51,7 +51,7 @@ void World::UpdateChunks(float playerX, float playerZ)
 
     for (const auto& chunkPos : chunksToRemove)
     {
-        m_meshBuffer.DeleteAt(m_loadedChunks.at(chunkPos)->meshIDinBuffer);
+        m_chunksGraphicalData.DeleteAt(m_loadedChunks.at(chunkPos)->GetMeshID());
         m_loadedChunks.erase(chunkPos);
     }
 
@@ -71,7 +71,7 @@ void World::UpdateChunks(float playerX, float playerZ)
                 {
                     auto newChunk = std::make_unique<ChunkInstance>(x, z);
                     ChunkGenerator::GenerateChunk(*newChunk);
-                    m_loadedChunks[checkedChunkCoords] = std::move(newChunk);
+                    m_loadedChunks[checkedChunkCoords] = std::move(newChunk);                  
 
                     ChunkInstance* left = nullptr;
                     ChunkInstance* right = nullptr;
@@ -94,22 +94,22 @@ void World::UpdateChunks(float playerX, float playerZ)
 
                     if (left)
                     {
-                        chunkMeshesToDelete.insert(left->meshIDinBuffer);
+                        chunkMeshesToDelete.insert(left->GetMeshID());
                         left->InvalidateMeshData();
                     }                    
                     if (right)
                     {
-                        chunkMeshesToDelete.insert(right->meshIDinBuffer);
+                        chunkMeshesToDelete.insert(right->GetMeshID());
                         right->InvalidateMeshData();
                     }
                     if (back)
                     {
-                        chunkMeshesToDelete.insert(back->meshIDinBuffer);
+                        chunkMeshesToDelete.insert(back->GetMeshID());
                         back->InvalidateMeshData();
                     }
                     if (front)
                     {
-                        chunkMeshesToDelete.insert(front->meshIDinBuffer);
+                        chunkMeshesToDelete.insert(front->GetMeshID());
                         front->InvalidateMeshData();
                     }
                 }
@@ -145,18 +145,20 @@ void World::UpdateChunks(float playerX, float playerZ)
             back = m_loadedChunks[backCoords].get();
 
         auto& checkedChunk = m_loadedChunks[checkedChunkCoords];
-        checkedChunk->GenerateMeshDataIfNeeded(left, right, front, back);
-        const auto& rawMeshData = checkedChunk->GetRawMeshData();
-        checkedChunk->meshIDinBuffer = m_meshBuffer.Write(VertexDataPair(rawMeshData.first, rawMeshData.second));
+        checkedChunk->GenerateGraphicalDataIfNeeded(left, right, front, back);
+
+        auto chunkGraphicalData = checkedChunk->GetGraphicalData();
+        auto chunkMeshID = m_chunksGraphicalData.Write(chunkGraphicalData);
+        checkedChunk->SetMeshID(chunkMeshID);
     }
 
     for (const auto meshID : chunkMeshesToDelete)
     {
-        m_meshBuffer.DeleteAt(meshID);
+        m_chunksGraphicalData.DeleteAt(meshID);
     }
 }
 
-std::vector <BufferItem>& World::GetWorldMesh()
+ChunkGraphicalDataBuffer& World::GetWorldGraphicalData()
 {
-    return m_meshBuffer.Read();
+    return m_chunksGraphicalData;
 }

@@ -13,28 +13,28 @@ ChunkInstance::~ChunkInstance()
 {
 }
 
-void ChunkInstance::setBlock(int x, int y, int z, const Block& block)
+void ChunkInstance::SetBlock(int x, int y, int z, const Block& block)
 {
     m_chunk->SetBlock(x, z, y, block);
     InvalidateMeshData();
 }
 
-Block ChunkInstance::getBlock(int x, int y, int z)
+Block ChunkInstance::GetBlock(int x, int y, int z)
 {
     return m_chunk->GetBlock(x, z, y);
 }
 
-const VertexDataPair& ChunkInstance::GetRawMeshData()
+const ChunkGraphicalData& ChunkInstance::GetGraphicalData()
 {
-    return m_meshData;
+    return m_graphicalData;
 }
 
-void ChunkInstance::GenerateMeshDataIfNeeded(ChunkInstance* left, ChunkInstance* right, ChunkInstance* front, ChunkInstance* back)
+void ChunkInstance::GenerateGraphicalDataIfNeeded(ChunkInstance* left, ChunkInstance* right, ChunkInstance* front, ChunkInstance* back)
 {
    // return;
     if (!m_isMeshDataValid)
     {
-        m_meshData = ChunkMeshGenerator::GetChunkMeshData
+        m_graphicalData.meshData = ChunkMeshGenerator::GetChunkMeshData
         (
             *m_chunk, 
             (left != nullptr) ? left->m_chunk.get(): nullptr,

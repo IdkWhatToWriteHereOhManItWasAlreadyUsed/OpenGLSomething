@@ -1,18 +1,18 @@
-#include "MeshMapBuffer.h"
+#include "ChunkGraphicalDataBuffer.h"
 
-MeshMapBuffer::MeshMapBuffer()
+ChunkGraphicalDataBuffer::ChunkGraphicalDataBuffer()
 {
     m_meshes.reserve(3000);
     m_pending_writes.reserve(1000);
 
     m_meshes.resize(3000);
-    for (int i = 3000; i >= 0; --i)
+    for (int i = 2999; i >= 0; --i)
         m_indicesToAdd.push(i);
     m_maxIndexToAdd = 3000;
 }
 
 
-GLuint MeshMapBuffer::Write(VertexDataPair&& data)
+GLuint ChunkGraphicalDataBuffer::Write(ChunkGraphicalData& data)
 {
     std::lock_guard<std::mutex> lock(m_mutex);
     GLuint id;
@@ -30,7 +30,7 @@ GLuint MeshMapBuffer::Write(VertexDataPair&& data)
     return id;
 }
 
-void MeshMapBuffer::DeleteAt(GLuint id)
+void ChunkGraphicalDataBuffer::DeleteAt(GLuint id)
 {
     if (!id) return;
 
@@ -39,7 +39,7 @@ void MeshMapBuffer::DeleteAt(GLuint id)
         m_indicesToDelete.push(id);
 }
 
-void MeshMapBuffer::Clear()
+void ChunkGraphicalDataBuffer::Clear()
 {
     std::lock_guard<std::mutex> lock(m_mutex);
     for (auto& item : m_meshes) 
@@ -53,7 +53,7 @@ void MeshMapBuffer::Clear()
     m_maxIndexToAdd = 0;
 }
 
-std::vector<BufferItem>& MeshMapBuffer::Read()
+std::vector<GraphicalBufferItem>& ChunkGraphicalDataBuffer::LoadGraphicalData()
 {
     std::lock_guard<std::mutex> lock(m_mutex);
 
@@ -75,7 +75,7 @@ std::vector<BufferItem>& MeshMapBuffer::Read()
         if (id >= m_meshes.size())
             m_meshes.resize(id + 1);
         m_meshes[id].mesh.Create();
-        m_meshes[id].mesh.SetData(data.first, data.second);
+        m_meshes[id].mesh.SetData(data.meshData.first, data.meshData.second);
         m_meshes[id].mesh.SetupMesh();
         m_meshes[id].isDeleted = false;
     }

@@ -2,6 +2,7 @@
 
 #include <windows.h> // debug memory
 #include <psapi.h>  
+#include <renderer/Frustum.h>
 
 /*
 std::vector<Vertex> cubeVertices =
@@ -147,6 +148,8 @@ void Game::MainLoop()
 
     static int loadingDistance = 1;
 
+    Frustum frustum;
+
     while (!glfwWindowShouldClose(window))
     {
         m_renderer.Clear();
@@ -199,10 +202,18 @@ void Game::MainLoop()
         glm::mat4 view = camera.GetViewMatrix();
         glm::mat4 model = glm::translate(glm::mat4(1.0f), glm::vec3(-1.0f, 0.0f, 0.0f));
 
-        auto& worldMesh = m_world.GetWorldMesh();
-        for (auto& mesh : worldMesh)
-            if (!mesh.isDeleted)
-                m_renderer.AddToBatch(&mesh.mesh);
+        frustum.update(projection * view);
+
+        auto& worldGraphicalData = m_world.GetWorldGraphicalData();
+        worldGraphicalData.LoadGraphicalData();
+
+        for (auto& bufferItem : worldGraphicalData)
+        {
+           // auto [min, max] = bufferItem.AABB;
+          //  if (frustum.isAABBVisible(min, max))
+                m_renderer.AddToBatch(&bufferItem.mesh);
+        }
+
 
         m_renderer.RenderMeshes(model, view, projection);
 
