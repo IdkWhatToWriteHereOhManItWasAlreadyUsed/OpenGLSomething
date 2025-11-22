@@ -1,5 +1,11 @@
 #include "Renderer.h"
 #include <soil.h>
+#include <iostream>
+#include <ostream>
+#include <GL/glew.h>
+#include <glm/fwd.hpp>
+#include "Mesh.h"
+#include "Shader.h"
 
 Renderer::Renderer()
 {
@@ -28,7 +34,7 @@ void Renderer::InitTexture()
     int width, height, channels;
 
     unsigned char* image = SOIL_load_image("res/textures/blocks.png", &width,
-        &height, &channels, SOIL_LOAD_AUTO);
+        &height, &channels, SOIL_LOAD_RGBA);
 
     if (image == nullptr) {
         std::cerr << "Failed to load texture: " <<  "res/textures/blocks.png" << std::endl;

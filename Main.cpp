@@ -1,25 +1,6 @@
 #include "core/Game.h"
 
 /*
-            Face:
-
-     0 --------------------------> X  (TexCoords.X)
-     |   
-     |         <-
-     |       0---1
-     |    |  |  /|  ^
-     |    V  | / |  |
-     |       |/  |   
-     |       2---3
-     |         ->
-     |
-     V
-     
-    Y (TexCoords.y)
-*/
-
-
-/*
 std::vector<Vertex> cubeVertices =
 {
     // Back face

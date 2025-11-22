@@ -26,12 +26,12 @@ Block ChunkInstance::getBlock(int x, int y, int z)
 
 const VertexDataPair& ChunkInstance::GetRawMeshData()
 {
-   // GenerateMeshDataIfNeeded();
     return m_meshData;
 }
 
 void ChunkInstance::GenerateMeshDataIfNeeded(ChunkInstance* left, ChunkInstance* right, ChunkInstance* front, ChunkInstance* back)
 {
+   // return;
     if (!m_isMeshDataValid)
     {
         m_meshData = ChunkMeshGenerator::GetChunkMeshData

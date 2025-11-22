@@ -33,6 +33,4 @@ private:
     std::stack<GLuint> m_indicesToAdd;
     GLuint m_maxIndexToAdd = 0;
     mutable std::mutex m_mutex;
-
-    GLuint getLowestAvaliableID();
 };
