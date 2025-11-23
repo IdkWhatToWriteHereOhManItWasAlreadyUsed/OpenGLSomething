@@ -2,11 +2,12 @@
 
 ChunkGraphicalDataBuffer::ChunkGraphicalDataBuffer()
 {
+    std::lock_guard<std::mutex> lock(m_mutex);
     m_graphicalData.reserve(3000);
     m_pending_writes.reserve(1000);
 
     m_graphicalData.resize(3000);
-    for (int i = 2999; i >= 0; --i)
+    for (int i = 2999; i >= 1; --i)
         m_indicesToAdd.push(i);
     m_maxIndexToAdd = 3000;
 }

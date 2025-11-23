@@ -1,121 +1,169 @@
 ﻿{
-  "blocks": {
-    "grass_block": {
+  "blocks": [
+    {
+      "block_name": "dirt",
       "geometry_type": "cube",
-      "faces": {
-        "back": {
-          "textureAtlasIndex": 0,
-          "uv_coords": [
-            [ 1, 2 ], // BL
-            [ 2, 2 ], // BR
-            [ 2, 1 ], // TR
-            [ 1, 1 ] // TL
+      "faces": [
+        {
+          "face_name": "back_face",
+          "texture_x": 2,
+          "texture_z": 0
         },
-        "front": {
-          "textureAtlasIndex": 0,
-          "uv_coords": [
-            [ 1, 2 ], // BL
-            [ 1, 1 ], // TL
-            [ 2, 1 ], // TR
-            [ 2, 2 ] // BR
-          ]
+        {
+          "face_name": "front_face",
+          "texture_x": 2,
+          "texture_z": 0
         },
-        "left": {
-          "textureAtlasIndex": 0,
-          "uv_coords": [
-            [ 1, 2 ], // BL
-            [ 2, 2 ], // BR
-            [ 2, 1 ], // TR
-            [ 1, 1 ] // TL
-          ]
+        {
+          "face_name": "top_face",
+          "texture_x": 2,
+          "texture_z": 0
         },
-        "right": {
-          "textureAtlasIndex": 0,
-          "uv_coords": [
-            [ 1, 2 ], // BL
-            [ 2, 2 ], // BR
-            [ 2, 1 ], // TR
-            [ 1, 1 ] // TL
-          ]
+        {
+          "face_name": "bottom_face",
+          "texture_x": 2,
+          "texture_z": 0
         },
-        "bottom": {
-          "textureAtlasIndex": 0,
-          "uv_coords": [
-            [ 3, 0 ], // BL - например, земля
-            [ 3, 1 ], // TL
-            [ 2, 1 ], // TR
-            [ 2, 0 ] // BR
-          ]
+        {
+          "face_name": "left_face",
+          "texture_x": 2,
+          "texture_z": 0
         },
-        "top": {
-          "textureAtlasIndex": 0,
-          "uv_coords": [
-            [ 0, 0 ], // BL - трава
-            [ 1, 0 ], // BR
-            [ 1, 1 ], // TR
-            [ 0, 1 ] // TL
-          ]
+        {
+          "face_name": "right_face",
+          "texture_x": 2,
+          "texture_z": 0
         }
-      }
+      ]
     },
-    "dirt_block": {
+    {
+      "block_name": "grass",
       "geometry_type": "cube",
-      "faces": {
-        "back": {
-          "textureAtlasIndex": 0,
-          "uv_coords": [
-            [ 2, 0 ],
-            [ 3, 0 ],
-            [ 3, 1 ],
-            [ 2, 1 ]
-          ]
+      "faces": [
+        {
+          "face_name": "back_face",
+          "texture_x": 3,
+          "texture_z": 0
         },
-        "front": {
-          "textureAtlasIndex": 0,
-          "uv_coords": [
-            [ 2, 0 ],
-            [ 2, 1 ],
-            [ 3, 1 ],
-            [ 3, 0 ]
-          ]
+        {
+          "face_name": "front_face",
+          "texture_x": 3,
+          "texture_z": 0
         },
-        "left": {
-          "textureAtlasIndex": 0,
-          "uv_coords": [
-            [ 2, 0 ],
-            [ 3, 0 ],
-            [ 3, 1 ],
-            [ 2, 1 ]
-          ]
+        {
+          "face_name": "top_face",
+          "texture_x": 0,
+          "texture_z": 0
         },
-        "right": {
-          "textureAtlasIndex": 0,
-          "uv_coords": [
-            [ 2, 0 ],
-            [ 3, 0 ],
-            [ 3, 1 ],
-            [ 2, 1 ]
-          ]
+        {
+          "face_name": "bottom_face",
+          "texture_x": 2,
+          "texture_z": 0
         },
-        "bottom": {
-          "textureAtlasIndex": 0,
-          "uv_coords": [
-            [ 2, 0 ],
-            [ 3, 0 ],
-            [ 3, 1 ],
-            [ 2, 1 ]
-          ]
+        {
+          "face_name": "left_face",
+          "texture_x": 3,
+          "texture_z": 0
         },
-        "top": {
-          "textureAtlasIndex": 0,
-          "uv_coords": [
-            [ 2, 0 ],
-            [ 3, 0 ],
-            [ 3, 1 ],
-            [ 2, 1 ]
-          ]
+        {
+          "face_name": "right_face",
+          "texture_x": 3,
+          "texture_z": 0
         }
-      }
+      ]
+    },
+    {
+      "block_name": "grass_plant",
+      "geometry_type": "grass",
+      "faces": [
+        {
+          "face_name": "diagonal_1_front",
+          "texture_x": 7,
+          "texture_z": 2
+        },
+        {
+          "face_name": "diagonal_1_back",
+          "texture_x": 7,
+          "texture_z": 2
+        },
+        {
+          "face_name": "diagonal_2_front",
+          "texture_x": 7,
+          "texture_z": 2
+        },
+        {
+          "face_name": "diagonal_2_back",
+          "texture_x": 7,
+          "texture_z": 2
+        }
+      ]
+    },
+    {
+      "block_name": "stone",
+      "geometry_type": "cube",
+      "faces": [
+        {
+          "face_name": "back_face",
+          "texture_x": 1,
+          "texture_z": 0
+        },
+        {
+          "face_name": "front_face",
+          "texture_x": 1,
+          "texture_z": 0
+        },
+        {
+          "face_name": "top_face",
+          "texture_x": 1,
+          "texture_z": 0
+        },
+        {
+          "face_name": "bottom_face",
+          "texture_x": 1,
+          "texture_z": 0
+        },
+        {
+          "face_name": "left_face",
+          "texture_x": 1,
+          "texture_z": 0
+        },
+        {
+          "face_name": "right_face",
+          "texture_x": 1,
+          "texture_z": 0
+        }
+      ]
+    },
+    {
+      "block_name": "stone_slab",
+      "geometry_type": "half_block",
+      "faces": [
+        {
+          "face_name": "back_face",
+          "texture_x": 1,
+          "texture_z": 0
+        },
+        {
+          "face_name": "front_face",
+          "texture_x": 1,
+          "texture_z": 0
+        },
+        {
+          "face_name": "top_face",
+          "texture_x": 1,
+          "texture_z": 0
+        },
+        {
+          "face_name": "left_face",
+          "texture_x": 1,
+          "texture_z": 0
+        },
+        {
+          "face_name": "right_face",
+          "texture_x": 1,
+          "texture_z": 0
+        }
+      ]
     }
-  }
+  ]
 }

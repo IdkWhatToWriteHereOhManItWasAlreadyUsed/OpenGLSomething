@@ -59,7 +59,7 @@ double PerlinNoise::noise(double x, double y, double z) const
     double terrain = baseNoise * baseNoise; // Усиливаем холмы и впадины
 
     // Масштабируем до нужного диапазона высот
-    double height = 1.0 + terrain * 59.0; // От 1 до 60
+    double height = 1.0 + terrain * 122.0; // От 1 до 60
 
     // Добавляем равнины - сглаживаем средние значения к 20
     if (baseNoise > 0.4 && baseNoise < 0.6) {
