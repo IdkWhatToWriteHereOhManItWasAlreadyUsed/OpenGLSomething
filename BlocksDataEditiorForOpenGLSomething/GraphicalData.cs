@@ -63,11 +63,11 @@ public class BlockFaceData
 public class BlockData
 {
     [JsonPropertyName("block_name")]
-    public string BlockName { get; set; }
-
+    public string BlockName { get; set; } = string.Empty;
+    
     [JsonPropertyName("geometry_type")]
-    public string GeometryType { get; set; }
-
+    public string GeometryType { get; set; } = string.Empty;
+    
     [JsonPropertyName("faces")]
     public List<BlockFaceData> Faces { get; set; } = new List<BlockFaceData>();
 }

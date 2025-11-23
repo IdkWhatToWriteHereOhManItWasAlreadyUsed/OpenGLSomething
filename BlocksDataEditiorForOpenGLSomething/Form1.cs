@@ -55,7 +55,7 @@ namespace BlocksDataEditiorForOpenGLSomething
                 {
                     geometryManager.LoadGeometriesFromJson(appSettings.LastGeometriesPath);
                     UpdateGeometryComboBox();
-                    loadedFiles.Add($"Геометрии: {Path.GetFileName(appSettings.LastGeometriesPath)}");       
+                    loadedFiles.Add($"Геометрии: {Path.GetFileName(appSettings.LastGeometriesPath)}");
                 }
                 catch (Exception ex)
                 {
@@ -264,7 +264,7 @@ namespace BlocksDataEditiorForOpenGLSomething
             if (geometryComboBox.Items.Count > 0)
                 geometryComboBox.SelectedIndex = 0;
 
- 
+
         }
 
         private void blocksComboBox_SelectedIndexChanged(object sender, EventArgs e)
@@ -436,6 +436,43 @@ namespace BlocksDataEditiorForOpenGLSomething
             appSettings.Save();
             MessageBox.Show("Кеш путей очищен!", "Информация",
                           MessageBoxButtons.OK, MessageBoxIcon.Information);
+        }
+
+        private void addBlockButton_Click(object sender, EventArgs e)
+        {
+            AddNewBlock();
+        }
+
+        private void AddNewBlock()
+        {
+            // Проверяем, загружены ли геометрии
+            if (geometryManager.Geometries.Count == 0)
+            {
+                MessageBox.Show("Сначала загрузите файл геометрий!", "Ошибка",
+                              MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+
+            using (var addBlockForm = new AddBlockForm(geometryManager))
+            {
+                if (addBlockForm.ShowDialog(this) == DialogResult.OK)
+                {
+                    if (addBlockForm.NewBlock != null)
+                    {
+                        // Добавляем новый блок в менеджер
+                        geometryManager.Blocks.Add(addBlockForm.NewBlock);
+
+                        // Обновляем комбобокс блоков
+                        UpdateBlocksComboBox();
+
+                        // Выбираем новый блок
+                        blocksComboBox.SelectedItem = addBlockForm.NewBlock.BlockName;
+
+                        MessageBox.Show($"Блок '{addBlockForm.NewBlock.BlockName}' успешно создан!",
+                                      "Успех", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    }
+                }
+            }
         }
     }
 }

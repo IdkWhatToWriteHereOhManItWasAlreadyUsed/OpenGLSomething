@@ -44,6 +44,7 @@
             textureZTextBox = new TextBox();
             label4 = new Label();
             label5 = new Label();
+            addBlockButton = new Button();
             menuStrip1.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)texturePictureBox).BeginInit();
             SuspendLayout();
@@ -185,11 +186,22 @@
             label5.TabIndex = 11;
             label5.Text = "face texture X";
             // 
+            // addBlockButton
+            // 
+            addBlockButton.Location = new Point(77, 497);
+            addBlockButton.Name = "addBlockButton";
+            addBlockButton.Size = new Size(94, 29);
+            addBlockButton.TabIndex = 12;
+            addBlockButton.Text = "Add block";
+            addBlockButton.UseVisualStyleBackColor = true;
+            addBlockButton.Click += addBlockButton_Click;
+            // 
             // Form1
             // 
             AutoScaleDimensions = new SizeF(8F, 20F);
             AutoScaleMode = AutoScaleMode.Font;
             ClientSize = new Size(1057, 807);
+            Controls.Add(addBlockButton);
             Controls.Add(label5);
             Controls.Add(label4);
             Controls.Add(textureZTextBox);
@@ -231,5 +243,6 @@
         private TextBox textureZTextBox;
         private Label label4;
         private Label label5;
+        private Button addBlockButton;
     }
 }
