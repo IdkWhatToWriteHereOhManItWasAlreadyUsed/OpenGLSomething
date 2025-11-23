@@ -14,12 +14,13 @@ struct ChunkGraphicalData
 {
     GLuint meshIDinBuffer;
     VertexDataPair meshData;
-
-    AABB getAABB(int chunkX, int chunkZ) const
+    AABB AABB;
+    void setAABB(int chunkX, int chunkZ)
     {
-        return AABB{
-            glm::vec3(chunkX * CHUNK_LENGTH, -999.0f, chunkZ * CHUNK_WIDTH),
-            glm::vec3(chunkX * CHUNK_LENGTH + CHUNK_LENGTH, 999.0f, chunkZ * CHUNK_WIDTH + CHUNK_WIDTH)
-        };
+        AABB = std::pair<glm::vec3, glm::vec3>
+        (
+            glm::vec3(chunkX * CHUNK_LENGTH, 0, chunkZ * CHUNK_WIDTH),
+            glm::vec3(chunkX * CHUNK_LENGTH + CHUNK_LENGTH, CHUNK_HEIGHT, chunkZ * CHUNK_WIDTH + CHUNK_WIDTH)
+        );
     }
 };

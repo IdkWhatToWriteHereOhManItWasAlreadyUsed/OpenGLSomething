@@ -14,6 +14,7 @@ World::~World()
 {
 }
 
+
 void World::UpdateChunks(float playerX, float playerZ)
 {
     static float prevPlayerX = playerX;

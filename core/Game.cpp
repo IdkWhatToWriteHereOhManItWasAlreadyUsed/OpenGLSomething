@@ -209,8 +209,8 @@ void Game::MainLoop()
 
         for (auto& bufferItem : worldGraphicalData)
         {
-           // auto [min, max] = bufferItem.AABB;
-          //  if (frustum.isAABBVisible(min, max))
+            auto [min, max] = bufferItem.AABB;
+            if (frustum.isAABBVisible(min, max))
                 m_renderer.AddToBatch(&bufferItem.mesh);
         }
 

@@ -7,6 +7,7 @@ ChunkInstance::ChunkInstance(int x, int z)
     m_chunk = std::make_unique<Chunk>();
     m_chunk->x = x;
     m_chunk->z = z;
+    m_graphicalData.setAABB(x, z);
 }
 
 ChunkInstance::~ChunkInstance()

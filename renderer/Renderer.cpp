@@ -9,6 +9,7 @@
 
 Renderer::Renderer()
 {
+    m_batchQueue.reserve(5000);
 }
 
 Renderer::~Renderer()
