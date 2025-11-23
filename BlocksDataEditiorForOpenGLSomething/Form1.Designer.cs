@@ -33,6 +33,7 @@
             открытьToolStripMenuItem = new ToolStripMenuItem();
             открытьДанныеБлоковToolStripMenuItem = new ToolStripMenuItem();
             открытьТекстурныйАтласToolStripMenuItem = new ToolStripMenuItem();
+            сохранитьБлокиToolStripMenuItem = new ToolStripMenuItem();
             geometryComboBox = new ComboBox();
             label1 = new Label();
             label2 = new Label();
@@ -45,6 +46,8 @@
             label4 = new Label();
             label5 = new Label();
             addBlockButton = new Button();
+            editCoordsButton = new Button();
+            deleteBlockButton = new Button();
             menuStrip1.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)texturePictureBox).BeginInit();
             SuspendLayout();
@@ -61,7 +64,7 @@
             // 
             // файлToolStripMenuItem
             // 
-            файлToolStripMenuItem.DropDownItems.AddRange(new ToolStripItem[] { открытьToolStripMenuItem, открытьДанныеБлоковToolStripMenuItem, открытьТекстурныйАтласToolStripMenuItem });
+            файлToolStripMenuItem.DropDownItems.AddRange(new ToolStripItem[] { открытьToolStripMenuItem, открытьДанныеБлоковToolStripMenuItem, открытьТекстурныйАтласToolStripMenuItem, сохранитьБлокиToolStripMenuItem });
             файлToolStripMenuItem.Name = "файлToolStripMenuItem";
             файлToolStripMenuItem.Size = new Size(59, 24);
             файлToolStripMenuItem.Text = "Файл";
@@ -86,6 +89,13 @@
             открытьТекстурныйАтласToolStripMenuItem.Size = new Size(286, 26);
             открытьТекстурныйАтласToolStripMenuItem.Text = "Открыть текстурный атлас";
             открытьТекстурныйАтласToolStripMenuItem.Click += открытьТекстурныйАтласToolStripMenuItem_Click;
+            // 
+            // сохранитьБлокиToolStripMenuItem
+            // 
+            сохранитьБлокиToolStripMenuItem.Name = "сохранитьБлокиToolStripMenuItem";
+            сохранитьБлокиToolStripMenuItem.Size = new Size(286, 26);
+            сохранитьБлокиToolStripMenuItem.Text = "Сохранить блоки";
+            сохранитьБлокиToolStripMenuItem.Click += сохранитьБлокиToolStripMenuItem_Click;
             // 
             // geometryComboBox
             // 
@@ -132,6 +142,7 @@
             texturePictureBox.SizeMode = PictureBoxSizeMode.Zoom;
             texturePictureBox.TabIndex = 5;
             texturePictureBox.TabStop = false;
+            texturePictureBox.MouseDoubleClick += TexturePictureBox_MouseDown;
             // 
             // label3
             // 
@@ -188,7 +199,7 @@
             // 
             // addBlockButton
             // 
-            addBlockButton.Location = new Point(77, 497);
+            addBlockButton.Location = new Point(50, 517);
             addBlockButton.Name = "addBlockButton";
             addBlockButton.Size = new Size(94, 29);
             addBlockButton.TabIndex = 12;
@@ -196,11 +207,33 @@
             addBlockButton.UseVisualStyleBackColor = true;
             addBlockButton.Click += addBlockButton_Click;
             // 
+            // editCoordsButton
+            // 
+            editCoordsButton.Location = new Point(50, 467);
+            editCoordsButton.Name = "editCoordsButton";
+            editCoordsButton.Size = new Size(138, 29);
+            editCoordsButton.TabIndex = 14;
+            editCoordsButton.Text = "Edit";
+            editCoordsButton.UseVisualStyleBackColor = true;
+            editCoordsButton.Click += editCoordsButton_Click;
+            // 
+            // deleteBlockButton
+            // 
+            deleteBlockButton.Location = new Point(55, 569);
+            deleteBlockButton.Name = "deleteBlockButton";
+            deleteBlockButton.Size = new Size(94, 29);
+            deleteBlockButton.TabIndex = 15;
+            deleteBlockButton.Text = "Delete block";
+            deleteBlockButton.UseVisualStyleBackColor = true;
+            deleteBlockButton.Click += deleteBlockButton_Click;
+            // 
             // Form1
             // 
             AutoScaleDimensions = new SizeF(8F, 20F);
             AutoScaleMode = AutoScaleMode.Font;
             ClientSize = new Size(1057, 807);
+            Controls.Add(deleteBlockButton);
+            Controls.Add(editCoordsButton);
             Controls.Add(addBlockButton);
             Controls.Add(label5);
             Controls.Add(label4);
@@ -244,5 +277,9 @@
         private Label label4;
         private Label label5;
         private Button addBlockButton;
+        private ToolStripMenuItem сохранитьБлокиToolStripMenuItem;
+        private Button editTextureXButton;
+        private Button editCoordsButton;
+        private Button deleteBlockButton;
     }
 }

@@ -155,4 +155,40 @@ public class GeometryManager
     {
         return Blocks?.Select(b => b.BlockName).Where(t => !string.IsNullOrEmpty(t)).ToList() ?? new List<string>();
     }
+
+    public void SaveBlocksToJson(string filePath)
+    {
+        try
+        {
+            var options = new JsonSerializerOptions
+            {
+                PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
+                WriteIndented = true,
+                Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping
+            };
+
+            var blocksData = new BlocksData { Blocks = Blocks };
+            string json = JsonSerializer.Serialize(blocksData, options);
+
+            File.WriteAllText(filePath, json);
+            Console.WriteLine($"Блоки сохранены в: {filePath}");
+        }
+        catch (Exception ex)
+        {
+            throw new Exception($"Ошибка сохранения блоков: {ex.Message}");
+        }
+    }
+
+    public void SaveBlocksToJsonWithBackup(string filePath)
+    {
+        // Создаем backup если файл уже существует
+        if (File.Exists(filePath))
+        {
+            string backupPath = filePath + ".backup";
+            File.Copy(filePath, backupPath, true);
+            Console.WriteLine($"Создан backup: {backupPath}");
+        }
+
+        SaveBlocksToJson(filePath);
+    }
 }

@@ -1,43 +1,7 @@
-﻿{
+{
   "blocks": [
     {
       "block_name": "dirt",
-      "geometry_type": "cube",
-      "faces": [
-        {
-          "face_name": "back_face",
-          "texture_x": 2,
-          "texture_z": 0
-        },
-        {
-          "face_name": "front_face",
-          "texture_x": 2,
-          "texture_z": 0
-        },
-        {
-          "face_name": "top_face",
-          "texture_x": 2,
-          "texture_z": 0
-        },
-        {
-          "face_name": "bottom_face",
-          "texture_x": 2,
-          "texture_z": 0
-        },
-        {
-          "face_name": "left_face",
-          "texture_x": 2,
-          "texture_z": 0
-        },
-        {
-          "face_name": "right_face",
-          "texture_x": 2,
-          "texture_z": 0
-        }
-      ]
-    },
-    {
-      "block_name": "grass",
       "geometry_type": "cube",
       "faces": [
         {
@@ -69,32 +33,6 @@
           "face_name": "right_face",
           "texture_x": 3,
           "texture_z": 0
-        }
-      ]
-    },
-    {
-      "block_name": "grass_plant",
-      "geometry_type": "grass",
-      "faces": [
-        {
-          "face_name": "diagonal_1_front",
-          "texture_x": 7,
-          "texture_z": 2
-        },
-        {
-          "face_name": "diagonal_1_back",
-          "texture_x": 7,
-          "texture_z": 2
-        },
-        {
-          "face_name": "diagonal_2_front",
-          "texture_x": 7,
-          "texture_z": 2
-        },
-        {
-          "face_name": "diagonal_2_back",
-          "texture_x": 7,
-          "texture_z": 2
         }
       ]
     },
@@ -135,32 +73,37 @@
       ]
     },
     {
-      "block_name": "stone_slab",
-      "geometry_type": "half_block",
+      "block_name": "oak_plank",
+      "geometry_type": "cube",
       "faces": [
         {
           "face_name": "back_face",
-          "texture_x": 1,
+          "texture_x": 4,
           "texture_z": 0
         },
         {
           "face_name": "front_face",
-          "texture_x": 1,
+          "texture_x": 4,
           "texture_z": 0
         },
         {
           "face_name": "top_face",
-          "texture_x": 1,
+          "texture_x": 4,
+          "texture_z": 0
+        },
+        {
+          "face_name": "bottom_face",
+          "texture_x": 4,
           "texture_z": 0
         },
         {
           "face_name": "left_face",
-          "texture_x": 1,
+          "texture_x": 4,
           "texture_z": 0
         },
         {
           "face_name": "right_face",
-          "texture_x": 1,
+          "texture_x": 4,
           "texture_z": 0
         }
       ]

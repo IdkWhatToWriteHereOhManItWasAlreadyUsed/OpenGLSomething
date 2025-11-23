@@ -474,5 +474,261 @@ namespace BlocksDataEditiorForOpenGLSomething
                 }
             }
         }
+
+        private void сохранитьБлокиToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            SaveBlocks();
+        }
+
+        private void SaveBlocks()
+        {
+            if (geometryManager.Blocks.Count == 0)
+            {
+                MessageBox.Show("Нет блоков для сохранения!", "Внимание",
+                              MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+
+            using (var saveFileDialog = new SaveFileDialog())
+            {
+                saveFileDialog.Filter = "JSON files (*.json)|*.json|All files (*.*)|*.*";
+                saveFileDialog.Title = "Сохранить блоки";
+                saveFileDialog.DefaultExt = "json";
+
+                // Устанавливаем последний путь если есть
+                if (!string.IsNullOrEmpty(appSettings.LastBlocksPath))
+                {
+                    saveFileDialog.InitialDirectory = Path.GetDirectoryName(appSettings.LastBlocksPath);
+                    saveFileDialog.FileName = Path.GetFileName(appSettings.LastBlocksPath);
+                }
+                else
+                {
+                    saveFileDialog.FileName = "blocks.json";
+                }
+
+                if (saveFileDialog.ShowDialog(this) == DialogResult.OK)
+                {
+                    try
+                    {
+                        // Сохраняем с созданием backup
+                        geometryManager.SaveBlocksToJsonWithBackup(saveFileDialog.FileName);
+
+                        // Обновляем последний путь
+                        appSettings.LastBlocksPath = saveFileDialog.FileName;
+                        appSettings.Save();
+
+                        MessageBox.Show($"Блоки успешно сохранены!\nФайл: {Path.GetFileName(saveFileDialog.FileName)}\nСохранено блоков: {geometryManager.Blocks.Count}",
+                                      "Успех", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    }
+                    catch (Exception ex)
+                    {
+                        MessageBox.Show($"Ошибка сохранения блоков: {ex.Message}", "Ошибка",
+                                      MessageBoxButtons.OK, MessageBoxIcon.Error);
+                    }
+                }
+            }
+        }
+
+        private bool isEditingCoords = false;
+
+        private void editCoordsButton_Click(object sender, EventArgs e)
+        {
+            StartCoordinateSelection();
+        }
+
+        private void StartCoordinateSelection()
+        {
+            if (textureBitmap == null)
+            {
+                MessageBox.Show("Сначала загрузите текстуру!", "Внимание",
+                              MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+
+            if (string.IsNullOrEmpty(currentBlockName) || string.IsNullOrEmpty(currentFaceName))
+            {
+                MessageBox.Show("Сначала выберите блок и грань!", "Внимание",
+                              MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+
+            // Блокируем контролы
+            SetControlsEnabled(false);
+
+            // Включаем режим редактирования
+            isEditingCoords = true;
+
+            // Меняем текст кнопки
+            editCoordsButton.Text = "Отмена выбора";
+
+            // Подписываемся на клик по картинке
+            texturePictureBox.MouseDown += TexturePictureBox_MouseDown;
+            texturePictureBox.Cursor = Cursors.Cross;
+            return;
+            MessageBox.Show("Кликните на текстуре чтобы выбрать координаты. Нажмите 'Отмена выбора' для отмены.",
+                           "Выбор координат", MessageBoxButtons.OK, MessageBoxIcon.Information);
+        }
+
+        private void CancelCoordinateSelection()
+        {
+            // Разблокируем контролы
+            SetControlsEnabled(true);
+
+            // Выключаем режим редактирования
+            isEditingCoords = false;
+
+            // Возвращаем текст кнопки
+            editCoordsButton.Text = "Выбрать на текстуре";
+
+            // Отписываемся от клика
+            texturePictureBox.MouseDown -= TexturePictureBox_MouseDown;
+            texturePictureBox.Cursor = Cursors.Default;
+        }
+
+        private void TexturePictureBox_MouseDown(object sender, MouseEventArgs e)
+        {
+            if (!isEditingCoords) return;
+
+            try
+            {
+                // Получаем координаты клика относительно изображения
+                var textureCoords = GetTextureCoordinatesFromClick(e.Location);
+                if (textureCoords.HasValue)
+                {
+                    int x = textureCoords.Value.X;
+                    int z = textureCoords.Value.Y;
+
+                    // Устанавливаем значения в текстовые поля
+                    textureXTextBox.Text = x.ToString();
+                    textureZTextBox.Text = z.ToString();
+
+                    // Автоматически применяем изменения
+                    UpdateBlockFaceTexture(currentBlockName, currentFaceName, x, z);
+                    HighlightCurrentFaceWithCustomCoords(x, z);
+                }
+            }
+            finally
+            {
+                // Всегда завершаем режим редактирования
+                CancelCoordinateSelection();
+            }
+        }
+
+        private (int X, int Y)? GetTextureCoordinatesFromClick(Point clickPoint)
+        {
+            if (texturePictureBox.Image == null) return null;
+
+            // Получаем реальные размеры изображения в PictureBox
+            var imageSize = texturePictureBox.Image.Size;
+            var displayRect = GetImageDisplayRectangle();
+
+            // Проверяем, что клик внутри изображения
+            if (!displayRect.Contains(clickPoint))
+                return null;
+
+            // Вычисляем координаты относительно изображения
+            float relativeX = (clickPoint.X - displayRect.X) / (float)displayRect.Width;
+            float relativeY = (clickPoint.Y - displayRect.Y) / (float)displayRect.Height;
+
+            // Преобразуем в координаты текстуры (0-15)
+            int textureX = (int)(relativeX * 16);
+            int textureZ = (int)(relativeY * 16);
+
+            // Ограничиваем диапазон
+            textureX = Math.Clamp(textureX, 0, 15);
+            textureZ = Math.Clamp(textureZ, 0, 15);
+
+            return (textureX, textureZ);
+        }
+
+        private Rectangle GetImageDisplayRectangle()
+        {
+            if (texturePictureBox.Image == null) return Rectangle.Empty;
+
+            var imageSize = texturePictureBox.Image.Size;
+            var clientSize = texturePictureBox.ClientSize;
+
+            // Вычисляем прямоугольник отображения с учетом SizeMode.Zoom
+            float imageAspect = imageSize.Width / (float)imageSize.Height;
+            float clientAspect = clientSize.Width / (float)clientSize.Height;
+
+            Rectangle displayRect;
+
+            if (imageAspect > clientAspect)
+            {
+                // Изображение шире контрола
+                int height = (int)(clientSize.Width / imageAspect);
+                int y = (clientSize.Height - height) / 2;
+                displayRect = new Rectangle(0, y, clientSize.Width, height);
+            }
+            else
+            {
+                // Изображение выше контрола
+                int width = (int)(clientSize.Height * imageAspect);
+                int x = (clientSize.Width - width) / 2;
+                displayRect = new Rectangle(x, 0, width, clientSize.Height);
+            }
+
+            return displayRect;
+        }
+
+        private void SetControlsEnabled(bool enabled)
+        {
+            // Блокируем/разблокируем основные контролы
+            geometryComboBox.Enabled = enabled;
+            faceComboBox.Enabled = enabled;
+            blocksComboBox.Enabled = enabled;
+            textureXTextBox.Enabled = enabled;
+            textureZTextBox.Enabled = enabled;
+            addBlockButton.Enabled = enabled;
+        }
+
+        private void deleteBlockButton_Click(object sender, EventArgs e)
+        {
+            DeleteBlock();
+        }
+
+        private void DeleteBlock()
+        {
+            // Проверяем, есть ли блоки для удаления
+            if (geometryManager.Blocks.Count == 0)
+            {
+                MessageBox.Show("Нет блоков для удаления!", "Внимание",
+                              MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+
+            using (var deleteBlockForm = new DeleteBlockForm(geometryManager))
+            {
+                if (deleteBlockForm.ShowDialog(this) == DialogResult.OK)
+                {
+                    if (!string.IsNullOrEmpty(deleteBlockForm.SelectedBlockName))
+                    {
+                        string blockName = deleteBlockForm.SelectedBlockName;
+
+                        // Удаляем блок из коллекции
+                        var blockToRemove = geometryManager.GetBlock(blockName);
+                        if (blockToRemove != null)
+                        {
+                            geometryManager.Blocks.Remove(blockToRemove);
+
+                            // Обновляем интерфейс
+                            UpdateBlocksComboBox();
+
+                            // Сбрасываем выделение если удалили текущий блок
+                            if (currentBlockName == blockName)
+                            {
+                                ResetHighlight();
+                                currentBlockName = null;
+                                currentFaceName = null;
+                            }
+
+                            MessageBox.Show($"Блок '{blockName}' успешно удален!",
+                                          "Успех", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                        }
+                    }
+                }
+            }
+        }
     }
 }
