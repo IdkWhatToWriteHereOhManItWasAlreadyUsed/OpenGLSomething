@@ -1,14 +1,37 @@
 #include "ChunkGenerator.h"
 #include <iostream>
+#include <world/block/BlocksManager.h>
 
 PerlinNoise ChunkGenerator::m_noise;
+const BlockInfo* ChunkGenerator::m_dirtBlock = nullptr;
+const BlockInfo* ChunkGenerator::m_grassBlock = nullptr;
+const BlockInfo* ChunkGenerator::m_stoneBlock = nullptr;
+const BlockInfo* ChunkGenerator::m_airBlock = nullptr;
+
+void ChunkGenerator::InitializeBlocks()
+{
+    m_dirtBlock = BlocksManager::GetBlockInfoByName("dirt");
+    m_grassBlock = BlocksManager::GetBlockInfoByName("grass");
+    m_stoneBlock = BlocksManager::GetBlockInfoByName("stone");
+    m_airBlock = BlocksManager::GetBlockInfoByName("air");
+
+    if (!m_dirtBlock) std::cout << "Warning: Dirt block not found" << std::endl;
+    if (!m_grassBlock) std::cout << "Warning: Grass block not found" << std::endl;
+    if (!m_stoneBlock) std::cout << "Warning: Stone block not found" << std::endl;
+}
 
 void ChunkGenerator::GenerateChunk(ChunkInstance& chunk)
 {
-    /*
+    if (!m_dirtBlock || !m_grassBlock || !m_stoneBlock)
+    {
+        std::cout << "Blocks not initialized. Call InitializeBlocks() first." << std::endl;
+        return;
+    }
+
     int blocksPlaced = 0;
     int grassBlocks = 0;
     int dirtBlocks = 0;
+    int stoneBlocks = 0;
     int airBlocks = 0;
     int minHeight = CHUNK_HEIGHT;
     int maxHeight = 0;
@@ -25,43 +48,47 @@ void ChunkGenerator::GenerateChunk(ChunkInstance& chunk)
 
             int intHeight = static_cast<int>(height);
 
-            if (intHeight < minHeight) 
+            if (intHeight < minHeight)
                 minHeight = intHeight;
-
-            if (intHeight > maxHeight) 
+            if (intHeight > maxHeight)
                 maxHeight = intHeight;
 
             for (int y = 0; y < CHUNK_HEIGHT; ++y)
             {
-                if (y < intHeight)
+                if (y < intHeight - 3)
                 {
-                    chunk.SetBlock(x, y, z, { BlockType::Cube, 2, true });
+                    chunk.SetBlock(x, y, z, Block(m_stoneBlock));
+                    stoneBlocks++;
+                    blocksPlaced++;
+                }
+                else if (y < intHeight)
+                {
+                    chunk.SetBlock(x, y, z, Block(m_dirtBlock));
                     dirtBlocks++;
                     blocksPlaced++;
                 }
-                else 
-                    if (y == intHeight)
-                    {
-                        chunk.SetBlock(x, y, z, { BlockType::Cube, 1, true });
-                        grassBlocks++;
-                        blocksPlaced++;
-                    }
-                    else
-                    {
-                        chunk.SetBlock(x, y, z, { BlockType::Air, 0, false });
-                        airBlocks++;
-                    }
+                else if (y == intHeight)
+                {
+                    chunk.SetBlock(x, y, z, Block(m_grassBlock));
+                    grassBlocks++;
+                    blocksPlaced++;
+                }
+                else
+                {
+                    chunk.SetBlock(x, y, z, Block(m_airBlock));
+                    airBlocks++;
+                }
             }
         }
     }
-    */
-
     /*
     std::cout << "Position: (" << chunk.GetChunkX() << ", " << chunk.GetChunkZ() << ")" << std::endl;
     std::cout << "Height range: " << minHeight << " - " << maxHeight << std::endl;
     std::cout << "Solid blocks: " << blocksPlaced << std::endl;
     std::cout << "  - Grass: " << grassBlocks << std::endl;
     std::cout << "  - Dirt: " << dirtBlocks << std::endl;
+    std::cout << "  - Stone: " << stoneBlocks << std::endl;
     std::cout << "Air blocks: " << airBlocks << std::endl;
-    std::cout << "===============================" << std::endl;*/
+    std::cout << "===============================" << std::endl;
+    */
 }

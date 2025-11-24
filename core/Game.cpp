@@ -80,9 +80,10 @@ bool Game::Initialise(int width, int height)
 
     m_renderer.Initialise();
     m_world.SetSeed(777);
-    m_world.SetLoadingDistance(1);
+    m_world.SetLoadingDistance(8);
 
-    BlockMeshGenerator::Initialize();
+    ChunkGenerator::InitializeBlocks();
+    //BlockMeshGenerator::Initialize();
 	return true;
 }
 
@@ -203,9 +204,10 @@ void Game::MainLoop()
 
         ImGui::End();
 
-        glm::mat4 projection = glm::perspective(
+        glm::mat4 projection = glm::perspective
+        (
             glm::radians(camera.Zoom), 
-            800.0f / 600.0f, 0.1f, 
+            static_cast<GLfloat>(windowWidth) / static_cast<GLfloat>(windowHeight), 0.1f,
             1500.0f
         );
         glm::mat4 view = camera.GetViewMatrix();

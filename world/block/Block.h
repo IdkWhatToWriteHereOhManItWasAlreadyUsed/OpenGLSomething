@@ -39,7 +39,8 @@ struct BlockInfo
 struct Block 
 {
     const BlockInfo* blockInfo; 
-    Block(const BlockInfo* type = nullptr) : blockInfo(type) {}
+    Block() {};
+    Block(const BlockInfo* type) : blockInfo(type) {}
 
     std::string getName() const 
     {

@@ -15,8 +15,6 @@ ChunkMeshGenerator::GetChunkMeshData(
 
     unsigned baseIndex = 0;
 
-    /*
-
     for (int x = 0; x < CHUNK_LENGTH; ++x)
     {
         for (int z = 0; z < CHUNK_WIDTH; ++z)
@@ -25,7 +23,7 @@ ChunkMeshGenerator::GetChunkMeshData(
             {
                 const auto block = chunk.GetBlock(x, z, y);
 
-                if (block->type == BlockType::Air)
+                if (block->blockInfo->geometry_type == "air")
                     continue;
 
                 const Block* neighbors[6] = { nullptr };
@@ -62,7 +60,7 @@ ChunkMeshGenerator::GetChunkMeshData(
 
                 bool hasVisibleFace = false;
                 for (int i = 0; i < 6; ++i) {
-                    if (!neighbors[i] || !neighbors[i]->isSolid) {
+                    if (!neighbors[i] || !(neighbors[i]->blockInfo->geometry_type == "air")) {
                         hasVisibleFace = true;
                         break;
                     }
@@ -106,7 +104,6 @@ ChunkMeshGenerator::GetChunkMeshData(
             }
         }
     }
-    */
 
     return std::pair(allVertices, allIndices);
 }
