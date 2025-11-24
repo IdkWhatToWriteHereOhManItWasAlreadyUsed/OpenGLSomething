@@ -1,0 +1,40 @@
+{
+  "blocks": [
+    {
+      "block_name": "dirt",
+      "geometry_type": "cube",
+      "faces": [
+        {
+          "face_name": "back_face",
+          "texture_x": 3,
+          "texture_z": 0
+        },
+        {
+          "face_name": "front_face",
+          "texture_x": 3,
+          "texture_z": 0
+        },
+        {
+          "face_name": "top_face",
+          "texture_x": 0,
+          "texture_z": 0
+        },
+        {
+          "face_name": "bottom_face",
+          "texture_x": 2,
+          "texture_z": 0
+        },
+        {
+          "face_name": "left_face",
+          "texture_x": 3,
+          "texture_z": 0
+        },
+        {
+          "face_name": "right_face",
+          "texture_x": 3,
+          "texture_z": 0
+        }
+      ]
+    }
+  ]
+}

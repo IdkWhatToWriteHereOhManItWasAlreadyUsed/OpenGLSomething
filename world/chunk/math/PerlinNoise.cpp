@@ -3,19 +3,18 @@
 #include <random>
 #include <numeric>
 
-PerlinNoise::PerlinNoise(unsigned int seed) 
+PerlinNoise::PerlinNoise(unsigned int seed)
 {
     p.resize(256);
     std::iota(p.begin(), p.end(), 0);
 
-    if (seed != 0) 
+    if (seed != 0)
         std::shuffle(p.begin(), p.end(), std::default_random_engine(seed));
-    
+
     p.insert(p.end(), p.begin(), p.end());
 }
 
-
-double PerlinNoise::noise(double x, double y, double z) const 
+double PerlinNoise::pnoise(double x, double y, double z) const
 {
     int X = (int)floor(x) & 255;
     int Y = (int)floor(y) & 255;
@@ -50,17 +49,46 @@ double PerlinNoise::noise(double x, double y, double z) const
     return (res + 1.0) / 2.0;
 }
 
-double PerlinNoise::fade(double t) const 
+double PerlinNoise::noise(double x, double y, double z) const
+{
+    // Используем базовый шум Perlin без октав
+    double baseNoise = pnoise(x * 0.02, y * 0.02, z * 0.02);
+
+    // Преобразуем для создания рельефа: равнина на 20, холмы до 60, впадины до 1
+    // Используем квадратичную функцию для усиления экстремумов
+    double terrain = baseNoise * baseNoise; // Усиливаем холмы и впадины
+
+    // Масштабируем до нужного диапазона высот
+    double height = 1.0 + terrain * 122.0; // От 1 до 60
+
+    // Добавляем равнины - сглаживаем средние значения к 20
+    if (baseNoise > 0.4 && baseNoise < 0.6) {
+        // В среднем диапазоне делаем равнину на высоте 20
+        double plainFactor = 1.0 - std::abs(baseNoise - 0.5) * 10.0; // 0.4-0.6 -> 1.0-0.0
+        plainFactor = std::max(0.0, plainFactor);
+        height = height * (1.0 - plainFactor) + 20.0 * plainFactor;
+    }
+
+    return height;
+}
+
+double PerlinNoise::octaveNoise(double x, double y, double z, int octaves, double persistence) const
+{
+    // Простая реализация без использования pnoise
+    return pnoise(x, y, z);
+}
+
+double PerlinNoise::fade(double t) const
 {
     return t * t * t * (t * (t * 6 - 15) + 10);
 }
 
-double PerlinNoise::lerp(double t, double a, double b) const 
+double PerlinNoise::lerp(double t, double a, double b) const
 {
     return a + t * (b - a);
 }
 
-double PerlinNoise::grad(int hash, double x, double y, double z) const 
+double PerlinNoise::grad(int hash, double x, double y, double z) const
 {
     int h = hash & 15;
     double u = h < 8 ? x : y;

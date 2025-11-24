@@ -1,124 +1,49 @@
 #include "Renderer.h"
-#include "Shader.h"
-#include "Mesh.h"
-#include <Windows.h>
+#include <soil.h>
 #include <iostream>
-#include <algorithm>
-#include <SOIL.h>
+#include <ostream>
 #include <GL/glew.h>
+#include <glm/fwd.hpp>
+#include "Mesh.h"
+#include "Shader.h"
 
 Renderer::Renderer()
-    : m_width(0), m_height(0)
-    , depthTestEnabled(true)
-    , faceCullingEnabled(true)
-    , currentCullFace(GL_BACK)
-    , currentFrontFace(GL_CCW)
 {
+    m_batchQueue.reserve(5000);
 }
 
 Renderer::~Renderer()
 {
-    Shutdown();
 }
 
-bool Renderer::Initialize(int windowWidth, int windowHeight)
+void Renderer::Initialise()
 {
-    m_width = windowWidth;
-    m_height = windowHeight;
-
-    SetupOpenGLState();
-
-    SetViewport(0, 0, windowWidth, windowHeight);
-
     glEnable(GL_DEPTH_TEST);
-    glDepthFunc(GL_LESS);
-  //  glEnable(GL_CULL_FACE);
-  
-    glCullFace(currentCullFace);
-    glFrontFace(currentFrontFace);
 
-    std::cout << "Renderer initialized" << std::endl;
-    return true;
+    // параша
+    glEnable(GL_CULL_FACE);
+    glCullFace(GL_BACK);
+    glFrontFace(GL_CCW);
+    //
+    m_shader = Shader("res/shaders/default.vs", "res/shaders/default.frag");
+    InitTexture();
 }
 
-void Renderer::Shutdown()
-{
-    batchQueue.clear();
-}
-
-void Renderer::SetupOpenGLState()
-{
-    glClearColor(0.1f, 0.1f, 0.1f, 1.0f);
-    glClearDepth(1.0f);
-}
-
-void Renderer::Clear()
-{
-    glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
-}
-
-void Renderer::SetClearColor(float r, float g, float b, float a)
-{
-    glClearColor(r, g, b, a);
-}
-
-void Renderer::SetViewport(int x, int y, int w, int h)
-{
-    glViewport(x, y, w, h);
-    m_width = w;
-    m_height = h;
-}
-
-void Renderer::RenderMesh(Mesh& mesh, Shader& shader) const
-{
-    shader.Use();
-    glActiveTexture(GL_TEXTURE0);
-    glBindTexture(GL_TEXTURE_2D, m_blocksTextureAtlas);
-    mesh.Draw();
-    glBindTexture(GL_TEXTURE_2D, 0);  
-}
-
-void Renderer::ClearBatchQueue()
-{
-    batchQueue.clear();
-}
-
-void Renderer::Render(glm::mat4& model, glm::mat4& view, glm::mat4& projection)
-{
-    batchQueue[0].shader->SetUniformMatrix4fv("view", view);
-    batchQueue[0].shader->SetUniformMatrix4fv("projection", projection);
-    batchQueue[0].shader->SetUniformMatrix4fv("model", model);
-    for (auto& item : batchQueue) 
-    {      
-        RenderMesh(*item.mesh, *item.shader);
-    }
-  //  batchQueue.clear();
-}
-
-void Renderer::AddToBatch(Mesh& mesh, Shader& shader)
-{
-    BatchItem item;
-    item.mesh = &mesh;
-    item.shader = &shader;
-    item.modelMatrix = glm::mat4(1.0f);
-    batchQueue.push_back(item);
-}
-
-GLuint Renderer::LoadTexture(const std::string& filepath)
+void Renderer::InitTexture()
 {
     GLuint textureID;
     int width, height, channels;
 
-    unsigned char* image = SOIL_load_image(filepath.c_str(),  &width,
-        &height,  &channels, SOIL_LOAD_AUTO);
+    unsigned char* image = SOIL_load_image("res/textures/blocks.png", &width,
+        &height, &channels, SOIL_LOAD_RGBA);
 
     if (image == nullptr) {
-        std::cerr << "Failed to load texture: " << filepath << std::endl;
+        std::cerr << "Failed to load texture: " <<  "res/textures/blocks.png" << std::endl;
         std::cerr << "SOIL error: " << SOIL_last_result() << std::endl;
-        return 0;
+        return;
     }
 
-    std::cout << "Loaded texture: " << filepath
+    std::cout << "Loaded texture: " << "res/textures/blocks.png"
         << " (" << width << "x" << height << ", " << channels << " channels)" << std::endl;
 
     glGenTextures(1, &textureID);
@@ -134,7 +59,7 @@ GLuint Renderer::LoadTexture(const std::string& filepath)
     else {
         std::cerr << "Unsupported number of channels: " << channels << std::endl;
         SOIL_free_image_data(image);
-        return 0;
+        return;
     }
 
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_REPEAT);
@@ -154,5 +79,37 @@ GLuint Renderer::LoadTexture(const std::string& filepath)
     glBindTexture(GL_TEXTURE_2D, 0);
 
     m_blocksTextureAtlas = textureID;
-    return textureID;
+}
+
+void Renderer::ActivateTexture()
+{
+    glActiveTexture(GL_TEXTURE0);
+    glBindTexture(GL_TEXTURE_2D, m_blocksTextureAtlas);
+}
+
+void Renderer::AddToBatch(Mesh* mesh)
+{
+    m_batchQueue.push_back(mesh);
+}
+
+void Renderer::Clear()
+{
+    m_batchQueue.clear();
+    glClearColor(0.1f, 0.1f, 0.1f, 1.0f);
+    glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
+}
+
+void Renderer::RenderMeshes(const glm::mat4& model, const glm::mat4& view, const glm::mat4& projection)
+{
+    ActivateTexture();
+    m_shader.Use();
+    m_shader.SetUniformMatrix4fv("projection", projection);
+    m_shader.SetUniformMatrix4fv("view", view);
+    m_shader.SetUniformMatrix4fv("model", model);
+
+    for (auto mesh : m_batchQueue)
+    {
+        mesh->Draw();
+    }
+    glBindTexture(GL_TEXTURE_2D, 0);
 }

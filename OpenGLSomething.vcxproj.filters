@@ -31,6 +31,10 @@
     <None Include="res\shaders\default.vs">
       <Filter>Resource Files</Filter>
     </None>
+    <None Include="res\blocks\geometries.json" />
+    <None Include="res\blocks\blocks.json" />
+    <None Include="res\shaders\line.vs" />
+    <None Include="res\shaders\line.frag" />
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="Main.cpp">
@@ -60,10 +64,19 @@
     <ClCompile Include="imgui\imgui_widgets.cpp">
       <Filter>imgui</Filter>
     </ClCompile>
-    <ClCompile Include="renderer\BufferObject.cpp">
+    <ClCompile Include="core\InputManager.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="core\Camera.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="renderer\Shader.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
     <ClCompile Include="renderer\ArrayObject.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="renderer\BufferObject.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
     <ClCompile Include="renderer\Mesh.cpp">
@@ -75,25 +88,16 @@
     <ClCompile Include="core\Game.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="core\InputManager.cpp">
+    <ClCompile Include="world\block\BlockMeshGenerator.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="world\chunk\math\PerlinNoise.h">
-      <Filter>Source Files</Filter>
-    </ClCompile>
-    <ClCompile Include="player\Player.cpp">
+    <ClCompile Include="world\chunk\ChunkInstance.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
     <ClCompile Include="world\chunk\generation\ChunkGenerator.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="world\World.cpp">
-      <Filter>Source Files</Filter>
-    </ClCompile>
     <ClCompile Include="world\chunk\math\PerlinNoise.cpp">
-      <Filter>Source Files</Filter>
-    </ClCompile>
-    <ClCompile Include="world\chunk\ChunkInstance.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
     <ClCompile Include="world\chunk\model\Chunk.cpp">
@@ -102,11 +106,20 @@
     <ClCompile Include="world\chunk\rendering\ChunkMeshGenerator.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
+    <ClCompile Include="world\World.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="world\block\BlocksManager.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="renderer\GraphicalDataBuffers\GraphicalDataBuffer.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="renderer\Frustum.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
-    <ClInclude Include="renderer\Shader.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
     <ClInclude Include="core\Camera.h">
       <Filter>Header Files</Filter>
     </ClInclude>
@@ -149,10 +162,16 @@
     <ClInclude Include="imgui\stb_truetype.h">
       <Filter>imgui</Filter>
     </ClInclude>
-    <ClInclude Include="renderer\BufferObject.h">
+    <ClInclude Include="core\InputManager.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="renderer\Shader.h">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="renderer\ArrayObject.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="renderer\BufferObject.h">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="renderer\Mesh.h">
@@ -164,25 +183,40 @@
     <ClInclude Include="core\Game.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="core\InputManager.h">
+    <ClInclude Include="world\block\Block.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="world\chunk\model\Chunk.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
-    <ClInclude Include="world\World.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
-    <ClInclude Include="player\Player.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
-    <ClInclude Include="world\chunk\generation\ChunkGenerator.h">
+    <ClInclude Include="world\block\BlockMeshGenerator.h">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="world\chunk\ChunkInstance.h">
       <Filter>Header Files</Filter>
     </ClInclude>
+    <ClInclude Include="world\chunk\generation\ChunkGenerator.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="world\chunk\math\PerlinNoise.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="world\chunk\model\Chunk.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
     <ClInclude Include="world\chunk\rendering\ChunkMeshGenerator.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="world\World.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="world\block\BlocksManager.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="renderer\GraphicalDataBuffers\ChunkGraphicalDataBuffer.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="world\chunk\rendering\ChunkGraphicalData.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="renderer\Frustum.h">
       <Filter>Header Files</Filter>
     </ClInclude>
   </ItemGroup>

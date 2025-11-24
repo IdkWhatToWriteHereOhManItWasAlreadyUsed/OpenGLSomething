@@ -1,47 +1,43 @@
 #pragma once
 
-#include <GL/glew.h>
 #include <vector>
-#include <glm/glm.hpp>
+#include <utility> 
 #include "ArrayObject.h"
 #include "BufferObject.h"
+#include <glm/glm.hpp>
 
-struct Vertex {
-    glm::vec3 position;
-    glm::vec3 normal;
-    glm::vec2 texCoords;
-    glm::vec3 tangent;
-    glm::vec3 bitangent;
+struct Vertex
+{
+    glm::vec3 Position;
+    glm::vec2 TexCoords;
 };
 
 class Mesh
 {
 public:
     Mesh();
-    Mesh(const Mesh& mesh);
     ~Mesh();
 
-    void Create(const std::vector<Vertex>& vertices, const std::vector<unsigned int>& indices);
-    void Destroy();
+    Mesh(const Mesh&) = delete;
+    Mesh& operator=(const Mesh&) = delete;
 
-    void Bind();
-    void Unbind();
-    void Draw();
+    Mesh(Mesh&& other) noexcept;
+    Mesh& operator=(Mesh&& other) noexcept;
 
-    Mesh& operator+=(const Mesh& other);
-    void Append(const Mesh& other);
-    void ReserveMemory();
-
-    size_t GetVertexCount() const { return m_vertices.size(); }
-    size_t GetIndexCount() const { return m_indices.size(); }
-    std::vector<Vertex>& GetVertices() { return m_vertices; }
-    std::vector<unsigned int>& GetIndices() { return m_indices; }
+    void Create();
+    void SetData(std::vector<Vertex> vertices, std::vector<GLuint> indices);
     void SetupMesh();
+    void Draw();
+    void Delete();
+
+    std::vector<Vertex>& getVertices() { return m_vertices; }
+    std::vector<GLuint>& getIndices() { return m_indices; }
 
 private:
-    ArrayObject VAO = ArrayObject();
-    BufferObject VBO = BufferObject(BufferType::ArrayBuffer); 
-    BufferObject EBO = (BufferType::ElementBuffer);
+    ArrayObject m_VAO = ArrayObject();
+    BufferObject m_VBO = BufferObject(BufferType::ArrayBuffer);
+    BufferObject m_EBO = BufferObject(BufferType::ElementBuffer);
+
     std::vector<Vertex> m_vertices;
-    std::vector<unsigned int> m_indices;
+    std::vector<GLuint> m_indices;
 };

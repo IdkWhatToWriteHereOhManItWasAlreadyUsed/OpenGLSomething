@@ -7,17 +7,15 @@
 class BlockMeshGenerator
 {
     // WIP. Всякие загрузки мешей из файла и бла бла бла
-private:
+public:
     static std::vector<Vertex> cubeVertices;
     static std::vector<unsigned int> cubeIndices;
     static bool isInitialized;
 private:
     static void Initialize();
-    static void ApplyTextures(const Block& block, std::vector<Vertex>& vertices, const std::array<bool, 6>& exclude);
-    static void SetFaceTextureCoordinates(std::vector<Vertex>& vertices, int faceIndex, int texX, int texY);
 
 public:
-    static Mesh GetBlockMesh(
+    static std::pair<std::vector<Vertex>, std::vector<GLuint>> GetBlockMeshData(
         const Block& block,
         const Block* back,
         const Block* front,

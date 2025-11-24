@@ -2,92 +2,67 @@
 
 Mesh::Mesh()
 {
-    VAO = ArrayObject();
-    VBO = BufferObject(BufferType::ArrayBuffer);
-    EBO = BufferObject(BufferType::ElementBuffer);
-}
-
-Mesh::Mesh(const Mesh& mesh)
-{  
-    m_vertices = mesh.m_vertices;
-    m_indices = mesh.m_indices;
-    SetupMesh();
 }
 
 Mesh::~Mesh()
 {
-    Destroy();
 }
 
-void Mesh::Create(const std::vector<Vertex>& verts, const std::vector<unsigned int>& inds)
+Mesh::Mesh(Mesh&& other) noexcept
+    : m_VAO(std::move(other.m_VAO)),
+    m_VBO(std::move(other.m_VBO)),
+    m_EBO(std::move(other.m_EBO)),
+    m_vertices(std::move(other.m_vertices)),
+    m_indices(std::move(other.m_indices))
 {
-    m_vertices = verts;
-    m_indices = inds;
-    SetupMesh();
 }
 
-void Mesh::Destroy()
+Mesh& Mesh::operator=(Mesh&& other) noexcept
 {
-    VAO.Delete();
-    VBO.Delete();
-    EBO.Delete();
+    if (this != &other) {
+        m_VAO = std::move(other.m_VAO);
+        m_VBO = std::move(other.m_VBO);
+        m_EBO = std::move(other.m_EBO);
+        m_vertices = std::move(other.m_vertices);
+        m_indices = std::move(other.m_indices);
+    }
+    return *this;
 }
 
 void Mesh::SetupMesh()
 {
-    VBO.SetData(m_vertices, GL_STATIC_DRAW);
-    EBO.SetData(m_indices, GL_STATIC_DRAW);
+    m_VAO.Activate();
+    m_VBO.SetData(m_vertices, GL_DYNAMIC_DRAW);
+    m_EBO.SetData(m_indices, GL_DYNAMIC_DRAW);
 
-    VAO.Activate();
-    VAO.AttachBuffer(&VBO);
-    VAO.AttachBuffer(&EBO);
-    VAO.AttribPointer(0, 3, AttribType::Float, sizeof(Vertex), offsetof(Vertex, position));
-    VAO.AttribPointer(1, 3, AttribType::Float, sizeof(Vertex), offsetof(Vertex, normal));
-    VAO.AttribPointer(2, 2, AttribType::Float, sizeof(Vertex), offsetof(Vertex, texCoords));
-    VAO.AttribPointer(3, 3, AttribType::Float, sizeof(Vertex), offsetof(Vertex, tangent));
-    VAO.AttribPointer(4, 3, AttribType::Float, sizeof(Vertex), offsetof(Vertex, bitangent));
-    VAO.Deactivate();
+    m_VAO.AttribPointer(0, 3, AttribType::Float, sizeof(Vertex), offsetof(Vertex, Position));
+    m_VAO.AttribPointer(1, 2, AttribType::Float, sizeof(Vertex), offsetof(Vertex, TexCoords));
+    m_VAO.Deactivate();
 }
 
-void Mesh::Bind() 
+void Mesh::Create()
 {
-    VAO.Activate();
+    m_VAO.Create();
+    m_VBO.Create();
+    m_EBO.Create();
 }
 
-void Mesh::Unbind() 
+void Mesh::SetData(std::vector<Vertex> vertices, std::vector<GLuint> indices)
 {
-    VAO.Deactivate();
+    m_vertices = std::move(vertices);
+    m_indices = std::move(indices);
 }
 
 void Mesh::Draw()
 {
-    VAO.DrawElements(0, m_indices.size(), ElementType::UnsignedInt);
+    m_VAO.DrawElements(0, m_indices.size());
 }
 
-Mesh& Mesh::operator+=(const Mesh& other)
+void Mesh::Delete()
 {
-    Append(other);
-    return *this;
-}
-
-// call setup after a sequence of this method's calls
-void Mesh::Append(const Mesh& other)
-{
-    if (other.m_vertices.empty() && other.m_indices.empty()) {
-        return;
-    }
-
-    unsigned int vertexOffset = static_cast<unsigned int>(m_vertices.size());
-
-    m_vertices.insert(m_vertices.end(), other.m_vertices.begin(), other.m_vertices.end());
-
-    for (unsigned int index : other.m_indices) 
-        m_indices.push_back(index + vertexOffset);
-    
-}
-
-void Mesh::ReserveMemory()
-{
-    m_vertices.reserve(120000);
-    m_indices.reserve(180000);
+    m_VAO.Delete();
+    m_VBO.Delete();
+    m_EBO.Delete();
+    m_vertices.clear();
+    m_indices.clear();
 }

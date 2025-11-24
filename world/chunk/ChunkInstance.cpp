@@ -1,33 +1,49 @@
 #include "ChunkInstance.h"
+#include "rendering/ChunkMeshGenerator.h"
+#include <iostream>
 
 ChunkInstance::ChunkInstance(int x, int z)
-    : m_chunk(std::make_unique<Chunk>())
-    
 {
+    m_chunk = std::make_unique<Chunk>();
     m_chunk->x = x;
     m_chunk->z = z;
+    m_graphicalData.setAABB(x, z);
 }
 
-ChunkInstance::~ChunkInstance() = default;
+ChunkInstance::~ChunkInstance()
+{
+}
 
-void ChunkInstance::setBlock(int x, int y, int z, const Block & block)
+void ChunkInstance::SetBlock(int x, int y, int z, const Block& block)
 {
     m_chunk->SetBlock(x, z, y, block);
-    m_isMeshValid = false;
-  //  m_mesh->SetBlockMesh(x, y, z, BlockMeshGenerator::GetBlockMesh(block));
+    InvalidateMeshData();
 }
 
-Block ChunkInstance::getBlock(int x, int y, int z)
+Block ChunkInstance::GetBlock(int x, int y, int z)
 {
     return m_chunk->GetBlock(x, z, y);
 }
 
-Mesh& ChunkInstance::GetMesh()
+const ChunkGraphicalData& ChunkInstance::GetGraphicalData()
 {
-    if (!m_isMeshValid)
+    return m_graphicalData;
+}
+
+void ChunkInstance::GenerateGraphicalDataIfNeeded(ChunkInstance* left, ChunkInstance* right, ChunkInstance* front, ChunkInstance* back)
+{
+   // return;
+    if (!m_isMeshDataValid)
     {
-        m_mesh = ChunkMeshGenerator::GetChunkMesh(*m_chunk);
-        m_isMeshValid = true;
+        m_graphicalData.meshData = ChunkMeshGenerator::GetChunkMeshData
+        (
+            *m_chunk, 
+            (left != nullptr) ? left->m_chunk.get(): nullptr,
+            (right != nullptr) ? right->m_chunk.get() : nullptr,
+            (front != nullptr) ? front->m_chunk.get() : nullptr,
+            (back != nullptr) ? back->m_chunk.get() : nullptr 
+        );
+
+        m_isMeshDataValid = true;
     }
-    return m_mesh;
 }

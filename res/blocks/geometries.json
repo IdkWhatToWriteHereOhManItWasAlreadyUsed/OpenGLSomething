@@ -1,0 +1,371 @@
+{
+  "geometries": [
+    {
+      "geometry_type": "cube",
+      "faces": [
+        {
+          "name": "back_face",
+          "vertices": [
+            {
+              "position": [ 0.5, 0.5, -0.5 ],
+              "tex_coords": [ 0.0, 0.0 ]
+            },
+            {
+              "position": [ -0.5, 0.5, -0.5 ],
+              "tex_coords": [ 0.0625, 0.0 ]
+            },
+            {
+              "position": [ -0.5, -0.5, -0.5 ],
+              "tex_coords": [ 0.0625, 0.0625 ]
+            },
+            {
+              "position": [ 0.5, -0.5, -0.5 ],
+              "tex_coords": [ 0.0, 0.0625 ]
+            }
+          ],
+          "indices": [ 0, 3, 1, 1, 3, 2 ]
+        },
+        {
+          "name": "front_face",
+          "vertices": [
+            {
+              "position": [ -0.5, 0.5, 0.5 ],
+              "tex_coords": [ 0.0, 0.0 ]
+            },
+            {
+              "position": [ 0.5, 0.5, 0.5 ],
+              "tex_coords": [ 0.0625, 0.0 ]
+            },
+            {
+              "position": [ 0.5, -0.5, 0.5 ],
+              "tex_coords": [ 0.0625, 0.0625 ]
+            },
+            {
+              "position": [ -0.5, -0.5, 0.5 ],
+              "tex_coords": [ 0.0, 0.0625 ]
+            }
+          ],
+          "indices": [ 0, 3, 1, 1, 3, 2 ]
+        },
+        {
+          "name": "top_face",
+          "vertices": [
+            {
+              "position": [ -0.5, 0.5, -0.5 ],
+              "tex_coords": [ 0.0, 0.0 ]
+            },
+            {
+              "position": [ 0.5, 0.5, -0.5 ],
+              "tex_coords": [ 0.0625, 0.0 ]
+            },
+            {
+              "position": [ 0.5, 0.5, 0.5 ],
+              "tex_coords": [ 0.0625, 0.0625 ]
+            },
+            {
+              "position": [ -0.5, 0.5, 0.5 ],
+              "tex_coords": [ 0.0, 0.0625 ]
+            }
+          ],
+          "indices": [ 0, 3, 1, 1, 3, 2 ]
+        },
+        {
+          "name": "bottom_face",
+          "vertices": [
+            {
+              "position": [ -0.5, -0.5, 0.5 ],
+              "tex_coords": [ 0.0, 0.0 ]
+            },
+            {
+              "position": [ 0.5, -0.5, 0.5 ],
+              "tex_coords": [ 0.0625, 0.0 ]
+            },
+            {
+              "position": [ 0.5, -0.5, -0.5 ],
+              "tex_coords": [ 0.0625, 0.0625 ]
+            },
+            {
+              "position": [ -0.5, -0.5, -0.5 ],
+              "tex_coords": [ 0.0, 0.0625 ]
+            }
+          ],
+          "indices": [ 0, 3, 1, 1, 3, 2 ]
+        },
+        {
+          "name": "left_face",
+          "vertices": [
+            {
+              "position": [ -0.5, 0.5, -0.5 ],
+              "tex_coords": [ 0.0, 0.0 ]
+            },
+            {
+              "position": [ -0.5, 0.5, 0.5 ],
+              "tex_coords": [ 0.0625, 0.0 ]
+            },
+            {
+              "position": [ -0.5, -0.5, 0.5 ],
+              "tex_coords": [ 0.0625, 0.0625 ]
+            },
+            {
+              "position": [ -0.5, -0.5, -0.5 ],
+              "tex_coords": [ 0.0, 0.0625 ]
+            }
+          ],
+          "indices": [ 0, 3, 1, 1, 3, 2 ]
+        },
+        {
+          "name": "right_face",
+          "vertices": [
+            {
+              "position": [ 0.5, 0.5, 0.5 ],
+              "tex_coords": [ 0.0, 0.0 ]
+            },
+            {
+              "position": [ 0.5, 0.5, -0.5 ],
+              "tex_coords": [ 0.0625, 0.0 ]
+            },
+            {
+              "position": [ 0.5, -0.5, -0.5 ],
+              "tex_coords": [ 0.0625, 0.0625 ]
+            },
+            {
+              "position": [ 0.5, -0.5, 0.5 ],
+              "tex_coords": [ 0.0, 0.0625 ]
+            }
+          ],
+          "indices": [ 0, 3, 1, 1, 3, 2 ]
+        }
+      ]
+    },
+    {
+      "geometry_type": "grass",
+      "faces": [
+        {
+          "name": "diagonal_1_front",
+          "vertices": [
+            {
+              "position": [ -0.5, -0.5, -0.5 ],
+              "tex_coords": [ 0.0, 0.0 ]
+            },
+            {
+              "position": [ 0.5, 0.5, -0.5 ],
+              "tex_coords": [ 1.0, 1.0 ]
+            },
+            {
+              "position": [ 0.5, 0.5, 0.5 ],
+              "tex_coords": [ 1.0, 1.0 ]
+            },
+            {
+              "position": [ -0.5, -0.5, 0.5 ],
+              "tex_coords": [ 0.0, 0.0 ]
+            }
+          ],
+          "indices": [ 0, 3, 1, 1, 3, 2 ]
+        },
+        {
+          "name": "diagonal_1_back",
+          "vertices": [
+            {
+              "position": [ 0.5, 0.5, -0.5 ],
+              "tex_coords": [ 1.0, 1.0 ]
+            },
+            {
+              "position": [ -0.5, -0.5, -0.5 ],
+              "tex_coords": [ 0.0, 0.0 ]
+            },
+            {
+              "position": [ -0.5, -0.5, 0.5 ],
+              "tex_coords": [ 0.0, 0.0 ]
+            },
+            {
+              "position": [ 0.5, 0.5, 0.5 ],
+              "tex_coords": [ 1.0, 1.0 ]
+            }
+          ],
+          "indices": [ 0, 1, 2, 0, 2, 3 ]
+        },
+        {
+          "name": "diagonal_2_front",
+          "vertices": [
+            {
+              "position": [ -0.5, 0.5, -0.5 ],
+              "tex_coords": [ 0.0, 1.0 ]
+            },
+            {
+              "position": [ 0.5, -0.5, -0.5 ],
+              "tex_coords": [ 1.0, 0.0 ]
+            },
+            {
+              "position": [ 0.5, -0.5, 0.5 ],
+              "tex_coords": [ 1.0, 0.0 ]
+            },
+            {
+              "position": [ -0.5, 0.5, 0.5 ],
+              "tex_coords": [ 0.0, 1.0 ]
+            }
+          ],
+          "indices": [ 0, 1, 2, 0, 2, 3 ]
+        },
+        {
+          "name": "diagonal_2_back",
+          "vertices": [
+            {
+              "position": [ 0.5, -0.5, -0.5 ],
+              "tex_coords": [ 1.0, 0.0 ]
+            },
+            {
+              "position": [ -0.5, 0.5, -0.5 ],
+              "tex_coords": [ 0.0, 1.0 ]
+            },
+            {
+              "position": [ -0.5, 0.5, 0.5 ],
+              "tex_coords": [ 0.0, 1.0 ]
+            },
+            {
+              "position": [ 0.5, -0.5, 0.5 ],
+              "tex_coords": [ 1.0, 0.0 ]
+            }
+          ],
+          "indices": [ 0, 1, 2, 0, 2, 3 ]
+        }
+      ]
+    },
+    {
+  "geometry_type": "half_block",
+  "faces": [
+    {
+      "name": "back_face",
+      "vertices": [
+        {
+          "position": [ 0.5, 0.0, -0.5 ],
+          "tex_coords": [ 0.125, 0.03125 ]
+        },
+        {
+          "position": [ -0.5, 0.0, -0.5 ],
+          "tex_coords": [ 0.1875, 0.03125 ]
+        },
+        {
+          "position": [ -0.5, -0.5, -0.5 ],
+          "tex_coords": [ 0.1875, 0.0625 ]
+        },
+        {
+          "position": [ 0.5, -0.5, -0.5 ],
+          "tex_coords": [ 0.125, 0.0625 ]
+        }
+      ],
+      "indices": [ 0, 3, 1, 1, 3, 2 ]
+    },
+    {
+      "name": "front_face",
+      "vertices": [
+        {
+          "position": [ -0.5, 0.0, 0.5 ],
+          "tex_coords": [ 0.0625, 0.03125 ]
+        },
+        {
+          "position": [ 0.5, 0.0, 0.5 ],
+          "tex_coords": [ 0.125, 0.03125 ]
+        },
+        {
+          "position": [ 0.5, -0.5, 0.5 ],
+          "tex_coords": [ 0.125, 0.0625 ]
+        },
+        {
+          "position": [ -0.5, -0.5, 0.5 ],
+          "tex_coords": [ 0.0625, 0.0625 ]
+        }
+      ],
+      "indices": [ 0, 3, 1, 1, 3, 2 ]
+    },
+    {
+      "name": "top_face",
+      "vertices": [
+        {
+          "position": [ -0.5, 0.0, -0.5 ],
+          "tex_coords": [ 0.0, 0.03125 ]
+        },
+        {
+          "position": [ 0.5, 0.0, -0.5 ],
+          "tex_coords": [ 0.0625, 0.03125 ]
+        },
+        {
+          "position": [ 0.5, 0.0, 0.5 ],
+          "tex_coords": [ 0.0625, 0.0625 ]
+        },
+        {
+          "position": [ -0.5, 0.0, 0.5 ],
+          "tex_coords": [ 0.0, 0.0625 ]
+        }
+      ],
+      "indices": [ 0, 3, 1, 1, 3, 2 ]
+    },
+    {
+      "name": "bottom_face",
+      "vertices": [
+        {
+          "position": [ -0.5, -0.5, 0.5 ],
+          "tex_coords": [ 0.3125, 0.0 ]
+        },
+        {
+          "position": [ 0.5, -0.5, 0.5 ],
+          "tex_coords": [ 0.375, 0.0 ]
+        },
+        {
+          "position": [ 0.5, -0.5, -0.5 ],
+          "tex_coords": [ 0.375, 0.0625 ]
+        },
+        {
+          "position": [ -0.5, -0.5, -0.5 ],
+          "tex_coords": [ 0.3125, 0.0625 ]
+        }
+      ],
+      "indices": [ 0, 3, 1, 1, 3, 2 ]
+    },
+    {
+      "name": "left_face",
+      "vertices": [
+        {
+          "position": [ -0.5, 0.0, -0.5 ],
+          "tex_coords": [ 0.1875, 0.03125 ]
+        },
+        {
+          "position": [ -0.5, 0.0, 0.5 ],
+          "tex_coords": [ 0.25, 0.03125 ]
+        },
+        {
+          "position": [ -0.5, -0.5, 0.5 ],
+          "tex_coords": [ 0.25, 0.0625 ]
+        },
+        {
+          "position": [ -0.5, -0.5, -0.5 ],
+          "tex_coords": [ 0.1875, 0.0625 ]
+        }
+      ],
+      "indices": [ 0, 3, 1, 1, 3, 2 ]
+    },
+    {
+      "name": "right_face",
+      "vertices": [
+        {
+          "position": [ 0.5, 0.0, 0.5 ],
+          "tex_coords": [ 0.25, 0.03125 ]
+        },
+        {
+          "position": [ 0.5, 0.0, -0.5 ],
+          "tex_coords": [ 0.3125, 0.03125 ]
+        },
+        {
+          "position": [ 0.5, -0.5, -0.5 ],
+          "tex_coords": [ 0.3125, 0.0625 ]
+        },
+        {
+          "position": [ 0.5, -0.5, 0.5 ],
+          "tex_coords": [ 0.25, 0.0625 ]
+        }
+      ],
+      "indices": [ 0, 3, 1, 1, 3, 2 ]
+    }
+  ]
+}
+  ]
+}

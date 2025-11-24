@@ -24,7 +24,7 @@
     <Keyword>Win32Proj</Keyword>
     <ProjectGuid>{32ca1d90-37bf-474e-be07-76e8cef739ce}</ProjectGuid>
     <RootNamespace>OpenGLSomething</RootNamespace>
-    <WindowsTargetPlatformVersion>10.0</WindowsTargetPlatformVersion>
+    <WindowsTargetPlatformVersion>10.0.26100.0</WindowsTargetPlatformVersion>
   </PropertyGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.Default.props" />
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'" Label="Configuration">
@@ -43,7 +43,7 @@
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'" Label="Configuration">
     <ConfigurationType>Application</ConfigurationType>
     <UseDebugLibraries>true</UseDebugLibraries>
-    <PlatformToolset>v142</PlatformToolset>
+    <PlatformToolset>v143</PlatformToolset>
     <CharacterSet>Unicode</CharacterSet>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'" Label="Configuration">
@@ -121,6 +121,7 @@
       <WholeProgramOptimization>false</WholeProgramOptimization>
       <EnableParallelCodeGeneration>true</EnableParallelCodeGeneration>
       <FloatingPointModel>Fast</FloatingPointModel>
+      <DisableSpecificWarnings>%(DisableSpecificWarnings)</DisableSpecificWarnings>
     </ClCompile>
     <Link>
       <SubSystem>Console</SubSystem>
@@ -143,7 +144,8 @@
       <LanguageStandard>stdcpp20</LanguageStandard>
       <FavorSizeOrSpeed>Speed</FavorSizeOrSpeed>
       <WholeProgramOptimization>false</WholeProgramOptimization>
-      <AdditionalIncludeDirectories>D:\dfgslzf\OpenGLSomething;D:\dfgslzf\OpenGLSomething\packages\epsitec-vld.2.5.1.1\lib\native\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>D:\dfgslzf;D:\dfgslzf\OpenGLSomething;D:\dfgslzf\OpenGLSomething\packages\epsitec-vld.2.5.1.1\lib\native\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <FloatingPointModel>Fast</FloatingPointModel>
     </ClCompile>
     <Link>
       <SubSystem>Console</SubSystem>
@@ -160,15 +162,17 @@
     <None Include="imgui\imgui.gdb" />
     <None Include="imgui\imgui.natstepfilter" />
     <None Include="packages.config" />
+    <None Include="res\blocks\blocks.json" />
+    <None Include="res\blocks\geometries.json" />
     <None Include="res\shaders\default.frag" />
     <None Include="res\shaders\default.vs" />
+    <None Include="res\shaders\line.frag" />
+    <None Include="res\shaders\line.vs" />
   </ItemGroup>
   <ItemGroup>
+    <ClCompile Include="core\Camera.cpp" />
     <ClCompile Include="core\Game.cpp" />
     <ClCompile Include="core\InputManager.cpp" />
-    <ClCompile Include="player\Player.cpp" />
-    <ClCompile Include="renderer\ArrayObject.cpp" />
-    <ClCompile Include="renderer\BufferObject.cpp" />
     <ClCompile Include="imgui\imgui.cpp" />
     <ClCompile Include="imgui\imgui_demo.cpp" />
     <ClCompile Include="imgui\imgui_draw.cpp" />
@@ -178,12 +182,18 @@
     <ClCompile Include="imgui\imgui_tables.cpp" />
     <ClCompile Include="imgui\imgui_widgets.cpp" />
     <ClCompile Include="Main.cpp" />
+    <ClCompile Include="renderer\ArrayObject.cpp" />
+    <ClCompile Include="renderer\BufferObject.cpp" />
+    <ClCompile Include="renderer\Frustum.cpp" />
     <ClCompile Include="renderer\Mesh.cpp" />
+    <ClCompile Include="renderer\GraphicalDataBuffers\GraphicalDataBuffer.cpp" />
     <ClCompile Include="renderer\Renderer.cpp" />
-    <ClCompile Include="world\chunk\generation\ChunkGenerator.cpp" />
+    <ClCompile Include="renderer\Shader.cpp" />
+    <ClCompile Include="world\block\BlocksManager.cpp" />
+    <ClCompile Include="world\block\BlockMeshGenerator.cpp" />
     <ClCompile Include="world\chunk\ChunkInstance.cpp" />
+    <ClCompile Include="world\chunk\generation\ChunkGenerator.cpp" />
     <ClCompile Include="world\chunk\math\PerlinNoise.cpp" />
-    <ClCompile Include="world\chunk\math\PerlinNoise.h" />
     <ClCompile Include="world\chunk\model\Chunk.cpp" />
     <ClCompile Include="world\chunk\rendering\ChunkMeshGenerator.cpp" />
     <ClCompile Include="world\World.cpp" />
@@ -191,9 +201,6 @@
   <ItemGroup>
     <ClInclude Include="core\Game.h" />
     <ClInclude Include="core\InputManager.h" />
-    <ClInclude Include="player\Player.h" />
-    <ClInclude Include="renderer\ArrayObject.h" />
-    <ClInclude Include="renderer\BufferObject.h" />
     <ClInclude Include="core\Camera.h" />
     <ClInclude Include="imgui\imconfig.h" />
     <ClInclude Include="imgui\imgui.h" />
@@ -208,12 +215,21 @@
     <ClInclude Include="imgui\stb_rect_pack.h" />
     <ClInclude Include="imgui\stb_textedit.h" />
     <ClInclude Include="imgui\stb_truetype.h" />
+    <ClInclude Include="renderer\ArrayObject.h" />
+    <ClInclude Include="renderer\BufferObject.h" />
+    <ClInclude Include="renderer\Frustum.h" />
     <ClInclude Include="renderer\Mesh.h" />
+    <ClInclude Include="renderer\GraphicalDataBuffers\ChunkGraphicalDataBuffer.h" />
     <ClInclude Include="renderer\Renderer.h" />
     <ClInclude Include="renderer\Shader.h" />
-    <ClInclude Include="world\chunk\model\Chunk.h" />
-    <ClInclude Include="world\chunk\generation\ChunkGenerator.h" />
+    <ClInclude Include="world\block\Block.h" />
+    <ClInclude Include="world\block\BlockMeshGenerator.h" />
+    <ClInclude Include="world\block\BlocksManager.h" />
     <ClInclude Include="world\chunk\ChunkInstance.h" />
+    <ClInclude Include="world\chunk\generation\ChunkGenerator.h" />
+    <ClInclude Include="world\chunk\math\PerlinNoise.h" />
+    <ClInclude Include="world\chunk\model\Chunk.h" />
+    <ClInclude Include="world\chunk\rendering\ChunkGraphicalData.h" />
     <ClInclude Include="world\chunk\rendering\ChunkMeshGenerator.h" />
     <ClInclude Include="world\World.h" />
   </ItemGroup>

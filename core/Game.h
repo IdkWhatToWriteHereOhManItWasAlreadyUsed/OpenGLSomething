@@ -1,60 +1,47 @@
 #pragma once
 
-#include <cmath>
-#include <memory>
-#include <thread>
-#include <iostream>
-#include <Windows.h>
-
-#include <GL/glew.h>
-
 #include <imgui/imgui.h>
 #include <imgui/imgui_impl_glfw.h>
 #include <imgui/imgui_impl_opengl3.h>
 
-#define GL_SILENCE_DEPRECATION    
-
-#include <GLFW/glfw3.h>
-#include <SOIL.h>
-#include <glm/glm.hpp>
-#include <glm/gtc/matrix_transform.hpp>
-#include <glm/gtc/type_ptr.hpp>
-
-#include <renderer/Renderer.h>
-#include <world/World.h>
-
 #include "Camera.h"
 #include "InputManager.h"
+#include "renderer/Renderer.h"
+#include "core/Camera.h"
+#include "core/InputManager.h"
+#include <world/chunk/ChunkInstance.h>
+#include <world/chunk/generation/ChunkGenerator.h>
+#include "world/chunk/rendering/ChunkMeshGenerator.h"
+#include <world/World.h>
+
 
 class Game
 {
+private:
+	int windowWidth = 800, windowHeight = 600;
 public:
-	Game();
-	~Game() { Cleanup(); };
-	bool Initialise(int windth, int height, std::string title);
+	bool Initialise(int width, int height);
 	void Run();
-	bool running = false;
-private:
-	GLFWwindow* m_window = nullptr;
-	InputManager m_inputManager;
-	std::unique_ptr <ImGuiIO> m_inguiIO = nullptr;
-	std::unique_ptr <ImGuiStyle> m_imguiStyle = nullptr;
-private:
-	GLfloat m_deltaTime = 0.0f;
-	GLfloat m_lastFrame = 0.0f;
-
-	GLuint m_width = 0, m_height = 0;
-private:
-	Renderer m_renderer;
-	std::unique_ptr<Camera> m_camera = nullptr;
-
-	void MainLoop();
-	void WorldUpdateLoop();
-
-	// временно тут 
-	void DoMovement();
 	void Cleanup();
+	Game();
 private:
+	// Initialisation
+	bool InitIMGUI();
+	bool InitWindow();
+private:
+	// worker threads
+	void MainLoop();
+private:
+	GLFWwindow* window = nullptr;
+	ImGuiIO io;
+	Camera camera = Camera(glm::vec3(0.0f, 0.0f, 5.0f));
+	GLfloat deltaTime = 0.0f;
+	GLfloat lastFrame = 0.0f;
+
+	Renderer m_renderer;
+private:
+	// temporarily here
+	void ProcessInput(GLFWwindow* window);
+	void WorldUpdateLoop();
 	World m_world;
-	int renderDistance = 8;
 };

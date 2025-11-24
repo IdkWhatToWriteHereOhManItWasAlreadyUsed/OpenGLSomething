@@ -9,8 +9,8 @@ public:
     InputManager();
     ~InputManager();
 
-    void Initialize(GLFWwindow* window);
-    void Update();
+    static void Initialize(GLFWwindow* window);
+    static void Update();
 
     static void KeyCallback(GLFWwindow* window, int key, int scancode, int action, int mode);
     static void MouseCallback(GLFWwindow* window, double xpos, double ypos);
