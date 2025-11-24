@@ -25,6 +25,9 @@ void Renderer::Initialise()
     glCullFace(GL_BACK);
     glFrontFace(GL_CCW);
     //
+
+    glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+    glEnable(GL_BLEND);
     m_shader = Shader("res/shaders/default.vs", "res/shaders/default.frag");
     InitTexture();
 }

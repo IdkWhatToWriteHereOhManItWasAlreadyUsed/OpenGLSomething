@@ -40,6 +40,11 @@ public class Geometry
 
     [JsonPropertyName("faces")]
     public List<Face> Faces { get; set; } = new List<Face>();
+
+    [JsonPropertyName("can_cull_faces")]
+    public List<string> CanCullFaces { get; set; } = new List<string>();
+    [JsonPropertyName("is_solid")]
+    public bool IsSolid { get; set; }
 }
 
 public class GeometriesData

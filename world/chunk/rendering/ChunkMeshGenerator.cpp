@@ -15,6 +15,8 @@ ChunkMeshGenerator::GetChunkMeshData(
 
     unsigned baseIndex = 0;
 
+    /*
+
     for (int x = 0; x < CHUNK_LENGTH; ++x)
     {
         for (int z = 0; z < CHUNK_WIDTH; ++z)
@@ -104,6 +106,7 @@ ChunkMeshGenerator::GetChunkMeshData(
             }
         }
     }
+    */
 
     return std::pair(allVertices, allIndices);
 }

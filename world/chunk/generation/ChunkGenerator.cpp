@@ -5,6 +5,7 @@ PerlinNoise ChunkGenerator::m_noise;
 
 void ChunkGenerator::GenerateChunk(ChunkInstance& chunk)
 {
+    /*
     int blocksPlaced = 0;
     int grassBlocks = 0;
     int dirtBlocks = 0;
@@ -53,6 +54,8 @@ void ChunkGenerator::GenerateChunk(ChunkInstance& chunk)
             }
         }
     }
+    */
+
     /*
     std::cout << "Position: (" << chunk.GetChunkX() << ", " << chunk.GetChunkZ() << ")" << std::endl;
     std::cout << "Height range: " << minHeight << " - " << maxHeight << std::endl;

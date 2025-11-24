@@ -1,7 +1,6 @@
 #include "BlockMeshGenerator.h"
 #include <array>
 
-
 std::vector<Vertex> BlockMeshGenerator::cubeVertices;
 std::vector<unsigned int> BlockMeshGenerator::cubeIndices;
 bool BlockMeshGenerator::isInitialized = false;
@@ -19,46 +18,46 @@ bool BlockMeshGenerator::isInitialized = false;
 
 void BlockMeshGenerator::Initialize()
 {
-    if (isInitialized) return;
     // 0 3 1   1 3 2
     cubeVertices =
     {
         // Back face (z = -0.5f) 
- {{ 0.5f,  0.5f, -0.5f}, {0.0f, 0.0f}},        // TR
- {{-0.5f,  0.5f, -0.5f}, {0.0625f, 0.0f}},     // TL
- {{-0.5f, -0.5f, -0.5f}, {0.0625f, 0.0625f}},  // BL
- {{ 0.5f, -0.5f, -0.5f}, {0.0f, 0.0625f}},     // BR
+        {{ 0.5f,  0.5f, -0.5f}, {0.0f, 0.0f}},        // TR
+        {{-0.5f,  0.5f, -0.5f}, {0.0625f, 0.0f}},     // TL
+        {{-0.5f, -0.5f, -0.5f}, {0.0625f, 0.0625f}},  // BL
+        {{ 0.5f, -0.5f, -0.5f}, {0.0f, 0.0625f}},     // BR
 
- // Front face (z = 0.5f) 
- {{-0.5f,  0.5f,  0.5f}, {0.0f, 0.0f}},        // TL
- {{ 0.5f,  0.5f,  0.5f}, {0.0625f, 0.0f}},     // TR
- {{ 0.5f, -0.5f,  0.5f}, {0.0625f, 0.0625f}},  // BR
- {{-0.5f, -0.5f,  0.5f}, {0.0f, 0.0625f}},     // BL
+        // Front face (z = 0.5f) 
+        {{-0.5f,  0.5f,  0.5f}, {0.0f, 0.0f}},        // TL
+        {{ 0.5f,  0.5f,  0.5f}, {0.0625f, 0.0f}},     // TR
+        {{ 0.5f, -0.5f,  0.5f}, {0.0625f, 0.0625f}},  // BR
+        {{-0.5f, -0.5f,  0.5f}, {0.0f, 0.0625f}},     // BL
 
- // Top face (y = 0.5f)
- {{-0.5f,  0.5f, -0.5f}, {0.0f, 0.0f}},        // BL (far left)
- {{ 0.5f,  0.5f, -0.5f}, {0.0625f, 0.0f}},     // BR (far right)
- {{ 0.5f,  0.5f,  0.5f}, {0.0625f, 0.0625f}},  // TR (near right)
- {{-0.5f,  0.5f,  0.5f}, {0.0f, 0.0625f}},     // TL (near left)
+        // Top face (y = 0.5f)
+        {{-0.5f,  0.5f, -0.5f}, {0.0f, 0.0f}},        // BL (far left)
+        {{ 0.5f,  0.5f, -0.5f}, {0.0625f, 0.0f}},     // BR (far right)
+        {{ 0.5f,  0.5f,  0.5f}, {0.0625f, 0.0625f}},  // TR (near right)
+        {{-0.5f,  0.5f,  0.5f}, {0.0f, 0.0625f}},     // TL (near left)
 
- // Bottom face (y = -0.5f)
- {{-0.5f,  -0.5f,  0.5f}, {0.0f, 0.0f}},       // TL
- {{ 0.5f,  -0.5f,  0.5f}, {0.0625f, 0.0f}},    // TR
- {{ 0.5f,  -0.5f, -0.5f}, {0.0625f, 0.0625f}}, // BR
- {{-0.5f,  -0.5f, -0.5f}, {0.0f, 0.0625f}},    // BL
+        // Bottom face (y = -0.5f)
+        {{-0.5f,  -0.5f,  0.5f}, {0.0f, 0.0f}},       // TL
+        {{ 0.5f,  -0.5f,  0.5f}, {0.0625f, 0.0f}},    // TR
+        {{ 0.5f,  -0.5f, -0.5f}, {0.0625f, 0.0625f}}, // BR
+        {{-0.5f,  -0.5f, -0.5f}, {0.0f, 0.0625f}},    // BL
 
- // Left face (x = -0.5f)
- {{-0.5f,  0.5f, -0.5f}, {0.0f, 0.0f}},        // TL
- {{-0.5f,  0.5f,  0.5f}, {0.0625f, 0.0f}},     // TR
- {{-0.5f, -0.5f,  0.5f}, {0.0625f, 0.0625f}},  // BR
- {{-0.5f, -0.5f, -0.5f}, {0.0f, 0.0625f}},     // BL
+        // Left face (x = -0.5f)
+        {{-0.5f,  0.5f, -0.5f}, {0.0f, 0.0f}},        // TL
+        {{-0.5f,  0.5f,  0.5f}, {0.0625f, 0.0f}},     // TR
+        {{-0.5f, -0.5f,  0.5f}, {0.0625f, 0.0625f}},  // BR
+        {{-0.5f, -0.5f, -0.5f}, {0.0f, 0.0625f}},     // BL
 
- // Right face (x = 0.5f)
- {{ 0.5f,  0.5f,  0.5f}, {0.0f, 0.0f}},        // TL
- {{ 0.5f,  0.5f, -0.5f}, {0.0625f, 0.0f}},     // TR
- {{ 0.5f, -0.5f, -0.5f}, {0.0625f, 0.0625f}},  // BR
- {{ 0.5f, -0.5f,  0.5f}, {0.0f, 0.0625f}},     // BL
-        };
+        // Right face (x = 0.5f)
+        {{ 0.5f,  0.5f,  0.5f}, {0.0f, 0.0f}},        // TL
+        {{ 0.5f,  0.5f, -0.5f}, {0.0625f, 0.0f}},     // TR
+        {{ 0.5f, -0.5f, -0.5f}, {0.0625f, 0.0625f}},  // BR
+        {{ 0.5f, -0.5f,  0.5f}, {0.0f, 0.0625f}},     // BL
+
+    };
 
     isInitialized = true;
 }
@@ -72,16 +71,13 @@ std::pair<std::vector<Vertex>, std::vector<GLuint>> BlockMeshGenerator::GetBlock
     const Block* bottom,
     const Block* top
 )
-{
-    if (!isInitialized) 
-        BlockMeshGenerator::Initialize();
-    
+{   
     std::vector<Vertex> blockVertices;
     std::vector<unsigned int> blockIndices;
 
     blockVertices.reserve(24);
     blockIndices.reserve(36);
-
+    /*
     if (block.type == BlockType::Air) 
         return std::pair(blockVertices, blockIndices);
 
@@ -116,6 +112,7 @@ std::pair<std::vector<Vertex>, std::vector<GLuint>> BlockMeshGenerator::GetBlock
 
         vertexOffset += 4;
     }
-
+      */
     return std::pair(blockVertices, blockIndices);
+  
 }

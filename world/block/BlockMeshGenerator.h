@@ -6,12 +6,10 @@
 
 class BlockMeshGenerator
 {
-    // WIP. Всякие загрузки мешей из файла и бла бла бла
 public:
     static std::vector<Vertex> cubeVertices;
     static std::vector<unsigned int> cubeIndices;
     static bool isInitialized;
-private:
     static void Initialize();
 
 public:
@@ -24,5 +22,5 @@ public:
         const Block* bottom,
         const Block* top
     );
-
+private:
 };

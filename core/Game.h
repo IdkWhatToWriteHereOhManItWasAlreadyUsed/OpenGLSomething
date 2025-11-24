@@ -13,6 +13,7 @@
 #include <world/chunk/generation/ChunkGenerator.h>
 #include "world/chunk/rendering/ChunkMeshGenerator.h"
 #include <world/World.h>
+#include <world/block/BlocksManager.h>
 
 
 class Game
@@ -25,11 +26,10 @@ public:
 	void Cleanup();
 	Game();
 private:
-	// Initialisation
 	bool InitIMGUI();
 	bool InitWindow();
+	bool InitBlocksManager();
 private:
-	// worker threads
 	void MainLoop();
 private:
 	GLFWwindow* window = nullptr;

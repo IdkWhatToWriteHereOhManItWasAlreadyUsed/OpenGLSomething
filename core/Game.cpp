@@ -75,10 +75,14 @@ bool Game::Initialise(int width, int height)
         return false;
     if (!InitIMGUI())
         return false;
+    if (!InitBlocksManager())
+        return false;
 
     m_renderer.Initialise();
     m_world.SetSeed(777);
     m_world.SetLoadingDistance(1);
+
+    BlockMeshGenerator::Initialize();
 	return true;
 }
 
@@ -124,6 +128,11 @@ bool Game::InitWindow()
     return true;
 }
 
+bool Game::InitBlocksManager()
+{
+    return BlocksManager::LoadBlocksData("res/blocks/blocks.json", "res/blocks/geometries.json");
+}
+
 void Game::Run()
 {
     std::thread worldThread(&Game::WorldUpdateLoop, this);
@@ -146,7 +155,7 @@ void Game::MainLoop()
         initialMemory = pmc.WorkingSetSize;
     }
 
-    static int loadingDistance = 1;
+    static int loadingDistance = 8;
 
     Frustum frustum;
 
