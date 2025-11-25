@@ -3,7 +3,6 @@
     {
       "block_name": "dirt",
       "geometry_type": "cube",
-	  "is_transparent": false,
       "faces": [
         {
           "face_name": "back_face",
@@ -35,12 +34,12 @@
           "texture_x": 2,
           "texture_z": 0
         }
-      ]
-	},
+      ],
+      "is_transparent": false
+    },
     {
       "block_name": "stone",
       "geometry_type": "cube",
-	  "is_transparent": false,
       "faces": [
         {
           "face_name": "back_face",
@@ -72,12 +71,12 @@
           "texture_x": 1,
           "texture_z": 0
         }
-      ]
+      ],
+      "is_transparent": false
     },
     {
       "block_name": "oak_plank",
       "geometry_type": "cube",
-	  "is_transparent": false,
       "faces": [
         {
           "face_name": "back_face",
@@ -109,50 +108,14 @@
           "texture_x": 4,
           "texture_z": 0
         }
-      ]
-    },
-    {
-      "block_name": "grass",
-      "geometry_type": "cube",
-	  "is_transparent": false,
-      "faces": [
-        {
-          "face_name": "back_face",
-          "texture_x": 3,
-          "texture_z": 0
-        },
-        {
-          "face_name": "front_face",
-          "texture_x": 3,
-          "texture_z": 0
-        },
-        {
-          "face_name": "top_face",
-          "texture_x": 2,
-          "texture_z": 9
-        },
-        {
-          "face_name": "bottom_face",
-          "texture_x": 2,
-          "texture_z": 0
-        },
-        {
-          "face_name": "left_face",
-          "texture_x": 3,
-          "texture_z": 0
-        },
-        {
-          "face_name": "right_face",
-          "texture_x": 3,
-          "texture_z": 0
-        }
-      ]
+      ],
+      "is_transparent": false
     },
     {
       "block_name": "air",
-	    "is_transparent": true,
       "geometry_type": "air",
-      "faces": []
+      "faces": [],
+      "is_transparent": true
     },
     {
       "block_name": "oak_wood",
@@ -188,12 +151,12 @@
           "texture_x": 4,
           "texture_z": 1
         }
-      ]
+      ],
+      "is_transparent": false
     },
     {
       "block_name": "tulip",
       "geometry_type": "grass",
-	  "is_transparent": true,
       "faces": [
         {
           "face_name": "diagonal_1_front",
@@ -205,24 +168,190 @@
           "texture_x": 12,
           "texture_z": 0
         }
-      ]
+      ],
+      "is_transparent": true
     },
     {
-      "block_name": "trava",
+      "block_name": "cobblestone",
+      "geometry_type": "cube",
+      "faces": [
+        {
+          "face_name": "back_face",
+          "texture_x": 0,
+          "texture_z": 1
+        },
+        {
+          "face_name": "front_face",
+          "texture_x": 0,
+          "texture_z": 1
+        },
+        {
+          "face_name": "top_face",
+          "texture_x": 0,
+          "texture_z": 1
+        },
+        {
+          "face_name": "bottom_face",
+          "texture_x": 0,
+          "texture_z": 1
+        },
+        {
+          "face_name": "left_face",
+          "texture_x": 0,
+          "texture_z": 1
+        },
+        {
+          "face_name": "right_face",
+          "texture_x": 0,
+          "texture_z": 1
+        }
+      ],
+      "is_transparent": false
+    },
+    {
+      "block_name": "grass_block",
+      "geometry_type": "cube",
+      "faces": [
+        {
+          "face_name": "back_face",
+          "texture_x": 3,
+          "texture_z": 0
+        },
+        {
+          "face_name": "front_face",
+          "texture_x": 3,
+          "texture_z": 0
+        },
+        {
+          "face_name": "top_face",
+          "texture_x": 0,
+          "texture_z": 0
+        },
+        {
+          "face_name": "bottom_face",
+          "texture_x": 2,
+          "texture_z": 0
+        },
+        {
+          "face_name": "left_face",
+          "texture_x": 3,
+          "texture_z": 0
+        },
+        {
+          "face_name": "right_face",
+          "texture_x": 3,
+          "texture_z": 0
+        }
+      ],
+      "is_transparent": false
+    },
+    {
+      "block_name": "short_grass",
       "geometry_type": "grass",
-	  "is_transparent": true,
       "faces": [
         {
           "face_name": "diagonal_1_front",
-          "texture_x": 10,
-          "texture_z": 5
+          "texture_x": 7,
+          "texture_z": 2
         },
         {
           "face_name": "diagonal_2_front",
-          "texture_x": 10,
-          "texture_z": 5
+          "texture_x": 7,
+          "texture_z": 2
         }
-      ]
+      ],
+      "is_transparent": true
+    },
+    {
+      "block_name": "leaves",
+      "geometry_type": "cube",
+      "faces": [
+        {
+          "face_name": "back_face",
+          "texture_x": 4,
+          "texture_z": 3
+        },
+        {
+          "face_name": "front_face",
+          "texture_x": 4,
+          "texture_z": 3
+        },
+        {
+          "face_name": "top_face",
+          "texture_x": 4,
+          "texture_z": 3
+        },
+        {
+          "face_name": "bottom_face",
+          "texture_x": 4,
+          "texture_z": 3
+        },
+        {
+          "face_name": "left_face",
+          "texture_x": 4,
+          "texture_z": 3
+        },
+        {
+          "face_name": "right_face",
+          "texture_x": 4,
+          "texture_z": 3
+        }
+      ],
+      "is_transparent": true
+    },
+    {
+      "block_name": "glass",
+      "geometry_type": "cube",
+      "faces": [
+        {
+          "face_name": "back_face",
+          "texture_x": 1,
+          "texture_z": 3
+        },
+        {
+          "face_name": "front_face",
+          "texture_x": 1,
+          "texture_z": 3
+        },
+        {
+          "face_name": "top_face",
+          "texture_x": 1,
+          "texture_z": 3
+        },
+        {
+          "face_name": "bottom_face",
+          "texture_x": 1,
+          "texture_z": 3
+        },
+        {
+          "face_name": "left_face",
+          "texture_x": 1,
+          "texture_z": 3
+        },
+        {
+          "face_name": "right_face",
+          "texture_x": 1,
+          "texture_z": 3
+        }
+      ],
+      "is_transparent": true
+    },
+    {
+      "block_name": "dandelion",
+      "geometry_type": "grass",
+      "faces": [
+        {
+          "face_name": "diagonal_1_front",
+          "texture_x": 13,
+          "texture_z": 0
+        },
+        {
+          "face_name": "diagonal_2_front",
+          "texture_x": 13,
+          "texture_z": 0
+        }
+      ],
+      "is_transparent": true
     }
   ]
 }

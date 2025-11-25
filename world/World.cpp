@@ -48,13 +48,8 @@ void World::UpdateChunks(float playerX, float playerZ)
             chunksToRemove.emplace_back(chunkX, chunkZ);
     }
 
-    std::unordered_set<GLuint> chunkMeshesToDelete;
-
-    for (const auto& chunkPos : chunksToRemove)
-    {
-        m_solidBlocksGraphicalData.DeleteAt(m_loadedChunks.at(chunkPos)->GetMeshID());
-        m_loadedChunks.erase(chunkPos);
-    }
+    std::unordered_set<GLuint> solidBlocksMeshesToDelete{};
+    std::unordered_set<GLuint> transparentBlocksMeshesToDelete{};
 
     for (auto x = minX; x <= maxX; ++x)
     {
@@ -95,22 +90,30 @@ void World::UpdateChunks(float playerX, float playerZ)
 
                     if (left)
                     {
-                        chunkMeshesToDelete.insert(left->GetMeshID());
+                        
+                        transparentBlocksMeshesToDelete.insert(left->GetTransparentBlocksMeshID()); 
+                        solidBlocksMeshesToDelete.insert(left->GetSolidBlocksMeshID());
                         left->InvalidateMeshData();
-                    }                    
+                    }
                     if (right)
                     {
-                        chunkMeshesToDelete.insert(right->GetMeshID());
+
+                        transparentBlocksMeshesToDelete.insert(right->GetTransparentBlocksMeshID()); 
+                        solidBlocksMeshesToDelete.insert(right->GetSolidBlocksMeshID());
                         right->InvalidateMeshData();
                     }
                     if (back)
                     {
-                        chunkMeshesToDelete.insert(back->GetMeshID());
+
+                        transparentBlocksMeshesToDelete.insert(back->GetTransparentBlocksMeshID()); 
+                        solidBlocksMeshesToDelete.insert(back->GetSolidBlocksMeshID());
                         back->InvalidateMeshData();
                     }
                     if (front)
                     {
-                        chunkMeshesToDelete.insert(front->GetMeshID());
+
+                        transparentBlocksMeshesToDelete.insert(front->GetTransparentBlocksMeshID()); 
+                        solidBlocksMeshesToDelete.insert(front->GetSolidBlocksMeshID());
                         front->InvalidateMeshData();
                     }
                 }
@@ -155,9 +158,22 @@ void World::UpdateChunks(float playerX, float playerZ)
         checkedChunk->SetTransparentBlocksMeshID(chunkSolidBlocksMeshID);
     }
 
-    for (const auto meshID : chunkMeshesToDelete)
+    for (const auto meshID : transparentBlocksMeshesToDelete)
+    {
+        m_transparentBlocksGraphicalData.DeleteAt(meshID);
+    }
+
+    for (const auto meshID : solidBlocksMeshesToDelete)
     {
         m_solidBlocksGraphicalData.DeleteAt(meshID);
+    }
+
+    for (const auto& chunkPos : chunksToRemove)
+    {
+        m_solidBlocksGraphicalData.DeleteAt(m_loadedChunks.at(chunkPos)->GetSolidBlocksMeshID());
+
+        m_transparentBlocksGraphicalData.DeleteAt(m_loadedChunks.at(chunkPos)->GetTransparentBlocksMeshID());
+        m_loadedChunks.erase(chunkPos);
     }
 }
 

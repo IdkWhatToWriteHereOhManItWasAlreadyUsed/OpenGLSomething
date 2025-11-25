@@ -1,34 +1,17 @@
 #include "ChunkGenerator.h"
 #include <iostream>
 #include <world/block/BlocksManager.h>
+#include <ctime>
 
 PerlinNoise ChunkGenerator::m_noise;
-const BlockInfo* ChunkGenerator::m_dirtBlock = nullptr;
-const BlockInfo* ChunkGenerator::m_dernBlock = nullptr;
-const BlockInfo* ChunkGenerator::m_stoneBlock = nullptr;
-const BlockInfo* ChunkGenerator::m_airBlock = nullptr;
-const BlockInfo* ChunkGenerator::m_grassBlock = nullptr;
 
 void ChunkGenerator::InitializeBlocks()
 {
-    m_dirtBlock = BlocksManager::GetBlockInfoByName("dirt");
-    m_dernBlock = BlocksManager::GetBlockInfoByName("grass");
-    m_stoneBlock = BlocksManager::GetBlockInfoByName("stone");
-    m_airBlock = BlocksManager::GetBlockInfoByName("air");
-    m_grassBlock = BlocksManager::GetBlockInfoByName("trava");
-
-    if (!m_dirtBlock) std::cout << "Warning: Dirt block not found" << std::endl;
-    if (!m_dernBlock) std::cout << "Warning: Grass block not found" << std::endl;
-    if (!m_stoneBlock) std::cout << "Warning: Stone block not found" << std::endl;
 }
 
 void ChunkGenerator::GenerateChunk(ChunkInstance& chunk)
 {
-    if (!m_dirtBlock || !m_dernBlock || !m_stoneBlock)
-    {
-        std::cout << "Blocks not initialized. Call InitializeBlocks() first." << std::endl;
-        return;
-    }
+    srand(time(0));
 
     int blocksPlaced = 0;
     int grassBlocks = 0;
@@ -59,31 +42,53 @@ void ChunkGenerator::GenerateChunk(ChunkInstance& chunk)
             {
                 if (y < intHeight - 3)
                 {
-                    chunk.SetBlock(x, y, z, Block(m_stoneBlock));
+                    chunk.SetBlock(x, y, z, Block(BlocksManager::GetBlockInfoByName("stone")));
                     stoneBlocks++;
                     blocksPlaced++;
                 }
                 else if (y < intHeight)
                 {
-                    chunk.SetBlock(x, y, z, Block(m_dirtBlock));
+                    chunk.SetBlock(x, y, z, Block(BlocksManager::GetBlockInfoByName("dirt")));
                     dirtBlocks++;
                     blocksPlaced++;
                 }
                 else if (y == intHeight)
                 {
-                    chunk.SetBlock(x, y, z, Block(m_dernBlock));
+                    chunk.SetBlock(x, y, z, Block(BlocksManager::GetBlockInfoByName("grass_block")));
                     grassBlocks++;
                     blocksPlaced++;
                 }
                 else if (y == intHeight + 1)
                 {
-                    chunk.SetBlock(x, y, z, Block(m_grassBlock));
-                    grassBlocks++;
+                    unsigned randNum = rand();
+
+                    if (randNum % 8 == 0)
+                    {
+                        chunk.SetBlock(x, y, z, Block(BlocksManager::GetBlockInfoByName("short_grass")));
+                    }
+                    else
+                    {
+                        if (randNum % 33 == 0)
+                            chunk.SetBlock(x, y, z, Block(BlocksManager::GetBlockInfoByName("tulip")));
+                        else
+                        {
+                            if (randNum % 22 == 0)
+                            {
+                                chunk.SetBlock(x, y, z, Block(BlocksManager::GetBlockInfoByName("dandelion")));
+                            }
+                            else
+                            {
+                                chunk.SetBlock(x, y, z, Block(BlocksManager::GetBlockInfoByName("air")));
+                                airBlocks++;
+                            }
+                        }
+                    }
+
                     blocksPlaced++;
                 }
                 else
                 {
-                    chunk.SetBlock(x, y, z, Block(m_airBlock));
+                    chunk.SetBlock(x, y, z, Block(BlocksManager::GetBlockInfoByName("air")));
                     airBlocks++;
                 }
             }

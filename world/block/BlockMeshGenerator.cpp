@@ -115,7 +115,6 @@ std::pair<std::vector<Vertex>, std::vector<GLuint>> BlockMeshGenerator::GetBlock
                 blockVertices.push_back(vertex);
             }
 
-          //  blockVertices.insert(blockVertices.end(), face.vertices.begin(), face.vertices.end());
             for (auto index : face.indices)
                 blockIndices.push_back(index + lastIndexOffset);
             lastIndexOffset += face.vertices.size();
