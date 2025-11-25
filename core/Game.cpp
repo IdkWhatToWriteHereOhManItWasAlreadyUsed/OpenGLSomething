@@ -3,6 +3,7 @@
 #include <windows.h> // debug memory
 #include <psapi.h>  
 #include <renderer/Frustum.h>
+#include <world/block/BlockMeshGenerator.h>
 
 /*
 std::vector<Vertex> cubeVertices =
@@ -83,7 +84,7 @@ bool Game::Initialise(int width, int height)
     m_world.SetLoadingDistance(8);
 
     ChunkGenerator::InitializeBlocks();
-    //BlockMeshGenerator::Initialize();
+    BlockMeshGenerator::InitialiseCachesMeshes();
 	return true;
 }
 
@@ -143,7 +144,7 @@ void Game::Run()
 
 void Game::MainLoop()
 {
-    //m_world.UpdateChunks(camera.Position.x, camera.Position.z);
+    m_world.UpdateChunks(camera.Position.x - 1, camera.Position.z -1);
     float lastTime = glfwGetTime();
     int frameCount = 0;
     float lastFPSTime = lastTime;
@@ -202,6 +203,8 @@ void Game::MainLoop()
         if (ImGui::SliderInt("Loading Distance", &loadingDistance, 1, 52))
             m_world.SetLoadingDistance(loadingDistance);
 
+        ImGui::SliderFloat("Speed", &camera.MovementSpeed, 10.0f, 520.0f);
+
         ImGui::End();
 
         glm::mat4 projection = glm::perspective
@@ -215,18 +218,49 @@ void Game::MainLoop()
 
         frustum.update(projection * view);
 
-        auto& worldGraphicalData = m_world.GetWorldGraphicalData();
-        worldGraphicalData.LoadGraphicalData();
 
-        for (auto& bufferItem : worldGraphicalData)
+        auto& solidBlocksGraphicalData = m_world.GetSolidBlocksGraphicalData();
+        solidBlocksGraphicalData.LoadGraphicalData();
+
+        for (auto& bufferItem : solidBlocksGraphicalData)
         {
             auto [min, max] = bufferItem.AABB;
             if (frustum.isAABBVisible(min, max))
                 m_renderer.AddToBatch(&bufferItem.mesh);
         }
 
+        m_renderer.RenderMeshes(model, view, projection);
+
+        // применить ебучие параметры для прозрачных
+      //  glDisable (GL_DEPTH_TEST);
+        
+        auto& transparentBlocksGraphicalData = m_world.GetTransparentBlocksGraphicalData();
+        transparentBlocksGraphicalData.LoadGraphicalData();
+
+        for (auto& bufferItem : transparentBlocksGraphicalData)
+        {
+            auto [min, max] = bufferItem.AABB;
+            if (frustum.isAABBVisible(min, max))
+                m_renderer.AddToBatch(&bufferItem.mesh);
+        }
 
         m_renderer.RenderMeshes(model, view, projection);
+        
+        // применить ебучи параметры для воды
+
+        // жестко отрендерить воду
+
+        // применить ебучи параметры для анимированныхз блоков
+
+        // жестко отрендерить анимированные блоки
+
+        // применить ебучи параметры для энтитисов
+
+        // жестко отрендерить энтитисы
+
+        // восстановить ебучие параметры
+
+        glEnable(GL_DEPTH_TEST);
 
         ImGui::Render();
         ImGui_ImplOpenGL3_RenderDrawData(ImGui::GetDrawData());

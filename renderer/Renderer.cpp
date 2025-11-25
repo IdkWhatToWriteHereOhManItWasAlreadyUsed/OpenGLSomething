@@ -27,6 +27,7 @@ void Renderer::Initialise()
     //
 
     glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+    glBlendFuncSeparate(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA, GL_ONE, GL_ONE_MINUS_SRC_ALPHA);
     glEnable(GL_BLEND);
     m_shader = Shader("res/shaders/default.vs", "res/shaders/default.frag");
     InitTexture();
@@ -115,4 +116,12 @@ void Renderer::RenderMeshes(const glm::mat4& model, const glm::mat4& view, const
         mesh->Draw();
     }
     glBindTexture(GL_TEXTURE_2D, 0);
+}
+
+void Renderer::SetSolidRenderingParams()
+{
+}
+
+void Renderer::SetTransparentRenderingParams()
+{
 }

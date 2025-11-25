@@ -16,7 +16,7 @@
         },
         {
           "face_name": "top_face",
-          "texture_x": 0,
+          "texture_x": 2,
           "texture_z": 0
         },
         {
@@ -119,13 +119,13 @@
         },
         {
           "face_name": "front_face",
-          "texture_x": 0,
+          "texture_x": 3,
           "texture_z": 0
         },
         {
           "face_name": "top_face",
-          "texture_x": 3,
-          "texture_z": 0
+          "texture_x": 2,
+          "texture_z": 9
         },
         {
           "face_name": "bottom_face",
@@ -148,6 +148,68 @@
       "block_name": "air",
       "geometry_type": "air",
       "faces": []
+    },
+    {
+      "block_name": "oak_wood",
+      "geometry_type": "cube",
+      "faces": [
+        {
+          "face_name": "back_face",
+          "texture_x": 4,
+          "texture_z": 1
+        },
+        {
+          "face_name": "front_face",
+          "texture_x": 4,
+          "texture_z": 1
+        },
+        {
+          "face_name": "top_face",
+          "texture_x": 5,
+          "texture_z": 1
+        },
+        {
+          "face_name": "bottom_face",
+          "texture_x": 5,
+          "texture_z": 1
+        },
+        {
+          "face_name": "left_face",
+          "texture_x": 4,
+          "texture_z": 1
+        },
+        {
+          "face_name": "right_face",
+          "texture_x": 4,
+          "texture_z": 1
+        }
+      ]
+    },
+    {
+      "block_name": "tulip",
+      "geometry_type": "grass",
+      "faces": [
+        {
+          "face_name": "diagonal_1_front",
+          "texture_x": 12,
+          "texture_z": 0
+        },
+        {
+          "face_name": "diagonal_1_back",
+          "texture_x": 12,
+          "texture_z": 0
+        },
+        {
+          "face_name": "diagonal_2_front",
+          "texture_x": 12,
+          "texture_z": 0
+        },
+        {
+          "face_name": "diagonal_2_back",
+          "texture_x": 12,
+          "texture_z": 0
+        }
+      ]
     }
   ]
 }

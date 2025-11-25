@@ -52,7 +52,7 @@ void World::UpdateChunks(float playerX, float playerZ)
 
     for (const auto& chunkPos : chunksToRemove)
     {
-        m_chunksGraphicalData.DeleteAt(m_loadedChunks.at(chunkPos)->GetMeshID());
+        m_solidBlocksGraphicalData.DeleteAt(m_loadedChunks.at(chunkPos)->GetMeshID());
         m_loadedChunks.erase(chunkPos);
     }
 
@@ -149,17 +149,24 @@ void World::UpdateChunks(float playerX, float playerZ)
         checkedChunk->GenerateGraphicalDataIfNeeded(left, right, front, back);
 
         auto chunkGraphicalData = checkedChunk->GetGraphicalData();
-        auto chunkMeshID = m_chunksGraphicalData.Write(chunkGraphicalData);
-        checkedChunk->SetMeshID(chunkMeshID);
+        auto chunkSolidBlocksMeshID = m_solidBlocksGraphicalData.Write(chunkGraphicalData.solidBlocksMeshData, chunkGraphicalData.AABB);
+        auto chunkTransparentBlocksMeshID = m_transparentBlocksGraphicalData.Write(chunkGraphicalData.transparentBlocksMeshData, chunkGraphicalData.AABB);
+        checkedChunk->SetSolidBlocksMeshID(chunkSolidBlocksMeshID);
+        checkedChunk->SetTransparentBlocksMeshID(chunkSolidBlocksMeshID);
     }
 
     for (const auto meshID : chunkMeshesToDelete)
     {
-        m_chunksGraphicalData.DeleteAt(meshID);
+        m_solidBlocksGraphicalData.DeleteAt(meshID);
     }
 }
 
-ChunkGraphicalDataBuffer& World::GetWorldGraphicalData()
+BlocksGraphicalDataBuffer& World::GetSolidBlocksGraphicalData()
 {
-    return m_chunksGraphicalData;
+    return m_solidBlocksGraphicalData;
+}
+
+BlocksGraphicalDataBuffer& World::GetTransparentBlocksGraphicalData()
+{
+    return m_transparentBlocksGraphicalData;
 }

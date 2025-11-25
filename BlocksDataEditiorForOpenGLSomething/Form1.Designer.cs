@@ -199,7 +199,7 @@
             // 
             // addBlockButton
             // 
-            addBlockButton.Location = new Point(50, 517);
+            addBlockButton.Location = new Point(49, 569);
             addBlockButton.Name = "addBlockButton";
             addBlockButton.Size = new Size(94, 29);
             addBlockButton.TabIndex = 12;
@@ -209,7 +209,7 @@
             // 
             // editCoordsButton
             // 
-            editCoordsButton.Location = new Point(50, 467);
+            editCoordsButton.Location = new Point(49, 520);
             editCoordsButton.Name = "editCoordsButton";
             editCoordsButton.Size = new Size(138, 29);
             editCoordsButton.TabIndex = 14;
@@ -219,7 +219,7 @@
             // 
             // deleteBlockButton
             // 
-            deleteBlockButton.Location = new Point(55, 569);
+            deleteBlockButton.Location = new Point(55, 621);
             deleteBlockButton.Name = "deleteBlockButton";
             deleteBlockButton.Size = new Size(94, 29);
             deleteBlockButton.TabIndex = 15;

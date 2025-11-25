@@ -11,7 +11,6 @@ struct Face
     std::vector<GLuint> indices; 
 };
 
-
 struct Geometry 
 {
     std::string geometry_type;
@@ -26,21 +25,21 @@ struct BlockFaceTexture
     int texture_z;
 };
 
-struct BlockInfo 
+struct BlockInfo
 {
     std::string block_name;
     std::string geometry_type;
     std::vector<BlockFaceTexture> faces;
-    // bool is_transparent;
-    // bool is_solid;
-    // float hardness;
+    bool is_transparent;
 };
 
 struct Block 
 {
-    const BlockInfo* blockInfo; 
+    const BlockInfo* blockInfo = nullptr; 
     Block() {};
-    Block(const BlockInfo* type) : blockInfo(type) {}
+    Block(const BlockInfo* info) : blockInfo(info) 
+    {
+    }
 
     std::string getName() const 
     {

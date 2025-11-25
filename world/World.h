@@ -8,7 +8,7 @@
 
 #include "chunk/ChunkInstance.h"
 #include "chunk/generation/ChunkGenerator.h"
-#include <renderer/GraphicalDataBuffers/ChunkGraphicalDataBuffer.h>
+#include <renderer/GraphicalDataBuffers/BlocksGraphicalDataBuffer.h>
 
 struct ChunkPositionHash
 {
@@ -43,7 +43,8 @@ class World
 private:
     std::unordered_map<std::pair<int, int>, std::unique_ptr<ChunkInstance>, ChunkPositionHash> m_loadedChunks;
     int m_loadingDistance = 6;
-    ChunkGraphicalDataBuffer m_chunksGraphicalData;
+    BlocksGraphicalDataBuffer m_solidBlocksGraphicalData;
+    BlocksGraphicalDataBuffer m_transparentBlocksGraphicalData;
 public:
     World();
     World(int seed);
@@ -52,5 +53,6 @@ public:
     int GetLoadingDistance() const { return m_loadingDistance; }
     void SetSeed(int seed) { ChunkGenerator::SetSeed(seed); }
     void UpdateChunks(float playerX, float playerZ);
-    ChunkGraphicalDataBuffer& GetWorldGraphicalData();
+    BlocksGraphicalDataBuffer& GetSolidBlocksGraphicalData();
+    BlocksGraphicalDataBuffer& GetTransparentBlocksGraphicalData();
 };

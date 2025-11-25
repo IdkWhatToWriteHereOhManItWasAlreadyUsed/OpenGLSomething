@@ -25,15 +25,17 @@ private:
 #include <array>
 #include <renderer/Mesh.h>
 #include "Block.h"
+#include <world/chunk/rendering/ChunkGraphicalData.h>
+#include <unordered_map>
 
 class BlockMeshGenerator
 {
 public:
-    static std::vector<Vertex> cubeVertices;
-    static std::vector<unsigned int> cubeIndices;
-    static bool isInitialized;;
+    static std::unordered_map<std::string, VertexDataPair> m_cachedGeometryMeshes;
 
 public:
+    
+    static void InitialiseCachesMeshes();
     static std::pair<std::vector<Vertex>, std::vector<GLuint>> GetBlockMeshData(
         const Block& block,
         const Block* back,
@@ -43,5 +45,4 @@ public:
         const Block* bottom,
         const Block* top
     );
-private:
 };

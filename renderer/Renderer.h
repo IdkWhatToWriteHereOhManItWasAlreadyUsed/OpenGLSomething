@@ -13,7 +13,9 @@ public:
 	void AddToBatch(Mesh* mesh);
 	void Clear();
 	void RenderMeshes(const glm::mat4& model, const  glm::mat4& view, const  glm::mat4& projection);
-
+	void SetSolidRenderingParams();
+	void SetTransparentRenderingParams();
+	// void SetWaterRenderingParams;
 private:
 	void InitTexture();
 	void ActivateTexture();

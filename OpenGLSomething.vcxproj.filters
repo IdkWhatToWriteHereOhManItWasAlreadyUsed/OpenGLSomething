@@ -112,7 +112,7 @@
     <ClCompile Include="world\block\BlocksManager.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="renderer\GraphicalDataBuffers\GraphicalDataBuffer.cpp">
+    <ClCompile Include="renderer\GraphicalDataBuffers\BlocksGraphicalDataBuffer.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
     <ClCompile Include="renderer\Frustum.cpp">
@@ -210,7 +210,7 @@
     <ClInclude Include="world\block\BlocksManager.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="renderer\GraphicalDataBuffers\ChunkGraphicalDataBuffer.h">
+    <ClInclude Include="renderer\GraphicalDataBuffers\BlocksGraphicalDataBuffer.h">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="world\chunk\rendering\ChunkGraphicalData.h">

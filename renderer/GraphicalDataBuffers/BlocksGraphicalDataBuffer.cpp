@@ -1,6 +1,6 @@
-#include "ChunkGraphicalDataBuffer.h"
+#include "BlocksGraphicalDataBuffer.h"
 
-ChunkGraphicalDataBuffer::ChunkGraphicalDataBuffer()
+BlocksGraphicalDataBuffer::BlocksGraphicalDataBuffer()
 {
     std::lock_guard<std::mutex> lock(m_mutex);
     m_graphicalData.reserve(3000);
@@ -13,7 +13,7 @@ ChunkGraphicalDataBuffer::ChunkGraphicalDataBuffer()
 }
 
 
-GLuint ChunkGraphicalDataBuffer::Write(ChunkGraphicalData& data)
+GLuint BlocksGraphicalDataBuffer::Write(VertexDataPair& data, AABB aabb)
 {
     std::lock_guard<std::mutex> lock(m_mutex);
     GLuint id;
@@ -26,12 +26,12 @@ GLuint ChunkGraphicalDataBuffer::Write(ChunkGraphicalData& data)
     else
         id = m_maxIndexToAdd++;
 
-    m_pending_writes[id] = std::move(data);
+    m_pending_writes[id] = { std::move(data), aabb };
     //  std::cout << "a " << id << '\n';
     return id;
 }
 
-void ChunkGraphicalDataBuffer::DeleteAt(GLuint id)
+void BlocksGraphicalDataBuffer::DeleteAt(GLuint id)
 {
     if (!id) return;
 
@@ -40,7 +40,7 @@ void ChunkGraphicalDataBuffer::DeleteAt(GLuint id)
         m_indicesToDelete.push(id);
 }
 
-void ChunkGraphicalDataBuffer::Clear()
+void BlocksGraphicalDataBuffer::Clear()
 {
     std::lock_guard<std::mutex> lock(m_mutex);
     for (auto& item : m_graphicalData)
@@ -54,7 +54,7 @@ void ChunkGraphicalDataBuffer::Clear()
     m_maxIndexToAdd = 0;
 }
 
-std::vector<GraphicalBufferItem>& ChunkGraphicalDataBuffer::LoadGraphicalData()
+std::vector<GraphicalBufferItem>& BlocksGraphicalDataBuffer::LoadGraphicalData()
 {
     std::lock_guard<std::mutex> lock(m_mutex);
 
@@ -75,10 +75,11 @@ std::vector<GraphicalBufferItem>& ChunkGraphicalDataBuffer::LoadGraphicalData()
     {
         if (id >= m_graphicalData.size())
             m_graphicalData.resize(id + 1);
+
         m_graphicalData[id].mesh.Create();
-        m_graphicalData[id].mesh.SetData(data.meshData.first, data.meshData.second);
+        m_graphicalData[id].mesh.SetData(data.first.first, data.first.second);
         m_graphicalData[id].mesh.SetupMesh();
-        m_graphicalData[id].AABB = data.AABB;
+        m_graphicalData[id].AABB = data.second;
         m_graphicalData[id].isDeleted = false;
     }
 

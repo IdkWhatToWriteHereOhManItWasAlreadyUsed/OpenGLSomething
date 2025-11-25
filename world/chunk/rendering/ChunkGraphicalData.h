@@ -12,8 +12,10 @@ typedef std::pair<glm::vec3, glm::vec3> AABB;
 
 struct ChunkGraphicalData
 {
-    GLuint meshIDinBuffer;
-    VertexDataPair meshData;
+    GLuint solidBlocksMeshIDinBuffer;
+    VertexDataPair solidBlocksMeshData;
+    GLuint transparentBlocksMeshIDinBuffer;
+    VertexDataPair transparentBlocksMeshData;
     AABB AABB;
     void setAABB(int chunkX, int chunkZ)
     {

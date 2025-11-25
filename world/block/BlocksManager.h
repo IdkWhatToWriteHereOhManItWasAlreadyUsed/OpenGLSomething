@@ -24,10 +24,10 @@ public:
 
     static const BlockInfo* GetBlockInfoByName(const std::string& name);
     static const std::vector<std::unique_ptr<BlockInfo>>& GetAllBlockTypes();
+    static const std::unordered_map<std::string, Geometry>& GetAllGeometries() { return m_geometries;} 
 
     static const Geometry* GetGeometry(const std::string& geometryType);
     static const Geometry* GetGeometryForBlock(const std::string& blockName);
-    static const Geometry* GetGeometryForBlockType(const BlockInfo* blockType);
 
     static size_t GetBlocksCount() { return m_blocks.size(); }
     static size_t GetGeometriesCount() { return m_geometries.size(); }

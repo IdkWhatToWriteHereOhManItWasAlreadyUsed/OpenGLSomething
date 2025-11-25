@@ -26,11 +26,12 @@ public:
 
     const ChunkGraphicalData& GetGraphicalData();
     AABB getAABB() { return m_graphicalData.AABB; }
-    void SetMeshID(GLuint id) { m_graphicalData.meshIDinBuffer = id; };
-    GLuint GetMeshID() { return m_graphicalData.meshIDinBuffer; }
+    void SetSolidBlocksMeshID(GLuint id) { m_graphicalData.solidBlocksMeshIDinBuffer = id; };
+    void SetTransparentBlocksMeshID(GLuint id) { m_graphicalData.transparentBlocksMeshIDinBuffer = id; };
+    GLuint GetMeshID() { return m_graphicalData.solidBlocksMeshIDinBuffer; }
 
     bool IsMeshValid() { return m_isMeshDataValid; }
-    void InvalidateMeshData() { m_isMeshDataValid = false; m_graphicalData.meshIDinBuffer = 0; }
+    void InvalidateMeshData() { m_isMeshDataValid = false; m_graphicalData.solidBlocksMeshIDinBuffer = 0; }
     void GenerateGraphicalDataIfNeeded(ChunkInstance* left, ChunkInstance* right, ChunkInstance* front, ChunkInstance* back);
 
 };

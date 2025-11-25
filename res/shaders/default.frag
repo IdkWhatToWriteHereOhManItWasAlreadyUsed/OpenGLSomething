@@ -31,4 +31,6 @@ void main()
     */
 
     color = texture(blocksTexture, TexCoords);
+    if (color.a == 0)
+    discard;
 }

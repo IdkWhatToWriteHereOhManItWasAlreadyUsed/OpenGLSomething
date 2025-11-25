@@ -82,9 +82,13 @@ BlockInfo BlocksManager::ParseBlockType(const nlohmann::json& blockJson)
     blockType.block_name = blockJson["block_name"];
     blockType.geometry_type = blockJson["geometry_type"];
 
-    if (blockJson.contains("faces") && blockJson["faces"].is_array()) 
+    if (blockJson.contains("is_transparent")) {
+        blockType.is_transparent = blockJson["is_transparent"];
+    }
+
+    if (blockJson.contains("faces") && blockJson["faces"].is_array())
     {
-        for (const auto& faceJson : blockJson["faces"]) 
+        for (const auto& faceJson : blockJson["faces"])
         {
             BlockFaceTexture face;
             face.face_name = faceJson["face_name"];
@@ -103,15 +107,15 @@ Geometry BlocksManager::ParseGeometry(const nlohmann::json& geometryJson)
 
     geometry.geometry_type = geometryJson["geometry_type"];
 
-    if (geometryJson.contains("faces") && geometryJson["faces"].is_array()) 
+    if (geometryJson.contains("faces") && geometryJson["faces"].is_array())
     {
-        for (const auto& faceJson : geometryJson["faces"]) 
+        for (const auto& faceJson : geometryJson["faces"])
             geometry.faces.push_back(ParseFace(faceJson));
     }
 
-    if (geometryJson.contains("can_cull_faces") && geometryJson["can_cull_faces"].is_array()) 
+    if (geometryJson.contains("can_cull_faces") && geometryJson["can_cull_faces"].is_array())
     {
-        for (const auto& faceName : geometryJson["can_cull_faces"]) 
+        for (const auto& faceName : geometryJson["can_cull_faces"])
             geometry.can_cull_faces.push_back(faceName);
     }
 
@@ -173,11 +177,6 @@ const Geometry* BlocksManager::GetGeometry(const std::string& geometryType)
 const Geometry* BlocksManager::GetGeometryForBlock(const std::string& blockName)
 {
     const BlockInfo* blockType = GetBlockInfoByName(blockName);
-    return blockType ? GetGeometry(blockType->geometry_type) : nullptr;
-}
-
-const Geometry* BlocksManager::GetGeometryForBlockType(const BlockInfo* blockType)
-{
     return blockType ? GetGeometry(blockType->geometry_type) : nullptr;
 }
 

@@ -4,25 +4,27 @@
 
 PerlinNoise ChunkGenerator::m_noise;
 const BlockInfo* ChunkGenerator::m_dirtBlock = nullptr;
-const BlockInfo* ChunkGenerator::m_grassBlock = nullptr;
+const BlockInfo* ChunkGenerator::m_dernBlock = nullptr;
 const BlockInfo* ChunkGenerator::m_stoneBlock = nullptr;
 const BlockInfo* ChunkGenerator::m_airBlock = nullptr;
+const BlockInfo* ChunkGenerator::m_grassBlock = nullptr;
 
 void ChunkGenerator::InitializeBlocks()
 {
     m_dirtBlock = BlocksManager::GetBlockInfoByName("dirt");
-    m_grassBlock = BlocksManager::GetBlockInfoByName("grass");
+    m_dernBlock = BlocksManager::GetBlockInfoByName("grass");
     m_stoneBlock = BlocksManager::GetBlockInfoByName("stone");
     m_airBlock = BlocksManager::GetBlockInfoByName("air");
+    m_grassBlock = BlocksManager::GetBlockInfoByName("trava");
 
     if (!m_dirtBlock) std::cout << "Warning: Dirt block not found" << std::endl;
-    if (!m_grassBlock) std::cout << "Warning: Grass block not found" << std::endl;
+    if (!m_dernBlock) std::cout << "Warning: Grass block not found" << std::endl;
     if (!m_stoneBlock) std::cout << "Warning: Stone block not found" << std::endl;
 }
 
 void ChunkGenerator::GenerateChunk(ChunkInstance& chunk)
 {
-    if (!m_dirtBlock || !m_grassBlock || !m_stoneBlock)
+    if (!m_dirtBlock || !m_dernBlock || !m_stoneBlock)
     {
         std::cout << "Blocks not initialized. Call InitializeBlocks() first." << std::endl;
         return;
@@ -68,6 +70,12 @@ void ChunkGenerator::GenerateChunk(ChunkInstance& chunk)
                     blocksPlaced++;
                 }
                 else if (y == intHeight)
+                {
+                    chunk.SetBlock(x, y, z, Block(m_dernBlock));
+                    grassBlocks++;
+                    blocksPlaced++;
+                }
+                else if (y == intHeight + 1)
                 {
                     chunk.SetBlock(x, y, z, Block(m_grassBlock));
                     grassBlocks++;

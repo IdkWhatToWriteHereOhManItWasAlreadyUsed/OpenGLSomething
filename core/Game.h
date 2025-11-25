@@ -34,7 +34,7 @@ private:
 private:
 	GLFWwindow* window = nullptr;
 	ImGuiIO io;
-	Camera camera = Camera(glm::vec3(0.0f, 0.0f, 5.0f));
+	Camera camera = Camera(glm::vec3(0.0f, 100.0f, 0.0f));
 	GLfloat deltaTime = 0.0f;
 	GLfloat lastFrame = 0.0f;
 
