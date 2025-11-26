@@ -33,8 +33,7 @@
     </None>
     <None Include="res\blocks\geometries.json" />
     <None Include="res\blocks\blocks.json" />
-    <None Include="res\shaders\line.vs" />
-    <None Include="res\shaders\line.frag" />
+    <None Include="res\shaders\transparent.frag" />
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="Main.cpp">
@@ -224,5 +223,10 @@
     <Natvis Include="imgui\imgui.natvis">
       <Filter>imgui</Filter>
     </Natvis>
+  </ItemGroup>
+  <ItemGroup>
+    <Text Include="res\shaders\transparent.vs">
+      <Filter>Source Files</Filter>
+    </Text>
   </ItemGroup>
 </Project>

@@ -2,35 +2,28 @@
 
 in vec3 FragPos;
 in vec2 TexCoords;
+in float FogFactor;
 
 uniform vec3 lightPos;
 uniform vec3 lightColor;
-uniform sampler2D blocksTexture; 
+uniform vec4 fogColor;
 
+uniform sampler2D blocksTexture; 
 uniform vec3 objectColor;
 
 out vec4 color;
 
 void main()
 {
-    // пока что без света, он будет потом
-
-    /*
-        vec4 texColor = texture(blocksTexture, TexCoords);
-        //vec3 texColor = objectColor;
+    vec4 texColor = texture(blocksTexture, TexCoords);
     
-        float ambientStrength = 0.1f;
-        vec3 ambient = ambientStrength * lightColor;
-
-        vec3 norm = normalize(Normal);
-        vec3 lightDir = normalize(lightPos - FragPos);
-        float diff = max(dot(norm, lightDir), 0.0);
-        vec3 diffuse = diff * lightColor;
+    if (texColor.a < 0.1)
+        discard;
     
-        color = vec4((ambient + diffuse), 1.0f) * texColor;
-    */
+    vec4 finalColor = texColor;
 
-    color = texture(blocksTexture, TexCoords);
-    if (color.a == 0)
-    discard;
+    //finalColor.rgb = mix(texColor.rgb, objectColor, 0.3);
+
+    finalColor = mix(finalColor, fogColor, FogFactor);
+    color = finalColor;
 }

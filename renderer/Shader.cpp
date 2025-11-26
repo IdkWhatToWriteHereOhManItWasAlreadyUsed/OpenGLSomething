@@ -120,6 +120,11 @@ void Shader::SetUniform4f(const std::string& name, float x, float y, float z, fl
     glUniform4f(GetUniformLocation(name), x, y, z, w);
 }
 
+void Shader::SetUniform4f(const std::string& name, const glm::vec4& value)
+{
+    glUniform4f(GetUniformLocation(name), value.x, value.y, value.z, value.w);
+}
+
 void Shader::SetUniformMatrix4fv(const std::string& name, const glm::mat4& matrix)
 {
     glUniformMatrix4fv(GetUniformLocation(name), 1, GL_FALSE, glm::value_ptr(matrix));

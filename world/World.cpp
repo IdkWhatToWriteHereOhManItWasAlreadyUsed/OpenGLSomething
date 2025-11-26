@@ -15,12 +15,12 @@ World::~World()
 }
 
 
-void World::UpdateChunks(float playerX, float playerZ)
+void World::UpdateChunks(float playerX, float playerZ, bool forceUpdate)
 {
     static float prevPlayerX = playerX;
     static float prevPlayerZ = playerZ;
 
-    if (playerX == prevPlayerX && playerZ == prevPlayerZ)
+    if (playerX == prevPlayerX && playerZ == prevPlayerZ && !forceUpdate)
         return;
 
     prevPlayerX = playerX;
@@ -155,7 +155,7 @@ void World::UpdateChunks(float playerX, float playerZ)
         auto chunkSolidBlocksMeshID = m_solidBlocksGraphicalData.Write(chunkGraphicalData.solidBlocksMeshData, chunkGraphicalData.AABB);
         auto chunkTransparentBlocksMeshID = m_transparentBlocksGraphicalData.Write(chunkGraphicalData.transparentBlocksMeshData, chunkGraphicalData.AABB);
         checkedChunk->SetSolidBlocksMeshID(chunkSolidBlocksMeshID);
-        checkedChunk->SetTransparentBlocksMeshID(chunkSolidBlocksMeshID);
+        checkedChunk->SetTransparentBlocksMeshID(chunkTransparentBlocksMeshID);
     }
 
     for (const auto meshID : transparentBlocksMeshesToDelete)

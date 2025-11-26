@@ -4,6 +4,7 @@
 #include <psapi.h>  
 #include <renderer/Frustum.h>
 #include <world/block/BlockMeshGenerator.h>
+#include <renderer/Shader.h>
 
 /*
 std::vector<Vertex> cubeVertices =
@@ -127,6 +128,7 @@ bool Game::InitWindow()
     glViewport(0, 0, windowWidth, windowHeight);
 
     InputManager::Initialize(window);
+    InputManager::SetMouseCursorVisible(false);
     return true;
 }
 
@@ -142,9 +144,11 @@ void Game::Run()
     worldThread.join();
 }
 
+bool forceUpdate = false;
+
 void Game::MainLoop()
 {
-    m_world.UpdateChunks(camera.Position.x - 1, camera.Position.z -1);
+    m_world.UpdateChunks(camera.Position.x, camera.Position.z, true);
     float lastTime = glfwGetTime();
     int frameCount = 0;
     float lastFPSTime = lastTime;
@@ -160,6 +164,9 @@ void Game::MainLoop()
     static int loadingDistance = 8;
 
     Frustum frustum;
+    auto shader = Shader("res/shaders/default.vs", "res/shaders/default.frag");
+
+    auto transparentShader = Shader("res/shaders/transparent.vs", "res/shaders/default.frag");
 
     while (!glfwWindowShouldClose(window))
     {
@@ -201,7 +208,11 @@ void Game::MainLoop()
         ImGui::Text("Memory Change: %+f MB", memoryChangeMB);
 
         if (ImGui::SliderInt("Loading Distance", &loadingDistance, 1, 52))
+        {
             m_world.SetLoadingDistance(loadingDistance);
+            forceUpdate = true;
+            //m_world.UpdateChunks(camera.Position.x, camera.Position.z, true);
+        }      
 
         ImGui::SliderFloat("Speed", &camera.MovementSpeed, 10.0f, 520.0f);
 
@@ -218,6 +229,15 @@ void Game::MainLoop()
 
         frustum.update(projection * view);
 
+        shader.Use();
+        shader.SetUniformMatrix4fv("projection", projection);
+        shader.SetUniformMatrix4fv("view", view);
+        shader.SetUniformMatrix4fv("model", model);
+        shader.SetUniform3f("cameraPos", camera.Position);
+        shader.SetUniform4f("fogColor", 0.52f, 0.8f, 0.96f, 1.0f);
+
+        shader.SetUniform1f("fogEnd", static_cast<GLfloat>(m_world.GetLoadingDistance() - 2) * 16.0f);
+        shader.SetUniform1f("fogStart", static_cast<GLfloat>(m_world.GetLoadingDistance() - 3) * 16.0f);
 
         auto& solidBlocksGraphicalData = m_world.GetSolidBlocksGraphicalData();
         solidBlocksGraphicalData.LoadGraphicalData();
@@ -231,8 +251,17 @@ void Game::MainLoop()
 
         m_renderer.RenderMeshes(model, view, projection);
 
-        // применить ебучие параметры для прозрачных
-      //  glDisable (GL_DEPTH_TEST);
+        transparentShader.Use();
+        transparentShader.SetUniformMatrix4fv("projection", projection);
+        transparentShader.SetUniformMatrix4fv("view", view);
+        transparentShader.SetUniformMatrix4fv("model", model);
+        transparentShader.SetUniform3f("cameraPos", camera.Position);
+        transparentShader.SetUniform4f("fogColor", 0.52f, 0.8f, 0.96f, 1.0f);
+
+        transparentShader.SetUniform1f("fogEnd", static_cast<GLfloat>(m_world.GetLoadingDistance() - 2) * 16.0f);
+        transparentShader.SetUniform1f("fogStart", static_cast<GLfloat>(m_world.GetLoadingDistance() - 3) * 16.0f);
+
+        transparentShader.SetUniform1f("time", currentFrame);
         
         auto& transparentBlocksGraphicalData = m_world.GetTransparentBlocksGraphicalData();
         transparentBlocksGraphicalData.LoadGraphicalData();
@@ -245,22 +274,6 @@ void Game::MainLoop()
         }
 
         m_renderer.RenderMeshes(model, view, projection);
-        
-        // применить ебучи параметры для воды
-
-        // жестко отрендерить воду
-
-        // применить ебучи параметры для анимированныхз блоков
-
-        // жестко отрендерить анимированные блоки
-
-        // применить ебучи параметры для энтитисов
-
-        // жестко отрендерить энтитисы
-
-        // восстановить ебучие параметры
-
-        glEnable(GL_DEPTH_TEST);
 
         ImGui::Render();
         ImGui_ImplOpenGL3_RenderDrawData(ImGui::GetDrawData());
@@ -274,13 +287,21 @@ void Game::WorldUpdateLoop()
 {
     while (!glfwWindowShouldClose(window))
     {
-        m_world.UpdateChunks(camera.Position.x, camera.Position.z);
+       
         ImGui_ImplGlfw_Sleep(100);
+        if (forceUpdate)
+        {
+            m_world.UpdateChunks(camera.Position.x, camera.Position.z, forceUpdate);
+            forceUpdate = false;
+        }
+        else
+            m_world.UpdateChunks(camera.Position.x, camera.Position.z, forceUpdate);
     }
 }
 
 void Game::ProcessInput(GLFWwindow* window)
 {
+    glm::vec2 mouseOffset = InputManager::GetMouseDelta();
     if (InputManager::IsKeyDown(GLFW_KEY_W))
         camera.ProcessKeyboard(FORWARD, deltaTime);
     if (InputManager::IsKeyDown(GLFW_KEY_S))
@@ -291,10 +312,19 @@ void Game::ProcessInput(GLFWwindow* window)
         camera.ProcessKeyboard(RIGHT, deltaTime);
     if (InputManager::IsKeyDown(GLFW_KEY_ESCAPE))
         glfwSetWindowShouldClose(window, true);
+    if (InputManager::IsKeyDown(GLFW_KEY_LEFT_CONTROL))
+    {
 
-    glm::vec2 mouseOffset = InputManager::GetMouseDelta();
-    if (glfwGetMouseButton(window, GLFW_MOUSE_BUTTON_1) == GLFW_PRESS)
+        InputManager::SetMouseCursorVisible(true);
+    }
+    else
+    {
         camera.ProcessMouseMovement(mouseOffset.x, mouseOffset.y);
+    }
+    if (InputManager::IsKeyUp(GLFW_KEY_LEFT_CONTROL))
+    {
+        InputManager::SetMouseCursorVisible(false);
+    }
 }
 
 void Game::Cleanup()

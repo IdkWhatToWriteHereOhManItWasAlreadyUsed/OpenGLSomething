@@ -12,6 +12,7 @@ public:
 	void Initialise();
 	void AddToBatch(Mesh* mesh);
 	void Clear();
+	void ClearBarchQueue() { m_batchQueue.clear(); }
 	void RenderMeshes(const glm::mat4& model, const  glm::mat4& view, const  glm::mat4& projection);
 	void SetSolidRenderingParams();
 	void SetTransparentRenderingParams();
@@ -20,7 +21,6 @@ private:
 	void InitTexture();
 	void ActivateTexture();
 private:
-	Shader m_shader;
 	GLuint m_blocksTextureAtlas = 0;
 	std::vector<Mesh*> m_batchQueue;
 };

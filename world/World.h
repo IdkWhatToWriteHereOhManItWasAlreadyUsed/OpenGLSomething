@@ -52,7 +52,7 @@ public:
     void SetLoadingDistance(int distance) { m_loadingDistance = distance; }
     int GetLoadingDistance() const { return m_loadingDistance; }
     void SetSeed(int seed) { ChunkGenerator::SetSeed(seed); }
-    void UpdateChunks(float playerX, float playerZ);
+    void UpdateChunks(float playerX, float playerZ, bool forceUpdate);
     BlocksGraphicalDataBuffer& GetSolidBlocksGraphicalData();
     BlocksGraphicalDataBuffer& GetTransparentBlocksGraphicalData();
 };

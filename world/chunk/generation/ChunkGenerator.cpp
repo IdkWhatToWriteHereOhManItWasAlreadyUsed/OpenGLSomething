@@ -68,11 +68,11 @@ void ChunkGenerator::GenerateChunk(ChunkInstance& chunk)
                     }
                     else
                     {
-                        if (randNum % 33 == 0)
+                        if (randNum % 52 == 0)
                             chunk.SetBlock(x, y, z, Block(BlocksManager::GetBlockInfoByName("tulip")));
                         else
                         {
-                            if (randNum % 22 == 0)
+                            if (randNum % 53 == 0)
                             {
                                 chunk.SetBlock(x, y, z, Block(BlocksManager::GetBlockInfoByName("dandelion")));
                             }

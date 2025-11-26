@@ -166,8 +166,7 @@
     <None Include="res\blocks\geometries.json" />
     <None Include="res\shaders\default.frag" />
     <None Include="res\shaders\default.vs" />
-    <None Include="res\shaders\line.frag" />
-    <None Include="res\shaders\line.vs" />
+    <None Include="res\shaders\transparent.frag" />
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="core\Camera.cpp" />
@@ -189,6 +188,9 @@
     <ClCompile Include="renderer\GraphicalDataBuffers\BlocksGraphicalDataBuffer.cpp" />
     <ClCompile Include="renderer\Renderer.cpp" />
     <ClCompile Include="renderer\Shader.cpp" />
+    <Text Include="res\shaders\transparent.vs">
+      <FileType>Document</FileType>
+    </Text>
     <ClCompile Include="world\block\BlocksManager.cpp" />
     <ClCompile Include="world\block\BlockMeshGenerator.cpp" />
     <ClCompile Include="world\chunk\ChunkInstance.cpp" />
