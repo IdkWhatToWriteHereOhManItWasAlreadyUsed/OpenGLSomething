@@ -4,21 +4,22 @@
 #include <string>
 #include <renderer/Mesh.h>
 
-struct Face 
+struct Face
 {
     std::string name;
+    glm::vec3 normal;
     std::vector<Vertex> vertices;
-    std::vector<GLuint> indices; 
+    std::vector<GLuint> indices;
 };
 
-struct Geometry 
+struct Geometry
 {
     std::string geometry_type;
     std::vector<Face> faces;
     std::vector<std::string> can_cull_faces;
 };
 
-struct BlockFaceTexture 
+struct BlockFaceTexture
 {
     std::string face_name;
     int texture_x;
@@ -33,16 +34,22 @@ struct BlockInfo
     bool is_transparent;
 };
 
-struct Block 
+struct Block
 {
-    const BlockInfo* blockInfo = nullptr; 
+    const BlockInfo* blockInfo = nullptr;
     Block() {};
-    Block(const BlockInfo* info) : blockInfo(info) 
+    Block(const BlockInfo* info) : blockInfo(info)
     {
     }
 
-    std::string getName() const 
+    std::string getName() const
     {
         return blockInfo->block_name;
+    }
+
+    bool isSolid() const
+    {
+        if (!blockInfo) return false;
+        return !blockInfo->is_transparent;
     }
 };

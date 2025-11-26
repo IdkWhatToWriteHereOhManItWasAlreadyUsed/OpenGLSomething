@@ -9,6 +9,7 @@
 #include "chunk/ChunkInstance.h"
 #include "chunk/generation/ChunkGenerator.h"
 #include <renderer/GraphicalDataBuffers/BlocksGraphicalDataBuffer.h>
+#include <glm/glm.hpp>
 
 struct ChunkPositionHash
 {
@@ -53,6 +54,7 @@ public:
     int GetLoadingDistance() const { return m_loadingDistance; }
     void SetSeed(int seed) { ChunkGenerator::SetSeed(seed); }
     void UpdateChunks(float playerX, float playerZ, bool forceUpdate);
+    Block* GetBlockPlayerLooksAt(glm::vec3 rayStart, glm::vec3 rayDir, GLfloat distance);
     BlocksGraphicalDataBuffer& GetSolidBlocksGraphicalData();
     BlocksGraphicalDataBuffer& GetTransparentBlocksGraphicalData();
 };

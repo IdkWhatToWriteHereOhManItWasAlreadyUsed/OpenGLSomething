@@ -159,15 +159,12 @@ void Game::MainLoop()
     PROCESS_MEMORY_COUNTERS pmc;
     SIZE_T initialMemory = 0;
     if (GetProcessMemoryInfo(GetCurrentProcess(), &pmc, sizeof(pmc)))
-    {
         initialMemory = pmc.WorkingSetSize;
-    }
 
     int loadingDistance = 16;
-
     Frustum frustum;
-    auto solidShader = Shader("res/shaders/default.vs", "res/shaders/default.frag");
 
+    auto solidShader = Shader("res/shaders/default.vs", "res/shaders/default.frag");
     auto transparentShader = Shader("res/shaders/transparent.vs", "res/shaders/default.frag");
 
     float lightAngle = 90.0f;
@@ -198,9 +195,8 @@ void Game::MainLoop()
 
         SIZE_T currentMemory = 0;
         if (GetProcessMemoryInfo(GetCurrentProcess(), &pmc, sizeof(pmc)))
-        {
             currentMemory = pmc.WorkingSetSize;
-        }
+
         float memoryMB = static_cast<float>(currentMemory) / (1024.0f * 1024.0f);
         float memoryChangeMB = static_cast<float>(currentMemory - initialMemory) / (1024.0f * 1024.0f);
 
@@ -216,7 +212,6 @@ void Game::MainLoop()
         {
             m_world.SetLoadingDistance(loadingDistance);
             forceUpdate = true;
-            //m_world.UpdateChunks(camera.Position.x, camera.Position.z, true);
         }      
 
         ImGui::SliderFloat("Speed", &camera.MovementSpeed, 10.0f, 520.0f);
@@ -226,7 +221,6 @@ void Game::MainLoop()
         ImGui::SliderFloat("Light Radius", &lightRadius, 100.0f, 50000.0f);
 
         ImGui::End();
-
         glm::mat4 projection = glm::perspective
         (
             glm::radians(camera.Zoom), 
@@ -241,6 +235,16 @@ void Game::MainLoop()
         glm::vec3 lightPos = glm::vec3(lightX, lightY, 0.0f);
 
         frustum.update(projection * view);
+
+        glm::vec3 rayStart = camera.Position;
+        glm::vec3 rayDir = camera.Front;
+
+
+
+
+
+
+
 
         solidShader.Use();
         solidShader.SetUniformMatrix4fv("projection", projection);
@@ -265,8 +269,6 @@ void Game::MainLoop()
         }
 
         m_renderer.RenderMeshes(model, view, projection);
-
-        // сейчас быстро напишем изменялку скорости ветра
 
         transparentShader.Use();
         transparentShader.SetUniformMatrix4fv("projection", projection);

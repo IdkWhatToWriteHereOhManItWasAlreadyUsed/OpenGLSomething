@@ -1,5 +1,6 @@
 #version 330 core
 layout (location = 0) in vec3 position;
+layout (location = 2) in vec3 normal;
 layout (location = 1) in vec2 texCoord;
 
 uniform mat4 model;
@@ -11,18 +12,19 @@ uniform float fogStart;
 uniform float fogEnd;
 
 out vec3 FragPos;  
+out vec3 Normal;
 out vec2 TexCoords;
 out float FogFactor;
 
 void main()
 {
     FragPos = vec3(model * vec4(position, 1.0f));
+    Normal = mat3(transpose(inverse(model))) * normal;
     TexCoords = texCoord;
     
     float distance = length(FragPos - cameraPos);
     
-    float fogFactor = 1.0 - exp(-pow(fogDensity * distance, 2.0));
-    fogFactor = (distance - fogStart) / (fogEnd - fogStart);
+    float fogFactor = (distance - fogStart) / (fogEnd - fogStart);
     FogFactor = clamp(fogFactor, 0.0, 1.0);
     
     gl_Position = projection * view * model * vec4(position, 1.0f);

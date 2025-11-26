@@ -8,10 +8,10 @@ std::unordered_map<std::string, Geometry> BlocksManager::m_geometries;
 
 bool BlocksManager::LoadBlocksData(const std::string& blocksJsonPath, const std::string& geometriesJsonPath)
 {
-    if (!LoadGeometries(geometriesJsonPath)) 
+    if (!LoadGeometries(geometriesJsonPath))
         return false;
 
-    if (!LoadBlocks(blocksJsonPath)) 
+    if (!LoadBlocks(blocksJsonPath))
         return false;
 
     return true;
@@ -19,20 +19,20 @@ bool BlocksManager::LoadBlocksData(const std::string& blocksJsonPath, const std:
 
 bool BlocksManager::LoadBlocks(const std::string& filePath)
 {
-    try 
+    try
     {
         std::ifstream file(filePath);
-        if (!file.is_open()) 
+        if (!file.is_open())
             return false;
-        
+
         json data = json::parse(file);
 
-        if (data.contains("blocks") && data["blocks"].is_array()) 
+        if (data.contains("blocks") && data["blocks"].is_array())
         {
             for (const auto& blockJson : data["blocks"]) {
                 auto blockType = std::make_unique<BlockInfo>(ParseBlockType(blockJson));
 
-                if (m_geometries.find(blockType->geometry_type) == m_geometries.end()) 
+                if (m_geometries.find(blockType->geometry_type) == m_geometries.end())
                     continue;
 
                 BlockInfo* blockPtr = blockType.get();
@@ -43,7 +43,7 @@ bool BlocksManager::LoadBlocks(const std::string& filePath)
 
         return true;
     }
-    catch (const std::exception& e) 
+    catch (const std::exception& e)
     {
         return false;
     }
@@ -51,25 +51,24 @@ bool BlocksManager::LoadBlocks(const std::string& filePath)
 
 bool BlocksManager::LoadGeometries(const std::string& filePath)
 {
-    try 
+    try
     {
         std::ifstream file(filePath);
-        if (!file.is_open()) 
+        if (!file.is_open())
             return false;
-       
 
         json data = json::parse(file);
 
-        if (data.contains("geometries") && data["geometries"].is_array()) 
-            for (const auto& geometryJson : data["geometries"]) 
+        if (data.contains("geometries") && data["geometries"].is_array())
+            for (const auto& geometryJson : data["geometries"])
             {
                 Geometry geometry = ParseGeometry(geometryJson);
                 m_geometries[geometry.geometry_type] = geometry;
-            }     
+            }
 
         return true;
     }
-    catch (const std::exception& e) 
+    catch (const std::exception& e)
     {
         return false;
     }
@@ -84,6 +83,9 @@ BlockInfo BlocksManager::ParseBlockType(const nlohmann::json& blockJson)
 
     if (blockJson.contains("is_transparent")) {
         blockType.is_transparent = blockJson["is_transparent"];
+    }
+    else {
+        blockType.is_transparent = false; // значение по умолчанию
     }
 
     if (blockJson.contains("faces") && blockJson["faces"].is_array())
@@ -107,6 +109,8 @@ Geometry BlocksManager::ParseGeometry(const nlohmann::json& geometryJson)
 
     geometry.geometry_type = geometryJson["geometry_type"];
 
+    // is_solid удален - теперь используем is_transparent из блока
+
     if (geometryJson.contains("faces") && geometryJson["faces"].is_array())
     {
         for (const auto& faceJson : geometryJson["faces"])
@@ -128,16 +132,31 @@ Face BlocksManager::ParseFace(const nlohmann::json& faceJson)
 
     face.name = faceJson["name"];
 
-    if (faceJson.contains("vertices") && faceJson["vertices"].is_array()) 
+    // парсинг нормали
+    if (faceJson.contains("normal") && faceJson["normal"].is_array())
     {
-        for (const auto& vertexJson : faceJson["vertices"]) 
-            face.vertices.push_back(ParseVertex(vertexJson));
+        const auto& normalArray = faceJson["normal"];
+        face.normal = glm::vec3(normalArray[0], normalArray[1], normalArray[2]);
+    }
+    else
+    {
+        // Автоматическое вычисление нормали если не указана в JSON
+        face.normal = glm::vec3(0.0f, 0.0f, 0.0f);
     }
 
-    if (faceJson.contains("indices") && faceJson["indices"].is_array()) 
+    if (faceJson.contains("vertices") && faceJson["vertices"].is_array())
     {
-        for (const auto& index : faceJson["indices"]) 
-            face.indices.push_back(index);       
+        for (const auto& vertexJson : faceJson["vertices"])
+        {
+            face.vertices.push_back(ParseVertex(vertexJson));
+            face.vertices[face.vertices.size() - 1].Normal = face.normal;
+        }
+    }
+
+    if (faceJson.contains("indices") && faceJson["indices"].is_array())
+    {
+        for (const auto& index : faceJson["indices"])
+            face.indices.push_back(index);
     }
 
     return face;
@@ -147,13 +166,13 @@ Vertex BlocksManager::ParseVertex(const nlohmann::json& vertexJson)
 {
     Vertex vertex;
 
-    if (vertexJson.contains("position") && vertexJson["position"].is_array()) 
+    if (vertexJson.contains("position") && vertexJson["position"].is_array())
     {
         const auto& posArray = vertexJson["position"];
         vertex.Position = glm::vec3(posArray[0], posArray[1], posArray[2]);
     }
 
-    if (vertexJson.contains("tex_coords") && vertexJson["tex_coords"].is_array()) 
+    if (vertexJson.contains("tex_coords") && vertexJson["tex_coords"].is_array())
     {
         const auto& texArray = vertexJson["tex_coords"];
         vertex.TexCoords = glm::vec2(texArray[0], texArray[1]);
@@ -183,4 +202,18 @@ const Geometry* BlocksManager::GetGeometryForBlock(const std::string& blockName)
 const std::vector<std::unique_ptr<BlockInfo>>& BlocksManager::GetAllBlockTypes()
 {
     return m_blocks;
+}
+
+glm::vec3 BlocksManager::GetFaceNormal(const std::string& geometryType, const std::string& faceName)
+{
+    const Geometry* geometry = GetGeometry(geometryType);
+    if (!geometry) return glm::vec3(0.0f);
+
+    for (const auto& face : geometry->faces) {
+        if (face.name == faceName) {
+            return face.normal;
+        }
+    }
+
+    return glm::vec3(0.0f);
 }

@@ -223,6 +223,11 @@ void World::UpdateChunks(float playerX, float playerZ, bool forceUpdate)
     }
 }
 
+Block* World::GetBlockPlayerLooksAt(glm::vec3 rayStart, glm::vec3 rayDir, GLfloat distance = 32.0f)
+{
+    return nullptr;
+}
+
 BlocksGraphicalDataBuffer& World::GetSolidBlocksGraphicalData()
 {
     return m_solidBlocksGraphicalData;
