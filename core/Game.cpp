@@ -154,6 +154,8 @@ void Game::MainLoop()
     float lastFPSTime = lastTime;
     float displayedFPS = 0.0f;
 
+    float windSpeed = 0.0f;
+
     PROCESS_MEMORY_COUNTERS pmc;
     SIZE_T initialMemory = 0;
     if (GetProcessMemoryInfo(GetCurrentProcess(), &pmc, sizeof(pmc)))
@@ -215,6 +217,7 @@ void Game::MainLoop()
         }      
 
         ImGui::SliderFloat("Speed", &camera.MovementSpeed, 10.0f, 520.0f);
+        ImGui::SliderFloat("windSpeed", &windSpeed, 1.0f, 100.0f);
 
         ImGui::End();
 
@@ -251,6 +254,8 @@ void Game::MainLoop()
 
         m_renderer.RenderMeshes(model, view, projection);
 
+        // сейчас быстро напишем изменялку скорости ветра
+
         transparentShader.Use();
         transparentShader.SetUniformMatrix4fv("projection", projection);
         transparentShader.SetUniformMatrix4fv("view", view);
@@ -262,6 +267,7 @@ void Game::MainLoop()
         transparentShader.SetUniform1f("fogStart", static_cast<GLfloat>(m_world.GetLoadingDistance() - 3) * 16.0f);
 
         transparentShader.SetUniform1f("time", currentFrame);
+        transparentShader.SetUniform1f("windSpeed", windSpeed);
         
         auto& transparentBlocksGraphicalData = m_world.GetTransparentBlocksGraphicalData();
         transparentBlocksGraphicalData.LoadGraphicalData();
@@ -299,6 +305,7 @@ void Game::WorldUpdateLoop()
     }
 }
 
+
 void Game::ProcessInput(GLFWwindow* window)
 {
     glm::vec2 mouseOffset = InputManager::GetMouseDelta();
@@ -312,18 +319,12 @@ void Game::ProcessInput(GLFWwindow* window)
         camera.ProcessKeyboard(RIGHT, deltaTime);
     if (InputManager::IsKeyDown(GLFW_KEY_ESCAPE))
         glfwSetWindowShouldClose(window, true);
-    if (InputManager::IsKeyDown(GLFW_KEY_LEFT_CONTROL))
-    {
 
-        InputManager::SetMouseCursorVisible(true);
-    }
-    else
+    InputManager::UpdateCursorLock();
+
+    if (InputManager::lockCursor)
     {
         camera.ProcessMouseMovement(mouseOffset.x, mouseOffset.y);
-    }
-    if (InputManager::IsKeyUp(GLFW_KEY_LEFT_CONTROL))
-    {
-        InputManager::SetMouseCursorVisible(false);
     }
 }
 

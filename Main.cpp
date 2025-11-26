@@ -62,7 +62,7 @@ int main()
 {
     setlocale(LC_ALL, "rus");
     Game game;
-    if (game.Initialise(1200, 800))
+    if (game.Initialise(1600, 1200))
         game.Run();
     game.Cleanup();
 

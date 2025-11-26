@@ -13,6 +13,7 @@ uniform float fogStart;
 uniform float fogEnd;
 
 uniform float time;
+uniform float windSpeed;
 
 out vec3 FragPos;  
 out vec2 TexCoords;
@@ -29,7 +30,7 @@ void main()
     fogFactor = (distance - fogStart) / (fogEnd - fogStart);
     FogFactor = clamp(fogFactor, 0.0, 1.0);
 
-    float offset = sin(time * 6.0f + sin(cos(position.y) * 2.0f - 20 * tan( position.x) + position.z) * 3.1415926535 / 2) * 0.03f;
+    float offset = sin(time * windSpeed + position.y + sin(3 * position.x + 20 * position.z) * 3.1415926535 / 2) * 0.03f;
     
     gl_Position = projection * view * model * vec4(position, 1.0f);
     gl_Position.x += offset;
