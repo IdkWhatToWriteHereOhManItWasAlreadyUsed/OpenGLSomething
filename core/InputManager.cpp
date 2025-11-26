@@ -22,7 +22,7 @@ bool InputManager::lockCursor;
 
 InputManager::InputManager()
 {
-    lockCursor = true;
+    lockCursor = false;
 }
 
 InputManager::~InputManager()

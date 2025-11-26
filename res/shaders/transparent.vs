@@ -21,7 +21,8 @@ out float FogFactor;
 
 void main()
 {
-    FragPos = vec3(model * vec4(position, 1.0f));
+    vec3 worldPos = vec3(model * vec4(position, 1.0f));
+    FragPos = worldPos;
     TexCoords = texCoord;
     
     float distance = length(FragPos - cameraPos);
@@ -30,9 +31,15 @@ void main()
     fogFactor = (distance - fogStart) / (fogEnd - fogStart);
     FogFactor = clamp(fogFactor, 0.0, 1.0);
 
-    float offset = sin(time * windSpeed + position.y + sin(3 * position.x + 20 * position.z) * 3.1415926535 / 2) * 0.03f;
+    float baseFrequency = 2.0;
+    float baseAmplitude = 0.03;
     
-    gl_Position = projection * view * model * vec4(position, 1.0f);
-    gl_Position.x += offset;
-    gl_Position.y -= offset;
+    float waveX = sin(time * windSpeed + worldPos.z * baseFrequency) * baseAmplitude;
+    float waveZ = sin(time * windSpeed + worldPos.x * baseFrequency) * baseAmplitude;
+    
+    vec3 animatedPos = position;
+    animatedPos.x += waveX;
+    animatedPos.z += waveZ;
+    
+    gl_Position = projection * view * model * vec4(animatedPos, 1.0f);
 }

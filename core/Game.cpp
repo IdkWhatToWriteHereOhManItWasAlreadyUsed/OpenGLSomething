@@ -82,7 +82,7 @@ bool Game::Initialise(int width, int height)
 
     m_renderer.Initialise();
     m_world.SetSeed(777);
-    m_world.SetLoadingDistance(8);
+    m_world.SetLoadingDistance(16);
 
     ChunkGenerator::InitializeBlocks();
     BlockMeshGenerator::InitialiseCachesMeshes();
@@ -163,12 +163,15 @@ void Game::MainLoop()
         initialMemory = pmc.WorkingSetSize;
     }
 
-    static int loadingDistance = 8;
+    int loadingDistance = 16;
 
     Frustum frustum;
-    auto shader = Shader("res/shaders/default.vs", "res/shaders/default.frag");
+    auto solidShader = Shader("res/shaders/default.vs", "res/shaders/default.frag");
 
     auto transparentShader = Shader("res/shaders/transparent.vs", "res/shaders/default.frag");
+
+    float lightAngle = 90.0f;
+    float lightRadius = 2000.0f;
 
     while (!glfwWindowShouldClose(window))
     {
@@ -217,7 +220,10 @@ void Game::MainLoop()
         }      
 
         ImGui::SliderFloat("Speed", &camera.MovementSpeed, 10.0f, 520.0f);
-        ImGui::SliderFloat("windSpeed", &windSpeed, 1.0f, 100.0f);
+        ImGui::SliderFloat("windSpeed", &windSpeed, 0.0f, 40.0f);
+        ImGui::SliderFloat("FOV", &camera.Zoom, 1.0f, 100.0f);
+        ImGui::SliderFloat("Light Angle", &lightAngle, 30.0f, 150.0f);
+        ImGui::SliderFloat("Light Radius", &lightRadius, 100.0f, 50000.0f);
 
         ImGui::End();
 
@@ -230,17 +236,23 @@ void Game::MainLoop()
         glm::mat4 view = camera.GetViewMatrix();
         glm::mat4 model = glm::translate(glm::mat4(1.0f), glm::vec3(-1.0f, 0.0f, 0.0f));
 
+        float lightX = cos(glm::radians(lightAngle)) * lightRadius;
+        float lightY = sin(glm::radians(lightAngle)) * lightRadius;
+        glm::vec3 lightPos = glm::vec3(lightX, lightY, 0.0f);
+
         frustum.update(projection * view);
 
-        shader.Use();
-        shader.SetUniformMatrix4fv("projection", projection);
-        shader.SetUniformMatrix4fv("view", view);
-        shader.SetUniformMatrix4fv("model", model);
-        shader.SetUniform3f("cameraPos", camera.Position);
-        shader.SetUniform4f("fogColor", 0.52f, 0.8f, 0.96f, 1.0f);
+        solidShader.Use();
+        solidShader.SetUniformMatrix4fv("projection", projection);
+        solidShader.SetUniformMatrix4fv("view", view);
+        solidShader.SetUniformMatrix4fv("model", model);
+        solidShader.SetUniform3f("cameraPos", camera.Position);
+        solidShader.SetUniform4f("fogColor", 0.52f, 0.8f, 0.96f, 1.0f);
 
-        shader.SetUniform1f("fogEnd", static_cast<GLfloat>(m_world.GetLoadingDistance() - 2) * 16.0f);
-        shader.SetUniform1f("fogStart", static_cast<GLfloat>(m_world.GetLoadingDistance() - 3) * 16.0f);
+        solidShader.SetUniform1f("fogEnd", static_cast<GLfloat>(m_world.GetLoadingDistance() - 1) * 16.0f);
+        solidShader.SetUniform1f("fogStart", static_cast<GLfloat>(m_world.GetLoadingDistance() - 3) * 16.0f);
+
+        solidShader.SetUniform3f("lightPos", lightPos);
 
         auto& solidBlocksGraphicalData = m_world.GetSolidBlocksGraphicalData();
         solidBlocksGraphicalData.LoadGraphicalData();
@@ -263,11 +275,13 @@ void Game::MainLoop()
         transparentShader.SetUniform3f("cameraPos", camera.Position);
         transparentShader.SetUniform4f("fogColor", 0.52f, 0.8f, 0.96f, 1.0f);
 
-        transparentShader.SetUniform1f("fogEnd", static_cast<GLfloat>(m_world.GetLoadingDistance() - 2) * 16.0f);
+        transparentShader.SetUniform1f("fogEnd", static_cast<GLfloat>(m_world.GetLoadingDistance() - 1) * 16.0f);
         transparentShader.SetUniform1f("fogStart", static_cast<GLfloat>(m_world.GetLoadingDistance() - 3) * 16.0f);
 
         transparentShader.SetUniform1f("time", currentFrame);
         transparentShader.SetUniform1f("windSpeed", windSpeed);
+
+        transparentShader.SetUniform3f("lightPos", lightPos);
         
         auto& transparentBlocksGraphicalData = m_world.GetTransparentBlocksGraphicalData();
         transparentBlocksGraphicalData.LoadGraphicalData();
