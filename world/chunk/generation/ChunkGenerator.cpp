@@ -83,7 +83,6 @@ void ChunkGenerator::GenerateChunk(ChunkInstance& chunk)
                             }
                         }
                     }
-
                     blocksPlaced++;
                 }
                 else

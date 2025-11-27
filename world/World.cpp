@@ -1,6 +1,9 @@
 #include <chrono>
 #include "World.h"
 #include <algorithm>
+#include "chunk/rendering/RayCaster.h"
+#include "chunk/generation/ChunkGenerator.h"
+#include "block/Block.h"
 
 World::World()
 {
@@ -10,6 +13,11 @@ World::World(int seed)
 {
     ChunkGenerator::SetSeed(seed);
 }
+void World::SetSeed(int seed)
+{
+    ChunkGenerator::SetSeed(seed);
+}
+
 
 World::~World()
 {
@@ -53,7 +61,6 @@ void World::UpdateChunks(float playerX, float playerZ, bool forceUpdate)
     std::unordered_set<GLuint> solidBlocksMeshesToDelete{};
     std::unordered_set<GLuint> transparentBlocksMeshesToDelete{};
 
-    // Создаем список чанков для обработки, отсортированный по расстоянию
     std::vector<std::pair<int, int>> chunksToProcess;
     for (auto x = minX; x <= maxX; ++x)
     {
@@ -71,7 +78,6 @@ void World::UpdateChunks(float playerX, float playerZ, bool forceUpdate)
         }
     }
 
-    // Сортируем чанки по расстоянию от игрока (от ближайших к дальним)
     std::sort(chunksToProcess.begin(), chunksToProcess.end(),
         [&playerChunkCoords](const auto& a, const auto& b) {
             float distA = std::sqrt(
@@ -85,7 +91,6 @@ void World::UpdateChunks(float playerX, float playerZ, bool forceUpdate)
             return distA < distB;
         });
 
-    // Обрабатываем чанки в порядке от ближайших к дальним
     for (const auto& coords : chunksToProcess)
     {
         auto x = coords.first;
@@ -144,7 +149,6 @@ void World::UpdateChunks(float playerX, float playerZ, bool forceUpdate)
         }
     }
 
-    // Также сортируем существующие чанки для обновления мешей по расстоянию
     std::vector<std::pair<int, int>> chunksToUpdate;
     for (const auto& [key, chunk] : m_loadedChunks)
     {
@@ -154,7 +158,6 @@ void World::UpdateChunks(float playerX, float playerZ, bool forceUpdate)
         }
     }
 
-    // Сортируем чанки для обновления по расстоянию
     std::sort(chunksToUpdate.begin(), chunksToUpdate.end(),
         [&playerChunkCoords](const auto& a, const auto& b) {
             float distA = std::sqrt(
@@ -168,7 +171,6 @@ void World::UpdateChunks(float playerX, float playerZ, bool forceUpdate)
             return distA < distB;
         });
 
-    // Обновляем меши чанков от ближайших к дальним
     for (const auto& key : chunksToUpdate)
     {
         auto x = key.first;
@@ -197,14 +199,13 @@ void World::UpdateChunks(float playerX, float playerZ, bool forceUpdate)
         auto& checkedChunk = m_loadedChunks[checkedChunkCoords];
         checkedChunk->GenerateGraphicalDataIfNeeded(left, right, front, back);
 
-        auto chunkGraphicalData = checkedChunk->GetGraphicalData();
+        auto& chunkGraphicalData = checkedChunk->GetGraphicalData();
         auto chunkSolidBlocksMeshID = m_solidBlocksGraphicalData.Write(chunkGraphicalData.solidBlocksMeshData, chunkGraphicalData.AABB);
         auto chunkTransparentBlocksMeshID = m_transparentBlocksGraphicalData.Write(chunkGraphicalData.transparentBlocksMeshData, chunkGraphicalData.AABB);
         checkedChunk->SetSolidBlocksMeshID(chunkSolidBlocksMeshID);
         checkedChunk->SetTransparentBlocksMeshID(chunkTransparentBlocksMeshID);
     }
 
-    // Удаляем старые меши и чанки (логика без изменений)
     for (const auto meshID : transparentBlocksMeshesToDelete)
     {
         m_transparentBlocksGraphicalData.DeleteAt(meshID);
@@ -223,9 +224,22 @@ void World::UpdateChunks(float playerX, float playerZ, bool forceUpdate)
     }
 }
 
-Block* World::GetBlockPlayerLooksAt(glm::vec3 rayStart, glm::vec3 rayDir, GLfloat distance = 32.0f)
+Block World::GetBlock(int x, int y, int z)
 {
-    return nullptr;
+    auto chunkX = x / 16;
+    auto chunkZ = z / 16;
+    auto it = m_loadedChunks.find({ chunkX, chunkZ });
+    if (it != m_loadedChunks.end())
+    {
+        return it->second->GetBlock((x + 256) % 16, y % CHUNK_HEIGHT, (z + 256) % 16);
+    }
+
+    return it->second->GetBlock(255, 255, 255);
+}
+
+RayCastResult World::GetBlockPlayerLooksAt(glm::vec3 rayStart, glm::vec3 rayDir, GLfloat distance)
+{
+    return RayCaster::castRay(rayStart, rayDir, *this, distance);
 }
 
 BlocksGraphicalDataBuffer& World::GetSolidBlocksGraphicalData()

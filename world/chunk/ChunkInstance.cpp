@@ -1,6 +1,7 @@
 #include "ChunkInstance.h"
 #include "rendering/ChunkMeshGenerator.h"
 #include <iostream>
+#include "rendering/ChunkGraphicalData.h"
 
 ChunkInstance::ChunkInstance(int x, int z)
 {
@@ -25,7 +26,7 @@ Block ChunkInstance::GetBlock(int x, int y, int z)
     return m_chunk->GetBlock(x, z, y);
 }
 
-const ChunkGraphicalData& ChunkInstance::GetGraphicalData()
+const ChunkGraphicalData& ChunkInstance::GetGraphicalData() const
 {
     return m_graphicalData;
 }

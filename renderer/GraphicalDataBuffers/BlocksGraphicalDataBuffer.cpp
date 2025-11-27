@@ -1,4 +1,5 @@
 #include "BlocksGraphicalDataBuffer.h"
+#include <world/chunk/rendering/ChunkGraphicalData.h>
 
 BlocksGraphicalDataBuffer::BlocksGraphicalDataBuffer()
 {
@@ -13,7 +14,7 @@ BlocksGraphicalDataBuffer::BlocksGraphicalDataBuffer()
 }
 
 
-GLuint BlocksGraphicalDataBuffer::Write(VertexDataPair& data, AABB aabb)
+GLuint BlocksGraphicalDataBuffer::Write(VertexDataPair data, AABB aabb)
 {
     std::lock_guard<std::mutex> lock(m_mutex);
     GLuint id;

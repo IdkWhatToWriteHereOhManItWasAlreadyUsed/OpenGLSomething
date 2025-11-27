@@ -166,6 +166,8 @@
     <None Include="res\blocks\geometries.json" />
     <None Include="res\shaders\default.frag" />
     <None Include="res\shaders\default.vs" />
+    <None Include="res\shaders\line.frag" />
+    <None Include="res\shaders\line.vs" />
     <None Include="res\shaders\transparent.frag" />
   </ItemGroup>
   <ItemGroup>
@@ -198,6 +200,7 @@
     <ClCompile Include="world\chunk\math\PerlinNoise.cpp" />
     <ClCompile Include="world\chunk\model\Chunk.cpp" />
     <ClCompile Include="world\chunk\rendering\ChunkMeshGenerator.cpp" />
+    <ClCompile Include="world\chunk\rendering\RayCaster.cpp" />
     <ClCompile Include="world\World.cpp" />
   </ItemGroup>
   <ItemGroup>
@@ -233,6 +236,7 @@
     <ClInclude Include="world\chunk\model\Chunk.h" />
     <ClInclude Include="world\chunk\rendering\ChunkGraphicalData.h" />
     <ClInclude Include="world\chunk\rendering\ChunkMeshGenerator.h" />
+    <ClInclude Include="world\chunk\rendering\RayCaster.h" />
     <ClInclude Include="world\World.h" />
   </ItemGroup>
   <ItemGroup>

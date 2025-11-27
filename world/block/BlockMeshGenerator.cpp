@@ -52,6 +52,11 @@
 #include "BlocksManager.h"
 #include <array>
 #include <iostream>
+#include <renderer/Mesh.h>
+#include <vector>
+#include <utility>
+#include "Block.h"
+#include <GL/glew.h>
 
 std::unordered_map<std::string, VertexDataPair> BlockMeshGenerator::m_cachedGeometryMeshes;
 
@@ -62,7 +67,7 @@ void BlockMeshGenerator::InitialiseCachesMeshes()
     {
         VertexDataPair geometryGraphicalData;
         auto lastIndexOffset = 0;
-        for (auto face : geometry.second.faces)
+        for (auto& face : geometry.second.faces)
         {
             geometryGraphicalData.first.insert(geometryGraphicalData.first.end(), face.vertices.begin(), face.vertices.end());
             for (auto index : face.indices)
@@ -108,7 +113,7 @@ std::pair<std::vector<Vertex>, std::vector<GLuint>> BlockMeshGenerator::GetBlock
                 }
             }
 
-            for (auto vertex : face.vertices)
+            for (Vertex vertex : face.vertices)
             {
                 vertex.TexCoords.x += (texture_x * 0.0625f);
                 vertex.TexCoords.y += (texture_z * 0.0625f);

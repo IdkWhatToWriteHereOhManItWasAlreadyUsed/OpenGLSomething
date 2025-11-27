@@ -21,7 +21,7 @@ struct GraphicalBufferItem
 class BlocksGraphicalDataBuffer {
 public:
     BlocksGraphicalDataBuffer();
-    GLuint Write(VertexDataPair& data, AABB aabb);
+    GLuint Write(VertexDataPair data, AABB aabb);
     void DeleteAt(GLuint id);
     void Clear();
     std::vector<GraphicalBufferItem>& LoadGraphicalData();

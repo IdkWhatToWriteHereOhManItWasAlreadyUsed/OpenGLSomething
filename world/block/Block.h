@@ -37,7 +37,7 @@ struct BlockInfo
 struct Block
 {
     const BlockInfo* blockInfo = nullptr;
-    Block() {};
+    Block() { blockInfo = nullptr; };
     Block(const BlockInfo* info) : blockInfo(info)
     {
     }

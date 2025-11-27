@@ -24,7 +24,7 @@ public:
     int GetChunkX() { return m_chunk->x; }
     int GetChunkZ() { return m_chunk->z; }
 
-    const ChunkGraphicalData& GetGraphicalData();
+    const ChunkGraphicalData& GetGraphicalData() const;
     AABB getAABB() { return m_graphicalData.AABB; }
     void SetSolidBlocksMeshID(GLuint id) { m_graphicalData.solidBlocksMeshIDinBuffer = id; };
     void SetTransparentBlocksMeshID(GLuint id) { m_graphicalData.transparentBlocksMeshIDinBuffer = id; };
