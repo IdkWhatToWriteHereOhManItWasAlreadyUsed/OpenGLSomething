@@ -1,6 +1,7 @@
 #include "ChunkInstance.h"
 #include "rendering/ChunkMeshGenerator.h"
 #include <iostream>
+#include "rendering/ChunkGraphicalData.h"
 
 ChunkInstance::ChunkInstance(int x, int z)
 {
@@ -25,7 +26,7 @@ Block ChunkInstance::GetBlock(int x, int y, int z)
     return m_chunk->GetBlock(x, z, y);
 }
 
-const ChunkGraphicalData& ChunkInstance::GetGraphicalData()
+const ChunkGraphicalData& ChunkInstance::GetGraphicalData() const
 {
     return m_graphicalData;
 }
@@ -35,7 +36,7 @@ void ChunkInstance::GenerateGraphicalDataIfNeeded(ChunkInstance* left, ChunkInst
    // return;
     if (!m_isMeshDataValid)
     {
-        m_graphicalData.meshData = ChunkMeshGenerator::GetChunkMeshData
+        m_graphicalData = ChunkMeshGenerator::GetChunkGraphicalData
         (
             *m_chunk, 
             (left != nullptr) ? left->m_chunk.get(): nullptr,
@@ -43,6 +44,7 @@ void ChunkInstance::GenerateGraphicalDataIfNeeded(ChunkInstance* left, ChunkInst
             (front != nullptr) ? front->m_chunk.get() : nullptr,
             (back != nullptr) ? back->m_chunk.get() : nullptr 
         );
+        m_graphicalData.setAABB(m_chunk->x, m_chunk->z);
 
         m_isMeshDataValid = true;
     }

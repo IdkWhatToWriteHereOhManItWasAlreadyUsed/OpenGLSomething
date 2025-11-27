@@ -58,11 +58,13 @@ std::vector<GLuint> cubeIndices =
 };
 */
 
+//#define анфе_век
+
 int main()
 {
     setlocale(LC_ALL, "rus");
     Game game;
-    if (game.Initialise(800, 600))
+    if (game.Initialise(1600, 1200))
         game.Run();
     game.Cleanup();
 

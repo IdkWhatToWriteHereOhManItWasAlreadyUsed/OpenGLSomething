@@ -4,9 +4,6 @@
 #include <GL/glew.h>
 
 #include <string>
-#include <fstream>
-#include <sstream>
-#include <iostream>
 #include <unordered_map>
 
 #include <glm/glm.hpp>
@@ -36,6 +33,8 @@ public:
     void SetUniform3f(const std::string& name, const glm::vec3& value);
 
     void SetUniform4f(const std::string& name, float x, float y, float z, float w);
+
+    void SetUniform4f(const std::string& name, const glm::vec4& value);
 
     void SetUniformMatrix4fv(const std::string& name, const glm::mat4& matrix);
 

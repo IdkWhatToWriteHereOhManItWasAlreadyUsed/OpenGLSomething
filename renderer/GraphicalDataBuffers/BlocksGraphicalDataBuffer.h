@@ -18,10 +18,10 @@ struct GraphicalBufferItem
     AABB AABB;
 };
 
-class ChunkGraphicalDataBuffer {
+class BlocksGraphicalDataBuffer {
 public:
-    ChunkGraphicalDataBuffer();
-    GLuint Write(ChunkGraphicalData& data);
+    BlocksGraphicalDataBuffer();
+    GLuint Write(VertexDataPair data, AABB aabb);
     void DeleteAt(GLuint id);
     void Clear();
     std::vector<GraphicalBufferItem>& LoadGraphicalData();
@@ -74,19 +74,21 @@ public:
         }
     };
 
-    Iterator begin() {
+    Iterator begin() 
+    {
         auto& items = LoadGraphicalData();
         return Iterator(items, 0);
     }
 
-    Iterator end() {
+    Iterator end() 
+    {
         auto& items = LoadGraphicalData();
         return Iterator(items, items.size());
     }
 
 private:
     std::vector<GraphicalBufferItem> m_graphicalData;
-    std::unordered_map<GLuint, ChunkGraphicalData> m_pending_writes;
+    std::unordered_map<GLuint, std::pair<VertexDataPair, AABB>> m_pending_writes;
 
     std::stack<GLuint> m_indicesToDelete;
     std::stack<GLuint> m_indicesToAdd;

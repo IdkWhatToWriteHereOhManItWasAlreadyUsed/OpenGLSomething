@@ -40,6 +40,9 @@ public class Geometry
 
     [JsonPropertyName("faces")]
     public List<Face> Faces { get; set; } = new List<Face>();
+
+    [JsonPropertyName("can_cull_faces")]
+    public List<string> CanCullFaces { get; set; } = new List<string>();
 }
 
 public class GeometriesData
@@ -70,6 +73,8 @@ public class BlockData
     
     [JsonPropertyName("faces")]
     public List<BlockFaceData> Faces { get; set; } = new List<BlockFaceData>();
+    [JsonPropertyName("is_transparent")]
+    public bool IsTransparent { get; set; } = false;
 }
 
 public class BlocksData

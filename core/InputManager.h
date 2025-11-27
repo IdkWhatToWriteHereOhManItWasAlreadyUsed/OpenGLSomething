@@ -34,6 +34,9 @@ public:
 
     static struct InputState GetInputState();
 
+    static void UpdateCursorLock();
+    static bool lockCursor;
+
 protected:
     static bool keys[1024];
     static bool prevKeys[1024];

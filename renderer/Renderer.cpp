@@ -25,7 +25,10 @@ void Renderer::Initialise()
     glCullFace(GL_BACK);
     glFrontFace(GL_CCW);
     //
-    m_shader = Shader("res/shaders/default.vs", "res/shaders/default.frag");
+
+    glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+    glBlendFuncSeparate(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA, GL_ONE, GL_ONE_MINUS_SRC_ALPHA);
+    glEnable(GL_BLEND);
     InitTexture();
 }
 
@@ -65,7 +68,7 @@ void Renderer::InitTexture()
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_REPEAT);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_REPEAT);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR_MIPMAP_LINEAR);
-    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
 
     if (channels == 4) {
         glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
@@ -94,22 +97,26 @@ void Renderer::AddToBatch(Mesh* mesh)
 
 void Renderer::Clear()
 {
-    m_batchQueue.clear();
-    glClearColor(0.1f, 0.1f, 0.1f, 1.0f);
+    glClearColor(0.52f, 0.8f, 0.96f, 1.0f);
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 }
 
 void Renderer::RenderMeshes(const glm::mat4& model, const glm::mat4& view, const glm::mat4& projection)
 {
     ActivateTexture();
-    m_shader.Use();
-    m_shader.SetUniformMatrix4fv("projection", projection);
-    m_shader.SetUniformMatrix4fv("view", view);
-    m_shader.SetUniformMatrix4fv("model", model);
 
     for (auto mesh : m_batchQueue)
     {
         mesh->Draw();
     }
     glBindTexture(GL_TEXTURE_2D, 0);
+    m_batchQueue.clear();
+}
+
+void Renderer::SetSolidRenderingParams()
+{
+}
+
+void Renderer::SetTransparentRenderingParams()
+{
 }

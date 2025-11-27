@@ -1,19 +1,25 @@
 #include "ChunkMeshGenerator.h"
 #include <iostream>
+#include <world/block/BlockMeshGenerator.h>
+#include <utility>
 
-std::pair<std::vector<Vertex>, std::vector<GLuint>>
-ChunkMeshGenerator::GetChunkMeshData(
+ChunkGraphicalData ChunkMeshGenerator::GetChunkGraphicalData(
     const Chunk& chunk,
     const Chunk* left, const Chunk* right,
     const Chunk* front, const Chunk* back)
 {
-    std::vector<Vertex> allVertices;
-    std::vector<unsigned int> allIndices;
 
-    allVertices.reserve(15000);
-    allIndices.reserve(22500);
+    VertexDataPair solidBlocksGraphicalData;
+    VertexDataPair transparentBlocksGraphicalData;
 
-    unsigned baseIndex = 0;
+    solidBlocksGraphicalData.first.reserve(150);
+    solidBlocksGraphicalData.second.reserve(225);
+
+    transparentBlocksGraphicalData.first.reserve(150);
+    transparentBlocksGraphicalData.second.reserve(225);
+
+    unsigned solidBlocksBaseIndex = 0;
+    unsigned transparentBlocksBaseIndex = 0;
 
     for (int x = 0; x < CHUNK_LENGTH; ++x)
     {
@@ -23,7 +29,7 @@ ChunkMeshGenerator::GetChunkMeshData(
             {
                 const auto block = chunk.GetBlock(x, z, y);
 
-                if (block->type == BlockType::Air)
+                if (block->blockInfo->geometry_type == "air")
                     continue;
 
                 const Block* neighbors[6] = { nullptr };
@@ -59,8 +65,10 @@ ChunkMeshGenerator::GetChunkMeshData(
                     neighbors[5] = chunk.GetBlock(x, z, y + 1);
 
                 bool hasVisibleFace = false;
-                for (int i = 0; i < 6; ++i) {
-                    if (!neighbors[i] || !neighbors[i]->isSolid) {
+                for (int i = 0; i < 6; ++i) 
+                {
+                    if (!neighbors[i] || neighbors[i]->blockInfo->is_transparent)
+                    {
                         hasVisibleFace = true;
                         break;
                     }
@@ -79,6 +87,10 @@ ChunkMeshGenerator::GetChunkMeshData(
                     neighbors[5]   // top (Y+1)
                 );
 
+                unsigned& baseIndex = block->blockInfo->is_transparent ? transparentBlocksBaseIndex : solidBlocksBaseIndex;
+                VertexDataPair& graphicalData = block->blockInfo->is_transparent ? transparentBlocksGraphicalData: solidBlocksGraphicalData;
+
+                //
                 auto& verts = blockMesh.first;
                 auto& inds = blockMesh.second;
 
@@ -88,16 +100,18 @@ ChunkMeshGenerator::GetChunkMeshData(
                 const float posY = static_cast<float>(y);
                 const float posZ = z + 16 * chunk.z;
 
-                for (auto& vertex : verts) {
+                for (auto& vertex : verts) 
+                {
                     vertex.Position.x += posX;
                     vertex.Position.y += posY;
                     vertex.Position.z += posZ;
                 }
 
-                allVertices.insert(allVertices.end(), verts.begin(), verts.end());
+                graphicalData.first.insert(graphicalData.first.end(), verts.begin(), verts.end());
 
-                for (unsigned int index : inds) {
-                    allIndices.push_back(index + baseIndex);
+                for (unsigned int index : inds) 
+                {
+                    graphicalData.second.push_back(index + baseIndex);
                 }
 
                 baseIndex += static_cast<unsigned int>(verts.size());
@@ -105,5 +119,12 @@ ChunkMeshGenerator::GetChunkMeshData(
         }
     }
 
-    return std::pair(allVertices, allIndices);
+    return ChunkGraphicalData
+    {
+        .solidBlocksMeshIDinBuffer = 0,
+        .solidBlocksMeshData = std::move(solidBlocksGraphicalData),
+        .transparentBlocksMeshIDinBuffer = 0,
+        .transparentBlocksMeshData = std::move(transparentBlocksGraphicalData),
+        .AABB = {}
+    };
 }

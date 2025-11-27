@@ -18,8 +18,11 @@ float InputManager::mouseWheelCurrent = 0.0f;
 
 GLFWwindow* InputManager::window = nullptr;
 
+bool InputManager::lockCursor;
+
 InputManager::InputManager()
 {
+    lockCursor = false;
 }
 
 InputManager::~InputManager()
@@ -39,6 +42,7 @@ void InputManager::Initialize(GLFWwindow* win)
     glfwSetKeyCallback(window, KeyCallback);
     glfwSetCursorPosCallback(window, MouseCallback);
     glfwSetScrollCallback(window, ScrollCallback);
+    glfwSetInputMode(window, GLFW_RAW_MOUSE_MOTION, GLFW_TRUE);
 
     memset(keys, 0, sizeof(keys));
     memset(prevKeys, 0, sizeof(prevKeys));
@@ -159,12 +163,29 @@ bool InputManager::IsMouseButtonReleased(int button)
 
 void InputManager::SetMouseCursorVisible(bool visible)
 {
-    glfwSetInputMode(window, GLFW_CURSOR, visible ? GLFW_CURSOR_NORMAL : GLFW_CURSOR_DISABLED);
+    glfwSetInputMode(window, GLFW_CURSOR, visible ?  GLFW_CURSOR_NORMAL : GLFW_CURSOR_DISABLED);
 }
 
 void InputManager::SetMouseCursorMode(int mode)
 {
     glfwSetInputMode(window, GLFW_CURSOR, mode);
+}
+
+void InputManager::UpdateCursorLock()
+{
+
+    static bool prevCtrlState = false;
+    bool currentCtrlState = IsKeyDown(GLFW_KEY_LEFT_CONTROL) || IsKeyDown(GLFW_KEY_RIGHT_CONTROL);
+
+    // Если Ctrl только что нажат (не удерживается)
+    if (currentCtrlState && !prevCtrlState)
+    {
+        // Инвертируем состояние блокировки курсора
+        lockCursor = !lockCursor;
+        SetMouseCursorVisible(!lockCursor);
+    }
+
+    prevCtrlState = currentCtrlState;
 }
 
 InputState InputManager::GetInputState()

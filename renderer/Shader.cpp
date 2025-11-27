@@ -1,4 +1,7 @@
 #include "Shader.h"
+#include <fstream>
+#include <sstream>
+#include <iostream>
 
 Shader::Shader(const GLchar* vertexPath, const GLchar* fragmentPath, const GLchar* geometryPath)
 {
@@ -118,6 +121,11 @@ void Shader::SetUniform3f(const std::string& name, const glm::vec3& value)
 void Shader::SetUniform4f(const std::string& name, float x, float y, float z, float w)
 {
     glUniform4f(GetUniformLocation(name), x, y, z, w);
+}
+
+void Shader::SetUniform4f(const std::string& name, const glm::vec4& value)
+{
+    glUniform4f(GetUniformLocation(name), value.x, value.y, value.z, value.w);
 }
 
 void Shader::SetUniformMatrix4fv(const std::string& name, const glm::mat4& matrix)

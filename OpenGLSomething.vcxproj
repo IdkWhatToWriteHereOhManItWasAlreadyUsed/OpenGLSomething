@@ -168,6 +168,7 @@
     <None Include="res\shaders\default.vs" />
     <None Include="res\shaders\line.frag" />
     <None Include="res\shaders\line.vs" />
+    <None Include="res\shaders\transparent.frag" />
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="core\Camera.cpp" />
@@ -186,9 +187,12 @@
     <ClCompile Include="renderer\BufferObject.cpp" />
     <ClCompile Include="renderer\Frustum.cpp" />
     <ClCompile Include="renderer\Mesh.cpp" />
-    <ClCompile Include="renderer\GraphicalDataBuffers\GraphicalDataBuffer.cpp" />
+    <ClCompile Include="renderer\GraphicalDataBuffers\BlocksGraphicalDataBuffer.cpp" />
     <ClCompile Include="renderer\Renderer.cpp" />
     <ClCompile Include="renderer\Shader.cpp" />
+    <Text Include="res\shaders\transparent.vs">
+      <FileType>Document</FileType>
+    </Text>
     <ClCompile Include="world\block\BlocksManager.cpp" />
     <ClCompile Include="world\block\BlockMeshGenerator.cpp" />
     <ClCompile Include="world\chunk\ChunkInstance.cpp" />
@@ -196,6 +200,7 @@
     <ClCompile Include="world\chunk\math\PerlinNoise.cpp" />
     <ClCompile Include="world\chunk\model\Chunk.cpp" />
     <ClCompile Include="world\chunk\rendering\ChunkMeshGenerator.cpp" />
+    <ClCompile Include="world\chunk\rendering\RayCaster.cpp" />
     <ClCompile Include="world\World.cpp" />
   </ItemGroup>
   <ItemGroup>
@@ -219,7 +224,7 @@
     <ClInclude Include="renderer\BufferObject.h" />
     <ClInclude Include="renderer\Frustum.h" />
     <ClInclude Include="renderer\Mesh.h" />
-    <ClInclude Include="renderer\GraphicalDataBuffers\ChunkGraphicalDataBuffer.h" />
+    <ClInclude Include="renderer\GraphicalDataBuffers\BlocksGraphicalDataBuffer.h" />
     <ClInclude Include="renderer\Renderer.h" />
     <ClInclude Include="renderer\Shader.h" />
     <ClInclude Include="world\block\Block.h" />
@@ -231,6 +236,7 @@
     <ClInclude Include="world\chunk\model\Chunk.h" />
     <ClInclude Include="world\chunk\rendering\ChunkGraphicalData.h" />
     <ClInclude Include="world\chunk\rendering\ChunkMeshGenerator.h" />
+    <ClInclude Include="world\chunk\rendering\RayCaster.h" />
     <ClInclude Include="world\World.h" />
   </ItemGroup>
   <ItemGroup>
@@ -241,6 +247,7 @@
     <Import Project="packages\glew.v140.1.12.0\build\native\glew.v140.targets" Condition="Exists('packages\glew.v140.1.12.0\build\native\glew.v140.targets')" />
     <Import Project="packages\glfw.3.4.0\build\native\glfw.targets" Condition="Exists('packages\glfw.3.4.0\build\native\glfw.targets')" />
     <Import Project="packages\glm.1.0.1\build\native\glm.targets" Condition="Exists('packages\glm.1.0.1\build\native\glm.targets')" />
+    <Import Project="packages\nlohmann.json.3.12.0\build\native\nlohmann.json.targets" Condition="Exists('packages\nlohmann.json.3.12.0\build\native\nlohmann.json.targets')" />
   </ImportGroup>
   <Target Name="EnsureNuGetPackageBuildImports" BeforeTargets="PrepareForBuild">
     <PropertyGroup>
@@ -250,5 +257,6 @@
     <Error Condition="!Exists('packages\glfw.3.4.0\build\native\glfw.targets')" Text="$([System.String]::Format('$(ErrorText)', 'packages\glfw.3.4.0\build\native\glfw.targets'))" />
     <Error Condition="!Exists('packages\soil.1.16.0\build\native\soil.props')" Text="$([System.String]::Format('$(ErrorText)', 'packages\soil.1.16.0\build\native\soil.props'))" />
     <Error Condition="!Exists('packages\glm.1.0.1\build\native\glm.targets')" Text="$([System.String]::Format('$(ErrorText)', 'packages\glm.1.0.1\build\native\glm.targets'))" />
+    <Error Condition="!Exists('packages\nlohmann.json.3.12.0\build\native\nlohmann.json.targets')" Text="$([System.String]::Format('$(ErrorText)', 'packages\nlohmann.json.3.12.0\build\native\nlohmann.json.targets'))" />
   </Target>
 </Project>

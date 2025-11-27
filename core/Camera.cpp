@@ -2,9 +2,9 @@
 
 const GLfloat YAW = 0.0f;
 const GLfloat PITCH = 0.0f;
-const GLfloat SPEED = 120.0f;
+const GLfloat SPEED = 40.0f;
 const GLfloat SENSITIVTY = 0.25f;
-const GLfloat ZOOM = 45.0f;
+const GLfloat ZOOM = 70.0f;
 
 Camera::Camera(glm::vec3 position, glm::vec3 up, GLfloat yaw, GLfloat pitch) :
     Front(glm::vec3(0.0f, 0.0f, -1.0f)),

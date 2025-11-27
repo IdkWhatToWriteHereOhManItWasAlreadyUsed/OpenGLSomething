@@ -1,5 +1,9 @@
 #include <chrono>
 #include "World.h"
+#include <algorithm>
+#include "chunk/rendering/RayCaster.h"
+#include "chunk/generation/ChunkGenerator.h"
+#include "block/Block.h"
 
 World::World()
 {
@@ -9,18 +13,23 @@ World::World(int seed)
 {
     ChunkGenerator::SetSeed(seed);
 }
+void World::SetSeed(int seed)
+{
+    ChunkGenerator::SetSeed(seed);
+}
+
 
 World::~World()
 {
 }
 
 
-void World::UpdateChunks(float playerX, float playerZ)
+void World::UpdateChunks(float playerX, float playerZ, bool forceUpdate)
 {
     static float prevPlayerX = playerX;
     static float prevPlayerZ = playerZ;
 
-    if (playerX == prevPlayerX && playerZ == prevPlayerZ)
+    if (playerX == prevPlayerX && playerZ == prevPlayerZ && !forceUpdate)
         return;
 
     prevPlayerX = playerX;
@@ -33,6 +42,7 @@ void World::UpdateChunks(float playerX, float playerZ)
     auto minZ = playerChunkCoords.second - m_loadingDistance;
     auto maxZ = playerChunkCoords.second + m_loadingDistance;
 
+    // Собираем чанки для удаления (старая логика)
     std::vector<std::pair<int, int>> chunksToRemove;
     for (const auto& [key, chunk] : m_loadedChunks)
     {
@@ -48,14 +58,10 @@ void World::UpdateChunks(float playerX, float playerZ)
             chunksToRemove.emplace_back(chunkX, chunkZ);
     }
 
-    std::unordered_set<GLuint> chunkMeshesToDelete;
+    std::unordered_set<GLuint> solidBlocksMeshesToDelete{};
+    std::unordered_set<GLuint> transparentBlocksMeshesToDelete{};
 
-    for (const auto& chunkPos : chunksToRemove)
-    {
-        m_chunksGraphicalData.DeleteAt(m_loadedChunks.at(chunkPos)->GetMeshID());
-        m_loadedChunks.erase(chunkPos);
-    }
-
+    std::vector<std::pair<int, int>> chunksToProcess;
     for (auto x = minX; x <= maxX; ++x)
     {
         for (auto z = minZ; z <= maxZ; ++z)
@@ -67,69 +73,114 @@ void World::UpdateChunks(float playerX, float playerZ)
 
             if (distance <= m_loadingDistance)
             {
-                auto checkedChunkCoords = std::pair<int, int>{ x, z };
-                if (m_loadedChunks.find(checkedChunkCoords) == m_loadedChunks.end())
-                {
-                    auto newChunk = std::make_unique<ChunkInstance>(x, z);
-                    ChunkGenerator::GenerateChunk(*newChunk);
-                    m_loadedChunks[checkedChunkCoords] = std::move(newChunk);                  
-
-                    ChunkInstance* left = nullptr;
-                    ChunkInstance* right = nullptr;
-                    ChunkInstance* front = nullptr;
-                    ChunkInstance* back = nullptr;
-
-                    auto leftCoords = std::pair<int, int>{ x - 1, z };
-                    auto rightCoords = std::pair<int, int>{ x + 1, z };
-                    auto frontCoords = std::pair<int, int>{ x, z + 1 };
-                    auto backCoords = std::pair<int, int>{ x, z - 1 };
-
-                    if (m_loadedChunks.find(leftCoords) != m_loadedChunks.end())
-                        left = m_loadedChunks[leftCoords].get();
-                    if (m_loadedChunks.find(rightCoords) != m_loadedChunks.end())
-                        right = m_loadedChunks[rightCoords].get();
-                    if (m_loadedChunks.find(frontCoords) != m_loadedChunks.end())
-                        front = m_loadedChunks[frontCoords].get();
-                    if (m_loadedChunks.find(backCoords) != m_loadedChunks.end())
-                        back = m_loadedChunks[backCoords].get();
-
-                    if (left)
-                    {
-                        chunkMeshesToDelete.insert(left->GetMeshID());
-                        left->InvalidateMeshData();
-                    }                    
-                    if (right)
-                    {
-                        chunkMeshesToDelete.insert(right->GetMeshID());
-                        right->InvalidateMeshData();
-                    }
-                    if (back)
-                    {
-                        chunkMeshesToDelete.insert(back->GetMeshID());
-                        back->InvalidateMeshData();
-                    }
-                    if (front)
-                    {
-                        chunkMeshesToDelete.insert(front->GetMeshID());
-                        front->InvalidateMeshData();
-                    }
-                }
+                chunksToProcess.emplace_back(x, z);
             }
         }
     }
 
+    std::sort(chunksToProcess.begin(), chunksToProcess.end(),
+        [&playerChunkCoords](const auto& a, const auto& b) {
+            float distA = std::sqrt(
+                std::pow(a.first - playerChunkCoords.first, 2) +
+                std::pow(a.second - playerChunkCoords.second, 2)
+            );
+            float distB = std::sqrt(
+                std::pow(b.first - playerChunkCoords.first, 2) +
+                std::pow(b.second - playerChunkCoords.second, 2)
+            );
+            return distA < distB;
+        });
+
+    for (const auto& coords : chunksToProcess)
+    {
+        auto x = coords.first;
+        auto z = coords.second;
+
+        auto checkedChunkCoords = std::pair<int, int>{ x, z };
+        if (m_loadedChunks.find(checkedChunkCoords) == m_loadedChunks.end())
+        {
+            auto newChunk = std::make_unique<ChunkInstance>(x, z);
+            ChunkGenerator::GenerateChunk(*newChunk);
+            m_loadedChunks[checkedChunkCoords] = std::move(newChunk);
+
+            ChunkInstance* left = nullptr;
+            ChunkInstance* right = nullptr;
+            ChunkInstance* front = nullptr;
+            ChunkInstance* back = nullptr;
+
+            auto leftCoords = std::pair<int, int>{ x - 1, z };
+            auto rightCoords = std::pair<int, int>{ x + 1, z };
+            auto frontCoords = std::pair<int, int>{ x, z + 1 };
+            auto backCoords = std::pair<int, int>{ x, z - 1 };
+
+            if (m_loadedChunks.find(leftCoords) != m_loadedChunks.end())
+                left = m_loadedChunks[leftCoords].get();
+            if (m_loadedChunks.find(rightCoords) != m_loadedChunks.end())
+                right = m_loadedChunks[rightCoords].get();
+            if (m_loadedChunks.find(frontCoords) != m_loadedChunks.end())
+                front = m_loadedChunks[frontCoords].get();
+            if (m_loadedChunks.find(backCoords) != m_loadedChunks.end())
+                back = m_loadedChunks[backCoords].get();
+
+            if (left)
+            {
+                transparentBlocksMeshesToDelete.insert(left->GetTransparentBlocksMeshID());
+                solidBlocksMeshesToDelete.insert(left->GetSolidBlocksMeshID());
+                left->InvalidateMeshData();
+            }
+            if (right)
+            {
+                transparentBlocksMeshesToDelete.insert(right->GetTransparentBlocksMeshID());
+                solidBlocksMeshesToDelete.insert(right->GetSolidBlocksMeshID());
+                right->InvalidateMeshData();
+            }
+            if (back)
+            {
+                transparentBlocksMeshesToDelete.insert(back->GetTransparentBlocksMeshID());
+                solidBlocksMeshesToDelete.insert(back->GetSolidBlocksMeshID());
+                back->InvalidateMeshData();
+            }
+            if (front)
+            {
+                transparentBlocksMeshesToDelete.insert(front->GetTransparentBlocksMeshID());
+                solidBlocksMeshesToDelete.insert(front->GetSolidBlocksMeshID());
+                front->InvalidateMeshData();
+            }
+        }
+    }
+
+    std::vector<std::pair<int, int>> chunksToUpdate;
     for (const auto& [key, chunk] : m_loadedChunks)
     {
-        if (chunk->IsMeshValid())
-            continue;
+        if (!chunk->IsMeshValid())
+        {
+            chunksToUpdate.emplace_back(key);
+        }
+    }
+
+    std::sort(chunksToUpdate.begin(), chunksToUpdate.end(),
+        [&playerChunkCoords](const auto& a, const auto& b) {
+            float distA = std::sqrt(
+                std::pow(a.first - playerChunkCoords.first, 2) +
+                std::pow(a.second - playerChunkCoords.second, 2)
+            );
+            float distB = std::sqrt(
+                std::pow(b.first - playerChunkCoords.first, 2) +
+                std::pow(b.second - playerChunkCoords.second, 2)
+            );
+            return distA < distB;
+        });
+
+    for (const auto& key : chunksToUpdate)
+    {
+        auto x = key.first;
+        auto z = key.second;
 
         ChunkInstance* left = nullptr;
         ChunkInstance* right = nullptr;
         ChunkInstance* front = nullptr;
         ChunkInstance* back = nullptr;
 
-        auto x = key.first;
-        auto z = key.second;
         auto checkedChunkCoords = std::pair<int, int>{ x, z };
         auto leftCoords = std::pair<int, int>{ x - 1, z };
         auto rightCoords = std::pair<int, int>{ x + 1, z };
@@ -148,18 +199,55 @@ void World::UpdateChunks(float playerX, float playerZ)
         auto& checkedChunk = m_loadedChunks[checkedChunkCoords];
         checkedChunk->GenerateGraphicalDataIfNeeded(left, right, front, back);
 
-        auto chunkGraphicalData = checkedChunk->GetGraphicalData();
-        auto chunkMeshID = m_chunksGraphicalData.Write(chunkGraphicalData);
-        checkedChunk->SetMeshID(chunkMeshID);
+        auto& chunkGraphicalData = checkedChunk->GetGraphicalData();
+        auto chunkSolidBlocksMeshID = m_solidBlocksGraphicalData.Write(chunkGraphicalData.solidBlocksMeshData, chunkGraphicalData.AABB);
+        auto chunkTransparentBlocksMeshID = m_transparentBlocksGraphicalData.Write(chunkGraphicalData.transparentBlocksMeshData, chunkGraphicalData.AABB);
+        checkedChunk->SetSolidBlocksMeshID(chunkSolidBlocksMeshID);
+        checkedChunk->SetTransparentBlocksMeshID(chunkTransparentBlocksMeshID);
     }
 
-    for (const auto meshID : chunkMeshesToDelete)
+    for (const auto meshID : transparentBlocksMeshesToDelete)
     {
-        m_chunksGraphicalData.DeleteAt(meshID);
+        m_transparentBlocksGraphicalData.DeleteAt(meshID);
+    }
+
+    for (const auto meshID : solidBlocksMeshesToDelete)
+    {
+        m_solidBlocksGraphicalData.DeleteAt(meshID);
+    }
+
+    for (const auto& chunkPos : chunksToRemove)
+    {
+        m_solidBlocksGraphicalData.DeleteAt(m_loadedChunks.at(chunkPos)->GetSolidBlocksMeshID());
+        m_transparentBlocksGraphicalData.DeleteAt(m_loadedChunks.at(chunkPos)->GetTransparentBlocksMeshID());
+        m_loadedChunks.erase(chunkPos);
     }
 }
 
-ChunkGraphicalDataBuffer& World::GetWorldGraphicalData()
+Block World::GetBlock(int x, int y, int z)
 {
-    return m_chunksGraphicalData;
+    auto chunkX = x / 16;
+    auto chunkZ = z / 16;
+    auto it = m_loadedChunks.find({ chunkX, chunkZ });
+    if (it != m_loadedChunks.end())
+    {
+        return it->second->GetBlock((x + 256) % 16, y % CHUNK_HEIGHT, (z + 256) % 16);
+    }
+
+    return it->second->GetBlock(255, 255, 255);
+}
+
+RayCastResult World::GetBlockPlayerLooksAt(glm::vec3 rayStart, glm::vec3 rayDir, GLfloat distance)
+{
+    return RayCaster::castRay(rayStart, rayDir, *this, distance);
+}
+
+BlocksGraphicalDataBuffer& World::GetSolidBlocksGraphicalData()
+{
+    return m_solidBlocksGraphicalData;
+}
+
+BlocksGraphicalDataBuffer& World::GetTransparentBlocksGraphicalData()
+{
+    return m_transparentBlocksGraphicalData;
 }

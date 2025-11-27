@@ -4,11 +4,11 @@
 #include <vector>
 #include <memory>
 #include <functional>
-#include <iostream>
-
+#include <glm/glm.hpp>
+#include <renderer/GraphicalDataBuffers/BlocksGraphicalDataBuffer.h>
 #include "chunk/ChunkInstance.h"
-#include "chunk/generation/ChunkGenerator.h"
-#include <renderer/GraphicalDataBuffers/ChunkGraphicalDataBuffer.h>
+
+struct RayCastResult;
 
 struct ChunkPositionHash
 {
@@ -21,7 +21,6 @@ struct ChunkPositionHash
         return hash1;
     }
 };
-
 
 inline int WorldToChunkCoord(float coord)
 {
@@ -37,20 +36,27 @@ inline std::pair<int, int> WorldToChunkCoords(float worldX, float worldZ)
     };
 }
 
-
 class World
 {
 private:
     std::unordered_map<std::pair<int, int>, std::unique_ptr<ChunkInstance>, ChunkPositionHash> m_loadedChunks;
     int m_loadingDistance = 6;
-    ChunkGraphicalDataBuffer m_chunksGraphicalData;
+    BlocksGraphicalDataBuffer m_solidBlocksGraphicalData;
+    BlocksGraphicalDataBuffer m_transparentBlocksGraphicalData;
+
 public:
     World();
     World(int seed);
     ~World();
+
     void SetLoadingDistance(int distance) { m_loadingDistance = distance; }
     int GetLoadingDistance() const { return m_loadingDistance; }
-    void SetSeed(int seed) { ChunkGenerator::SetSeed(seed); }
-    void UpdateChunks(float playerX, float playerZ);
-    ChunkGraphicalDataBuffer& GetWorldGraphicalData();
+    void SetSeed(int seed); 
+
+    void UpdateChunks(float playerX, float playerZ, bool forceUpdate);
+    Block GetBlock(int x, int y, int z);
+    RayCastResult GetBlockPlayerLooksAt(glm::vec3 rayStart, glm::vec3 rayDir, GLfloat distance = 32.0f);
+
+    BlocksGraphicalDataBuffer& GetSolidBlocksGraphicalData();
+    BlocksGraphicalDataBuffer& GetTransparentBlocksGraphicalData();
 };
