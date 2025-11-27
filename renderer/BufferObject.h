@@ -18,7 +18,7 @@ enum class DrawMode : int
     STREAM = GL_STREAM_DRAW
 };
 
-class BufferObject sealed
+class BufferObject
 {
 public:
     BufferObject(BufferType type);

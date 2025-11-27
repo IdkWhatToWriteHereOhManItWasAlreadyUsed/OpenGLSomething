@@ -1,7 +1,10 @@
 #include "Game.h"
 
-#include <windows.h> // debug memory
-#include <psapi.h>  
+#ifdef анфе_век
+    #include <windows.h>
+    #include <psapi.h>
+#endif 
+
 #include <renderer/Frustum.h>
 #include <world/block/BlockMeshGenerator.h>
 #include <renderer/Shader.h>
@@ -13,6 +16,7 @@
 #include <imgui/imgui.h>
 #include <exception>
 #include <memory>
+#include "InputManager.h"
 
 Game::Game()
 {
@@ -148,7 +152,7 @@ void Game::UpdatePerformanceStats()
 {
     static float lastFPSTime = 0.0f;
     static int frameCount = 0;
-    static SIZE_T initialMemory = 0;
+    static size_t initialMemory = 0;
 
     float currentFrame = glfwGetTime();
     frameCount++;
@@ -160,6 +164,7 @@ void Game::UpdatePerformanceStats()
         frameCount = 0;
         lastFPSTime = currentFrame;
 
+#ifdef анфе_век
         PROCESS_MEMORY_COUNTERS pmc;
         if (GetProcessMemoryInfo(GetCurrentProcess(), &pmc, sizeof(pmc)))
         {
@@ -169,7 +174,9 @@ void Game::UpdatePerformanceStats()
             SIZE_T currentMemory = pmc.WorkingSetSize;
             m_state.memoryMB = static_cast<float>(currentMemory) / (1024.0f * 1024.0f);
             m_state.memoryChangeMB = static_cast<float>(currentMemory - initialMemory) / (1024.0f * 1024.0f);
+
         }
+#endif
     }
 }
 
@@ -184,8 +191,11 @@ void Game::RenderUI()
     ImGui::Text("Yaw: %.2f", m_state.camera.Yaw);
     ImGui::Text("Pitch: %.2f", m_state.camera.Pitch);
     ImGui::Text("FPS: %.1f", m_state.displayedFPS);
+
+#ifdef анфе_век
     ImGui::Text("Memory: %.2f MB", m_state.memoryMB);
     ImGui::Text("Memory Change: %+f MB", m_state.memoryChangeMB);
+#endif
 
     if (ImGui::SliderInt("Loading Distance", &m_state.loadingDistance, 1, 52))
     {
@@ -247,10 +257,10 @@ void Game::RenderWorld()
         1500.0f
     );
     glm::mat4 view = m_state.camera.GetViewMatrix();
-    glm::mat4 model = glm::translate(glm::mat4(1.0f), glm::vec3(0.0f, 0.0f, 0.0f));
+    glm::mat4 model = glm::mat4(1.0f);
 
-    RayCastResult rcr = PerformRayCast();
-    RenderHighlightCube(rcr);
+   // RayCastResult rcr = PerformRayCast();
+   // RenderHighlightCube(rcr);
 
     m_state.solidShader->Use();
     m_state.solidShader->SetUniformMatrix4fv("projection", projection);

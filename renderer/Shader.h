@@ -4,9 +4,6 @@
 #include <GL/glew.h>
 
 #include <string>
-#include <fstream>
-#include <sstream>
-#include <iostream>
 #include <unordered_map>
 
 #include <glm/glm.hpp>

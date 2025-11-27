@@ -58,6 +58,8 @@ std::vector<GLuint> cubeIndices =
 };
 */
 
+//#define анфе_век
+
 int main()
 {
     setlocale(LC_ALL, "rus");

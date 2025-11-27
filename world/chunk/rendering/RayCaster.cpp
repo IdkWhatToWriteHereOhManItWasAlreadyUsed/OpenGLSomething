@@ -33,27 +33,18 @@ bool RayCaster::castRayDDA(const glm::vec3& start, const glm::vec3& direction,
 
     while (distance < maxDistance) {
         Block block = world.GetBlock(currentBlock.x, currentBlock.y, currentBlock.z);
+        if (block.isSolid()) {
+            result.hit = true;
+            result.blockPos = currentBlock;
+            result.distance = distance;
+            result.blockInfo = block.blockInfo;
+            result.hitPoint = start + rayDir * distance;
 
-        try
-        {
-           // if (currentBlock.y < 0)
-            if (block.isSolid()) {
-                result.hit = true;
-                result.blockPos = currentBlock;
-                result.distance = distance;
-                result.blockInfo = block.blockInfo;
-                result.hitPoint = start + rayDir * distance;
+            result.normal = calculateFaceNormal(currentBlock, lastBlock);
 
-                result.normal = calculateFaceNormal(currentBlock, lastBlock);
-
-                return true;
-            }
+            return true;
         }
-        catch (...)
-        {
-            int i = 0;
-        }
-       
+        
 
         lastBlock = currentBlock;
 
