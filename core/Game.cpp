@@ -99,7 +99,8 @@ bool Game::InitWindow()
 
 bool Game::InitBlocksManager()
 {
-    return BlocksManager::LoadBlocksData("res/blocks/blocks.json", "res/blocks/geometries.json");
+    BlocksManager::LoadBlocksData("res/blocks/blocks.json", "res/blocks/geometries.json");
+   // m_state.availableBlocks = BlocksManager::GetAllBlockTypes();
 }
 
 bool Game::InitShaders()
@@ -215,6 +216,22 @@ void Game::RenderUI()
     ImGui::SliderFloat("FOV", &m_state.camera.Zoom, 1.0f, 100.0f);
     ImGui::SliderFloat("Light Angle", &m_state.lightAngle, 30.0f, 150.0f);
     ImGui::SliderFloat("Light Radius", &m_state.lightRadius, 100.0f, 50000.0f);
+
+    ImGui::Separator();
+    if (ImGui::BeginCombo("Selected Block", m_state.selectedBlock.blockInfo ? m_state.selectedBlock.blockInfo->block_name.c_str() : "None"))
+    {
+        for (const auto& blockInfo : BlocksManager::GetAllBlockTypes())
+        {
+            bool isSelected = m_state.selectedBlock.blockInfo && m_state.selectedBlock.blockInfo->block_name == blockInfo->block_name;
+            if (ImGui::Selectable(blockInfo->block_name.c_str(), isSelected)) {
+                m_state.selectedBlock = Block(blockInfo.get());
+            }
+            if (isSelected) {
+                ImGui::SetItemDefaultFocus();
+            }
+        }
+        ImGui::EndCombo();
+    }
     ImGui::End();
 }
 
@@ -464,15 +481,12 @@ void Game::ProcessInput()
 
     if (InputManager::IsMouseButtonPressed(GLFW_MOUSE_BUTTON_RIGHT))
     {
-        if (m_state.lastRCR.blockInfo)
+        if (m_state.selectedBlock.blockInfo)
         {
-            auto block = Block(BlocksManager::GetBlockInfoByName("stone"));
- 
             m_state.world.SetBlock(m_state.lastRCR.facePos.x, 
                m_state.lastRCR.facePos.y,
-               m_state.lastRCR.facePos.z, block);
+               m_state.lastRCR.facePos.z, m_state.selectedBlock);
             m_state.forceWorldUpdate = true;
-            std::cout << "d";
         }
     }
     else
@@ -484,7 +498,6 @@ void Game::ProcessInput()
                 auto block = Block(BlocksManager::GetBlockInfoByName("air"));
                 m_state.world.SetBlock(m_state.lastRCR.blockPos.x, m_state.lastRCR.blockPos.y, m_state.lastRCR.blockPos.z, block);
                 m_state.forceWorldUpdate = true;
-                std::cout << "a";
             }
         }
     }

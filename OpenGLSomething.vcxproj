@@ -200,7 +200,6 @@
     <ClCompile Include="world\chunk\math\PerlinNoise.cpp" />
     <ClCompile Include="world\chunk\model\Chunk.cpp" />
     <ClCompile Include="world\chunk\rendering\ChunkMeshGenerator.cpp" />
-    <ClCompile Include="world\chunk\rendering\RayCaster.cpp" />
     <ClCompile Include="world\World.cpp" />
   </ItemGroup>
   <ItemGroup>

@@ -75,6 +75,8 @@ public class BlockData
     public List<BlockFaceData> Faces { get; set; } = new List<BlockFaceData>();
     [JsonPropertyName("is_transparent")]
     public bool IsTransparent { get; set; } = false;
+    [JsonPropertyName("is_solid")]
+    public bool IsSolid { get; set; } = true;
 }
 
 public class BlocksData

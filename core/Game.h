@@ -53,6 +53,7 @@ struct GlobalState
     ImGuiIO io;
 
     RayCastResult lastRCR;
+    Block selectedBlock;
 };
 
 class Game

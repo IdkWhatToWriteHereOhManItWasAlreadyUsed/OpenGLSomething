@@ -131,7 +131,8 @@ public:
 
             Block* block = world.GetBlock(blockPos.x, blockPos.y, blockPos.z);
 
-            if (block && block->isSolid()) {
+            if (block && block->blockInfo->block_name != "air")
+            {
                 result.hit = true;
                 result.blockPos = blockPos;
                 result.blockInfo = block->blockInfo;
@@ -164,7 +165,7 @@ public:
 
             RayCastResult result;
             if (block) {
-                result.hit = block->isSolid();
+                result.hit = block->blockInfo->is_solid;
                 result.blockPos = blockPos;
                 result.blockInfo = block->blockInfo;
                 result.distance = it.getCurrentDistance();
