@@ -477,30 +477,31 @@ void Game::ProcessInput()
     if (InputManager::lockCursor)
     {
         m_state.camera.ProcessMouseMovement(mouseOffset.x, mouseOffset.y);
-    }
-
-    if (InputManager::IsMouseButtonPressed(GLFW_MOUSE_BUTTON_RIGHT))
-    {
-        if (m_state.selectedBlock.blockInfo)
+        if (InputManager::IsMouseButtonPressed(GLFW_MOUSE_BUTTON_RIGHT))
         {
-            m_state.world.SetBlock(m_state.lastRCR.facePos.x, 
-               m_state.lastRCR.facePos.y,
-               m_state.lastRCR.facePos.z, m_state.selectedBlock);
-            m_state.forceWorldUpdate = true;
-        }
-    }
-    else
-    {
-        if (InputManager::IsMouseButtonPressed(GLFW_MOUSE_BUTTON_LEFT))
-        {
-            if (m_state.lastRCR.blockInfo)
+            if (m_state.selectedBlock.blockInfo)
             {
-                auto block = Block(BlocksManager::GetBlockInfoByName("air"));
-                m_state.world.SetBlock(m_state.lastRCR.blockPos.x, m_state.lastRCR.blockPos.y, m_state.lastRCR.blockPos.z, block);
+                m_state.world.SetBlock(m_state.lastRCR.facePos.x,
+                    m_state.lastRCR.facePos.y,
+                    m_state.lastRCR.facePos.z, m_state.selectedBlock);
                 m_state.forceWorldUpdate = true;
             }
         }
+        else
+        {
+            if (InputManager::IsMouseButtonPressed(GLFW_MOUSE_BUTTON_LEFT))
+            {
+                if (m_state.lastRCR.blockInfo)
+                {
+                    auto block = Block(BlocksManager::GetBlockInfoByName("air"));
+                    m_state.world.SetBlock(m_state.lastRCR.blockPos.x, m_state.lastRCR.blockPos.y, m_state.lastRCR.blockPos.z, block);
+                    m_state.forceWorldUpdate = true;
+                }
+            }
+        }
     }
+
+    
 
     InputManager::Update();
 }

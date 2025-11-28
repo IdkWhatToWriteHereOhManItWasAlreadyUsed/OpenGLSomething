@@ -88,10 +88,13 @@ ChunkGraphicalData ChunkMeshGenerator::GetChunkGraphicalData(
                 );
 
                 // ссылки, так и нужно тут
-                unsigned& baseIndex = block->blockInfo->is_transparent ? transparentBlocksBaseIndex : solidBlocksBaseIndex;
+          
                 VertexDataPair& graphicalData = block->blockInfo->is_transparent ? transparentBlocksGraphicalData: solidBlocksGraphicalData;
+                unsigned& baseIndex = block->blockInfo->is_transparent ? transparentBlocksBaseIndex : solidBlocksBaseIndex;
 
-                //
+                // ну я хз как это фиксить правильнее
+                // наверное придется плодить шейдеры
+                // всем удачи всем пока пока!!
                 auto& verts = blockMesh.first;
                 auto& inds = blockMesh.second;
 
