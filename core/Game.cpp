@@ -23,6 +23,8 @@
 #include <GL/glew.h>
 #include <GLFW/glfw3.h>
 #include <imgui/imgui_impl_opengl3.h>
+#include <glm/fwd.hpp>
+#include <world/block/Block.h>
 
 Game::Game()
 {
@@ -460,7 +462,7 @@ void Game::ProcessInput()
         m_state.camera.ProcessMouseMovement(mouseOffset.x, mouseOffset.y);
     }
 
-    if (InputManager::IsKeyPressed(GLFW_KEY_Q))
+    if (InputManager::IsMouseButtonPressed(GLFW_MOUSE_BUTTON_RIGHT))
     {
         if (m_state.lastRCR.blockInfo)
         {
@@ -470,20 +472,24 @@ void Game::ProcessInput()
                m_state.lastRCR.facePos.y,
                m_state.lastRCR.facePos.z, block);
             m_state.forceWorldUpdate = true;
+            std::cout << "d";
         }
     }
     else
     {
-        if (InputManager::IsKeyPressed(GLFW_KEY_E))
+        if (InputManager::IsMouseButtonPressed(GLFW_MOUSE_BUTTON_LEFT))
         {
             if (m_state.lastRCR.blockInfo)
             {
                 auto block = Block(BlocksManager::GetBlockInfoByName("air"));
                 m_state.world.SetBlock(m_state.lastRCR.blockPos.x, m_state.lastRCR.blockPos.y, m_state.lastRCR.blockPos.z, block);
                 m_state.forceWorldUpdate = true;
+                std::cout << "a";
             }
         }
     }
+
+    InputManager::Update();
 }
 
 void Game::Cleanup()

@@ -29,13 +29,13 @@ GLuint BlocksGraphicalDataBuffer::Write(VertexDataPair data, AABB aabb)
         id = m_maxIndexToAdd++;
 
     m_pending_writes[id] = { std::move(data), aabb };
-    std::cout << "a " << id << '\n';
+    //std::cout << "a " << id << '\n';
     return id;
 }
 
 void BlocksGraphicalDataBuffer::DeleteAt(GLuint id)
 {
-    std::cout << "d " << id << '\n';
+    //std::cout << "d " << id << '\n';
     if (!id) return;
 
     std::lock_guard<std::mutex> lock(m_mutex);
