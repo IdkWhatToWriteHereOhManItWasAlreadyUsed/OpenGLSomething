@@ -191,26 +191,32 @@ private:
         if (std::abs(localHit.x) < epsilon) {
             result.normal = glm::vec3(-1.0f, 0.0f, 0.0f);
             result.facePos = blockPos + glm::ivec3(-1, 0, 0);
+            return;
         }
         else if (std::abs(localHit.x - 1.0f) < epsilon) {
             result.normal = glm::vec3(1.0f, 0.0f, 0.0f);
             result.facePos = blockPos + glm::ivec3(1, 0, 0);
+            return;
         }
         else if (std::abs(localHit.y) < epsilon) {
             result.normal = glm::vec3(0.0f, -1.0f, 0.0f);
             result.facePos = blockPos + glm::ivec3(0, -1, 0);
+            return;
         }
         else if (std::abs(localHit.y - 1.0f) < epsilon) {
             result.normal = glm::vec3(0.0f, 1.0f, 0.0f);
             result.facePos = blockPos + glm::ivec3(0, 1, 0);
+            return;
         }
         else if (std::abs(localHit.z) < epsilon) {
             result.normal = glm::vec3(0.0f, 0.0f, -1.0f);
             result.facePos = blockPos + glm::ivec3(0, 0, -1);
+            return;
         }
         else if (std::abs(localHit.z - 1.0f) < epsilon) {
             result.normal = glm::vec3(0.0f, 0.0f, 1.0f);
             result.facePos = blockPos + glm::ivec3(0, 0, 1);
+            return;
         }
 
         determineFaceByDirection(direction, blockPos, result);
@@ -218,30 +224,47 @@ private:
 
     static void determineFaceByDirection(const glm::vec3& direction,
         const glm::ivec3& blockPos, RayCastResult& result) {
-        glm::vec3 entryPoint = result.hitPoint;
-        glm::vec3 blockCenter = glm::vec3(blockPos) + glm::vec3(0.5f);
-        glm::vec3 toCenter = blockCenter - entryPoint;
-        float maxDot = -std::numeric_limits<float>::infinity();
-        struct FaceInfo {
-            glm::vec3 normal;
-            glm::ivec3 offset;
-        };
 
-        FaceInfo faces[6] = {
-            {glm::vec3(-1, 0, 0), glm::ivec3(-1, 0, 0)},
-            {glm::vec3(1, 0, 0), glm::ivec3(1, 0, 0)},
-            {glm::vec3(0, -1, 0), glm::ivec3(0, -1, 0)},
-            {glm::vec3(0, 1, 0), glm::ivec3(0, 1, 0)},
-            {glm::vec3(0, 0, -1), glm::ivec3(0, 0, -1)},
-            {glm::vec3(0, 0, 1), glm::ivec3(0, 0, 1)}
-        };
+        glm::vec3 blockMin = glm::vec3(blockPos);
+        glm::vec3 blockMax = glm::vec3(blockPos) + glm::vec3(1.0f);
 
-        for (const auto& face : faces) {
-            float dot = glm::dot(face.normal, toCenter);
-            if (dot > maxDot) {
-                maxDot = dot;
-                result.facePos = blockPos + face.offset;
-            }
+        glm::vec3 invDir = 1.0f / direction;
+        glm::vec3 t1 = (blockMin - result.hitPoint) * invDir;
+        glm::vec3 t2 = (blockMax - result.hitPoint) * invDir;
+
+        glm::vec3 tMin = glm::min(t1, t2);
+        glm::vec3 tMax = glm::max(t1, t2);
+
+        float tEnter = glm::max(glm::max(tMin.x, tMin.y), tMin.z);
+
+        glm::vec3 intersection = result.hitPoint + direction * tEnter;
+        glm::vec3 localIntersection = intersection - glm::vec3(blockPos);
+
+        const float epsilon = 0.001f;
+
+        if (std::abs(localIntersection.x) < epsilon) {
+            result.normal = glm::vec3(-1.0f, 0.0f, 0.0f);
+            result.facePos = blockPos + glm::ivec3(-1, 0, 0);
+        }
+        else if (std::abs(localIntersection.x - 1.0f) < epsilon) {
+            result.normal = glm::vec3(1.0f, 0.0f, 0.0f);
+            result.facePos = blockPos + glm::ivec3(1, 0, 0);
+        }
+        else if (std::abs(localIntersection.y) < epsilon) {
+            result.normal = glm::vec3(0.0f, -1.0f, 0.0f);
+            result.facePos = blockPos + glm::ivec3(0, -1, 0);
+        }
+        else if (std::abs(localIntersection.y - 1.0f) < epsilon) {
+            result.normal = glm::vec3(0.0f, 1.0f, 0.0f);
+            result.facePos = blockPos + glm::ivec3(0, 1, 0);
+        }
+        else if (std::abs(localIntersection.z) < epsilon) {
+            result.normal = glm::vec3(0.0f, 0.0f, -1.0f);
+            result.facePos = blockPos + glm::ivec3(0, 0, -1);
+        }
+        else if (std::abs(localIntersection.z - 1.0f) < epsilon) {
+            result.normal = glm::vec3(0.0f, 0.0f, 1.0f);
+            result.facePos = blockPos + glm::ivec3(0, 0, 1);
         }
     }
 };

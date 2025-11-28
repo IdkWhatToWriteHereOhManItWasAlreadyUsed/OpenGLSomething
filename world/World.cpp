@@ -33,13 +33,17 @@ World::~World()
 {
 }
 
+
 void World::UpdateChunks(float playerX, float playerZ, bool forceUpdate)
 {
     static float prevPlayerX = playerX;
     static float prevPlayerZ = playerZ;
 
+
+    
     if (playerX == prevPlayerX && playerZ == prevPlayerZ && !forceUpdate)
         return;
+    
 
     prevPlayerX = playerX;
     prevPlayerZ = playerZ;
@@ -65,9 +69,6 @@ void World::UpdateChunks(float playerX, float playerZ, bool forceUpdate)
         if (distance > m_loadingDistance)
             chunksToRemove.emplace_back(chunkX, chunkZ);
     }
-
-    std::unordered_set<GLuint> solidBlocksMeshesToDelete{};
-    std::unordered_set<GLuint> transparentBlocksMeshesToDelete{};
 
     std::vector<std::pair<int, int>> chunksToProcess;
     for (auto x = minX; x <= maxX; ++x)
@@ -98,6 +99,9 @@ void World::UpdateChunks(float playerX, float playerZ, bool forceUpdate)
             );
             return distA < distB;
         });
+   
+    std::unordered_set<GLuint> solidBlocksMeshesToDelete{};
+    std::unordered_set<GLuint> transparentBlocksMeshesToDelete{};
 
     for (const auto& coords : chunksToProcess)
     {
@@ -163,6 +167,8 @@ void World::UpdateChunks(float playerX, float playerZ, bool forceUpdate)
         if (!chunk->IsMeshValid())
         {
             chunksToUpdate.emplace_back(key);
+            solidBlocksMeshesToDelete.insert(chunk->GetSolidBlocksMeshID());
+            transparentBlocksMeshesToDelete.insert(chunk->GetTransparentBlocksMeshID());
         }
     }
 
@@ -208,6 +214,7 @@ void World::UpdateChunks(float playerX, float playerZ, bool forceUpdate)
         checkedChunk->GenerateGraphicalDataIfNeeded(left, right, front, back);
 
         auto& chunkGraphicalData = checkedChunk->GetGraphicalData();
+
         auto chunkSolidBlocksMeshID = m_solidBlocksGraphicalData.Write(chunkGraphicalData.solidBlocksMeshData, chunkGraphicalData.AABB);
         auto chunkTransparentBlocksMeshID = m_transparentBlocksGraphicalData.Write(chunkGraphicalData.transparentBlocksMeshData, chunkGraphicalData.AABB);
         checkedChunk->SetSolidBlocksMeshID(chunkSolidBlocksMeshID);
@@ -232,6 +239,7 @@ void World::UpdateChunks(float playerX, float playerZ, bool forceUpdate)
     }
 }
 
+
 Block* World::GetBlock(int x, int y, int z)
 {
     auto chunkX = x >> 4; // деление на 16
@@ -246,6 +254,22 @@ Block* World::GetBlock(int x, int y, int z)
             y, 
             (z & 0xF)
         );
+}
+
+
+void World::SetBlock(int x, int y, int z, Block block)
+{
+    auto chunkX = x >> 4; // деление на 16
+    auto chunkZ = z >> 4;
+    auto chunk = m_loadedChunks.find({ chunkX, chunkZ });
+    if (chunk == m_loadedChunks.end())
+        return;
+    chunk->second->SetBlock(
+        (x & 0xF),
+        y,
+        (z & 0xF),
+        block 
+    );
 }
 
 RayCastResult World::GetBlockPlayerLooksAt(glm::vec3 rayStart, glm::vec3 rayDir, GLfloat distance)

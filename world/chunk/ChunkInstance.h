@@ -32,8 +32,7 @@ public:
     GLuint GetTransparentBlocksMeshID() { return m_graphicalData.transparentBlocksMeshIDinBuffer; }
 
     bool IsMeshValid() { return m_isMeshDataValid; }
-    void InvalidateMeshData() { m_isMeshDataValid = false; m_graphicalData.solidBlocksMeshIDinBuffer = 0;
-                                 m_graphicalData.transparentBlocksMeshIDinBuffer = 0;}
+    void InvalidateMeshData() { m_isMeshDataValid = false; }
     void GenerateGraphicalDataIfNeeded(ChunkInstance* left, ChunkInstance* right, ChunkInstance* front, ChunkInstance* back);
 
 };

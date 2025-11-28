@@ -290,7 +290,6 @@ void Game::RenderWorld()
     m_state.transparentShader->SetUniform1f("windSpeed", m_state.windSpeed);
     m_state.transparentShader->SetUniform3f("lightPos", lightPos);
 
-
     auto& transparentBlocksGraphicalData = m_state.world.GetTransparentBlocksGraphicalData();
     transparentBlocksGraphicalData.LoadGraphicalData();
 
@@ -303,8 +302,8 @@ void Game::RenderWorld()
 
     m_state.renderer.RenderMeshes(model, view, projection);
 
-    RayCastResult rcr = PerformRayCast();
-    RenderHighlightCube(rcr);
+    m_state.lastRCR = PerformRayCast();
+    RenderHighlightCube(m_state.lastRCR);
     RenderCrosshair();
 }
 
@@ -428,6 +427,10 @@ void Game::WorldUpdateLoop()
     while (!glfwWindowShouldClose(m_state.window))
     {
         ImGui_ImplGlfw_Sleep(100);
+        if (m_state.forceWorldUpdate)
+        {
+            ImGui_ImplGlfw_Sleep(100);
+        }
         m_state.world.UpdateChunks(m_state.camera.Position.x, m_state.camera.Position.z, m_state.forceWorldUpdate);
         if (m_state.forceWorldUpdate)
         {
@@ -455,6 +458,31 @@ void Game::ProcessInput()
     if (InputManager::lockCursor)
     {
         m_state.camera.ProcessMouseMovement(mouseOffset.x, mouseOffset.y);
+    }
+
+    if (InputManager::IsKeyPressed(GLFW_KEY_Q))
+    {
+        if (m_state.lastRCR.blockInfo)
+        {
+            auto block = Block(BlocksManager::GetBlockInfoByName("stone"));
+ 
+            m_state.world.SetBlock(m_state.lastRCR.facePos.x, 
+               m_state.lastRCR.facePos.y,
+               m_state.lastRCR.facePos.z, block);
+            m_state.forceWorldUpdate = true;
+        }
+    }
+    else
+    {
+        if (InputManager::IsKeyPressed(GLFW_KEY_E))
+        {
+            if (m_state.lastRCR.blockInfo)
+            {
+                auto block = Block(BlocksManager::GetBlockInfoByName("air"));
+                m_state.world.SetBlock(m_state.lastRCR.blockPos.x, m_state.lastRCR.blockPos.y, m_state.lastRCR.blockPos.z, block);
+                m_state.forceWorldUpdate = true;
+            }
+        }
     }
 }
 

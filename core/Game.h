@@ -51,6 +51,8 @@ struct GlobalState
 
     // UI
     ImGuiIO io;
+
+    RayCastResult lastRCR;
 };
 
 class Game

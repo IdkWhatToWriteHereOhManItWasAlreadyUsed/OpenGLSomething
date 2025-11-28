@@ -55,10 +55,11 @@ public:
 
     void SetLoadingDistance(int distance) { m_loadingDistance = distance; }
     int GetLoadingDistance() const { return m_loadingDistance; }
-    void SetSeed(int seed); 
+    void SetSeed(int seed);
 
     void UpdateChunks(float playerX, float playerZ, bool forceUpdate);
     Block* GetBlock(int x, int y, int z);
+    void SetBlock(int x, int y, int z, Block block);
     RayCastResult GetBlockPlayerLooksAt(glm::vec3 rayStart, glm::vec3 rayDir, GLfloat distance = 32.0f);
 
     BlocksGraphicalDataBuffer& GetSolidBlocksGraphicalData();
