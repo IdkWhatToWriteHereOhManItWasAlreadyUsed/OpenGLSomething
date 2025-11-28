@@ -1,9 +1,19 @@
-#include <chrono>
+#include "world/chunk/rendering/RayCaster.h"
 #include "World.h"
 #include <algorithm>
-#include "chunk/rendering/RayCaster.h"
 #include "chunk/generation/ChunkGenerator.h"
 #include "block/Block.h"
+#include <cmath>
+#include <memory>
+#include <unordered_set>
+#include <utility>
+#include <vector>
+#include <GL/glew.h>
+#include <glm/fwd.hpp>
+#include <renderer/GraphicalDataBuffers/BlocksGraphicalDataBuffer.h>
+#include "chunk/ChunkInstance.h"
+#include "chunk/model/Chunk.h"
+
 
 World::World()
 {
@@ -13,16 +23,15 @@ World::World(int seed)
 {
     ChunkGenerator::SetSeed(seed);
 }
+
 void World::SetSeed(int seed)
 {
     ChunkGenerator::SetSeed(seed);
 }
 
-
 World::~World()
 {
 }
-
 
 void World::UpdateChunks(float playerX, float playerZ, bool forceUpdate)
 {
@@ -42,7 +51,6 @@ void World::UpdateChunks(float playerX, float playerZ, bool forceUpdate)
     auto minZ = playerChunkCoords.second - m_loadingDistance;
     auto maxZ = playerChunkCoords.second + m_loadingDistance;
 
-    // —обираем чанки дл€ удалени€ (стара€ логика)
     std::vector<std::pair<int, int>> chunksToRemove;
     for (const auto& [key, chunk] : m_loadedChunks)
     {
@@ -224,17 +232,20 @@ void World::UpdateChunks(float playerX, float playerZ, bool forceUpdate)
     }
 }
 
-Block World::GetBlock(int x, int y, int z)
+Block* World::GetBlock(int x, int y, int z)
 {
-    auto chunkX = x / 16;
-    auto chunkZ = z / 16;
-    auto it = m_loadedChunks.find({ chunkX, chunkZ });
-    if (it != m_loadedChunks.end())
-    {
-        return it->second->GetBlock((x + 256) % 16, y % CHUNK_HEIGHT, (z + 256) % 16);
-    }
+    auto chunkX = x >> 4; // деление на 16
+    auto chunkZ = z >> 4;
+    auto chunk = m_loadedChunks.find({ chunkX, chunkZ });
 
-    return it->second->GetBlock(255, 255, 255);
+    return
+        chunk == m_loadedChunks.end()
+        ? nullptr
+        : chunk->second->GetBlock( 
+            (x & 0xF), 
+            y, 
+            (z & 0xF)
+        );
 }
 
 RayCastResult World::GetBlockPlayerLooksAt(glm::vec3 rayStart, glm::vec3 rayDir, GLfloat distance)

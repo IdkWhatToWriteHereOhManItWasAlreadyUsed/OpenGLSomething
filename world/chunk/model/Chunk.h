@@ -22,6 +22,5 @@ public:
 	// другие параметры
 
 	void SetBlock(int x, int z, int y, const Block block);
-	const Block* GetBlock(int x, int z, int y) const;  
-	Block& GetBlock(int x, int z, int y);
+	Block* GetBlock(int x, int z, int y) const;  
 };

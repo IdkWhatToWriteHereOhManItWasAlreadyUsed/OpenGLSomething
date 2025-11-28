@@ -1,14 +1,18 @@
 #pragma once
 
 #include <unordered_map>
-#include <vector>
 #include <memory>
 #include <functional>
-#include <glm/glm.hpp>
 #include <renderer/GraphicalDataBuffers/BlocksGraphicalDataBuffer.h>
 #include "chunk/ChunkInstance.h"
+#include <cmath>
+#include <utility>
+#include <GL/glew.h>
+#include <glm/fwd.hpp>
+#include "block/Block.h"
 
 struct RayCastResult;
+class RayCaster;
 
 struct ChunkPositionHash
 {
@@ -54,7 +58,7 @@ public:
     void SetSeed(int seed); 
 
     void UpdateChunks(float playerX, float playerZ, bool forceUpdate);
-    Block GetBlock(int x, int y, int z);
+    Block* GetBlock(int x, int y, int z);
     RayCastResult GetBlockPlayerLooksAt(glm::vec3 rayStart, glm::vec3 rayDir, GLfloat distance = 32.0f);
 
     BlocksGraphicalDataBuffer& GetSolidBlocksGraphicalData();

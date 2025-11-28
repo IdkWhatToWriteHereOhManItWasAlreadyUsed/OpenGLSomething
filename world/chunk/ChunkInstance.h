@@ -20,7 +20,7 @@ public:
     ChunkInstance(int x, int z);
     ~ChunkInstance();
     void SetBlock(int x, int y, int z, const Block& block);
-    Block GetBlock(int x, int y, int z);
+    Block* GetBlock(int x, int y, int z);
     int GetChunkX() { return m_chunk->x; }
     int GetChunkZ() { return m_chunk->z; }
 

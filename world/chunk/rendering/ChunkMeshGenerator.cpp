@@ -87,6 +87,7 @@ ChunkGraphicalData ChunkMeshGenerator::GetChunkGraphicalData(
                     neighbors[5]   // top (Y+1)
                 );
 
+                // ссылки, так и нужно тут
                 unsigned& baseIndex = block->blockInfo->is_transparent ? transparentBlocksBaseIndex : solidBlocksBaseIndex;
                 VertexDataPair& graphicalData = block->blockInfo->is_transparent ? transparentBlocksGraphicalData: solidBlocksGraphicalData;
 

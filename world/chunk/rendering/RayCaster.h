@@ -1,43 +1,247 @@
 #pragma once
 
-#include <string>
+#include <limits>
+#include <algorithm>
+#include <cmath>
+#include <cstdlib>
 #include <glm/glm.hpp>
+#include <world/block/Block.h>
+#include "world/World.h"
+#include <memory>
+#include <vector>
 
-// Предварительные объявления
 class World;
 struct BlockInfo;
 struct Geometry;
 struct Face;
 
-struct RayCastResult {
+struct RayCastResult 
+{
     bool hit = false;
-    glm::ivec3 blockPos;        // Используем ivec3 для позиций блоков!
-    glm::ivec3 facePos;         // Используем ivec3 для позиций блоков!
-    glm::vec3 normal;           // нормаль грани из BlocksManager
-    glm::vec3 hitPoint;         // точка попадания в мире
-    float distance;             // расстояние
-    std::string faceName;       // имя грани
-    const BlockInfo* blockInfo = nullptr; // информация о блоке
+    glm::ivec3 blockPos;
+    glm::ivec3 facePos;
+    glm::vec3 normal;
+    glm::vec3 hitPoint;
+    float distance = 0.0f;
+    const BlockInfo* blockInfo = nullptr;
 };
 
 class RayCaster
 {
+private:
+    class StepIterator {
+    public:
+        StepIterator(const glm::vec3& origin, const glm::vec3& direction,
+            int gridSizeY, int gridSizeZ, const glm::vec3& gridStep) 
+        {
+
+            glm::vec3 gridOrigin = origin / gridStep;
+
+            index.x = static_cast<int>(std::floor(gridOrigin.x));
+            index.y = static_cast<int>(std::floor(gridOrigin.y));
+            index.z = static_cast<int>(std::floor(gridOrigin.z));
+
+            step.x = (direction.x > 0) ? 1 : (direction.x < 0) ? -1 : 0;
+            step.y = (direction.y > 0) ? 1 : (direction.y < 0) ? -1 : 0;
+            step.z = (direction.z > 0) ? 1 : (direction.z < 0) ? -1 : 0;
+
+            if (direction.x != 0) {
+                float t1 = (std::floor(gridOrigin.x) - gridOrigin.x) / direction.x;
+                float t2 = t1 + (1.0f / direction.x);
+                tMax.x = std::max(t1, t2);
+                tDelta.x = 1.0f / std::abs(direction.x);
+            }
+            else {
+                tMax.x = std::numeric_limits<float>::infinity();
+                tDelta.x = std::numeric_limits<float>::infinity();
+            }
+
+            if (direction.y != 0) {
+                float t1 = (std::floor(gridOrigin.y) - gridOrigin.y) / direction.y;
+                float t2 = t1 + (1.0f / direction.y);
+                tMax.y = std::max(t1, t2);
+                tDelta.y = 1.0f / std::abs(direction.y);
+            }
+            else {
+                tMax.y = std::numeric_limits<float>::infinity();
+                tDelta.y = std::numeric_limits<float>::infinity();
+            }
+
+            if (direction.z != 0) {
+                float t1 = (std::floor(gridOrigin.z) - gridOrigin.z) / direction.z;
+                float t2 = t1 + (1.0f / direction.z);
+                tMax.z = std::max(t1, t2);
+                tDelta.z = 1.0f / std::abs(direction.z);
+            }
+            else {
+                tMax.z = std::numeric_limits<float>::infinity();
+                tDelta.z = std::numeric_limits<float>::infinity();
+            }
+
+            currentDistance = 0.0f;
+            nextDistance = std::min(std::min(tMax.x, tMax.y), tMax.z);
+        }
+
+        StepIterator& operator++() {
+            if (tMax.x <= tMax.y && tMax.x <= tMax.z) {
+                index.x += step.x;
+                tMax.x += tDelta.x;
+            }
+            else if (tMax.y <= tMax.x && tMax.y <= tMax.z) {
+                index.y += step.y;
+                tMax.y += tDelta.y;
+            }
+            else {
+                index.z += step.z;
+                tMax.z += tDelta.z;
+            }
+
+            currentDistance = nextDistance;
+            nextDistance = std::min(std::min(tMax.x, tMax.y), tMax.z);
+
+            return *this;
+        }
+
+        glm::ivec3 getIndex() const { return index; }
+        float getCurrentDistance() const { return currentDistance; }
+        float getNextDistance() const { return nextDistance; }
+
+    private:
+        glm::ivec3 index;
+        glm::ivec3 step;
+        glm::vec3 tMax;
+        glm::vec3 tDelta;
+        float currentDistance;
+        float nextDistance;
+    };
+
 public:
     static RayCastResult castRay(const glm::vec3& start, const glm::vec3& direction,
-        World& world, float maxDistance = 100.0f);
+        World& world, float maxDistance = 32.0f) {
+
+        RayCastResult result;
+        glm::vec3 normalizedDir = glm::normalize(direction);
+
+        const glm::vec3 gridStep(1.0f, 1.0f, 1.0f);
+
+        StepIterator it(start, normalizedDir, 1, 1, gridStep);
+
+        while (it.getCurrentDistance() <= maxDistance) {
+            glm::ivec3 blockPos = it.getIndex();
+
+            Block* block = world.GetBlock(blockPos.x, blockPos.y, blockPos.z);
+
+            if (block && block->isSolid()) {
+                result.hit = true;
+                result.blockPos = blockPos;
+                result.blockInfo = block->blockInfo;
+                result.distance = it.getCurrentDistance();
+
+                result.hitPoint = start + normalizedDir * result.distance;
+                determineFaceAndNormal(start, normalizedDir, blockPos, result);
+
+                return result;
+            }
+
+            ++it;
+        }
+
+        return result;
+    }
+
+    static std::vector<RayCastResult> castRayThroughBlocks(const glm::vec3& start, const glm::vec3& direction,
+        World& world, float maxDistance = 32.0f) {
+
+        std::vector<RayCastResult> results;
+        glm::vec3 normalizedDir = glm::normalize(direction);
+        const glm::vec3 gridStep(1.0f, 1.0f, 1.0f);
+
+        StepIterator it(start, normalizedDir, 1, 1, gridStep);
+
+        while (it.getCurrentDistance() <= maxDistance) {
+            glm::ivec3 blockPos = it.getIndex();
+            Block* block = world.GetBlock(blockPos.x, blockPos.y, blockPos.z);
+
+            RayCastResult result;
+            if (block) {
+                result.hit = block->isSolid();
+                result.blockPos = blockPos;
+                result.blockInfo = block->blockInfo;
+                result.distance = it.getCurrentDistance();
+                result.hitPoint = start + normalizedDir * result.distance;
+                determineFaceAndNormal(start, normalizedDir, blockPos, result);
+
+                results.push_back(result);
+            }
+
+            ++it;
+        }
+
+        return results;
+    }
 
 private:
-    static bool castRayDDA(const glm::vec3& start, const glm::vec3& direction,
-        World& world, float maxDistance, RayCastResult& result);
+    static void determineFaceAndNormal(const glm::vec3& start, const glm::vec3& direction,
+        const glm::ivec3& blockPos, RayCastResult& result) {
 
-    static void refineFaceIntersection(const glm::vec3& blockWorldPos,
-        const std::string& geometryType,
-        const glm::vec3& rayStart,
-        const glm::vec3& rayDir,
-        RayCastResult& result);
+        glm::vec3 localHit = result.hitPoint - glm::vec3(blockPos);
 
-    static void setupDDA(const glm::vec3& start, const glm::vec3& rayDir,
-        glm::ivec3& step, glm::vec3& tMax, glm::vec3& tDelta); // step как ivec3!
+        const float epsilon = 0.0001f;
 
-    static glm::vec3 calculateFaceNormal(const glm::ivec3& current, const glm::ivec3& last); // ivec3!
+        if (std::abs(localHit.x) < epsilon) {
+            result.normal = glm::vec3(-1.0f, 0.0f, 0.0f);
+            result.facePos = blockPos + glm::ivec3(-1, 0, 0);
+        }
+        else if (std::abs(localHit.x - 1.0f) < epsilon) {
+            result.normal = glm::vec3(1.0f, 0.0f, 0.0f);
+            result.facePos = blockPos + glm::ivec3(1, 0, 0);
+        }
+        else if (std::abs(localHit.y) < epsilon) {
+            result.normal = glm::vec3(0.0f, -1.0f, 0.0f);
+            result.facePos = blockPos + glm::ivec3(0, -1, 0);
+        }
+        else if (std::abs(localHit.y - 1.0f) < epsilon) {
+            result.normal = glm::vec3(0.0f, 1.0f, 0.0f);
+            result.facePos = blockPos + glm::ivec3(0, 1, 0);
+        }
+        else if (std::abs(localHit.z) < epsilon) {
+            result.normal = glm::vec3(0.0f, 0.0f, -1.0f);
+            result.facePos = blockPos + glm::ivec3(0, 0, -1);
+        }
+        else if (std::abs(localHit.z - 1.0f) < epsilon) {
+            result.normal = glm::vec3(0.0f, 0.0f, 1.0f);
+            result.facePos = blockPos + glm::ivec3(0, 0, 1);
+        }
+
+        determineFaceByDirection(direction, blockPos, result);
+    }
+
+    static void determineFaceByDirection(const glm::vec3& direction,
+        const glm::ivec3& blockPos, RayCastResult& result) {
+        glm::vec3 entryPoint = result.hitPoint;
+        glm::vec3 blockCenter = glm::vec3(blockPos) + glm::vec3(0.5f);
+        glm::vec3 toCenter = blockCenter - entryPoint;
+        float maxDot = -std::numeric_limits<float>::infinity();
+        struct FaceInfo {
+            glm::vec3 normal;
+            glm::ivec3 offset;
+        };
+
+        FaceInfo faces[6] = {
+            {glm::vec3(-1, 0, 0), glm::ivec3(-1, 0, 0)},
+            {glm::vec3(1, 0, 0), glm::ivec3(1, 0, 0)},
+            {glm::vec3(0, -1, 0), glm::ivec3(0, -1, 0)},
+            {glm::vec3(0, 1, 0), glm::ivec3(0, 1, 0)},
+            {glm::vec3(0, 0, -1), glm::ivec3(0, 0, -1)},
+            {glm::vec3(0, 0, 1), glm::ivec3(0, 0, 1)}
+        };
+
+        for (const auto& face : faces) {
+            float dot = glm::dot(face.normal, toCenter);
+            if (dot > maxDot) {
+                maxDot = dot;
+                result.facePos = blockPos + face.offset;
+            }
+        }
+    }
 };

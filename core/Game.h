@@ -2,15 +2,16 @@
 
 #include <imgui/imgui.h>
 #include <imgui/imgui_impl_glfw.h>
-#include <imgui/imgui_impl_opengl3.h>
 
 #include "Camera.h"
-#include "InputManager.h"
 #include "renderer/Renderer.h"
 #include <world/World.h>
-#include <world/block/BlocksManager.h>
 #include <renderer/Frustum.h>
 #include <world/chunk/rendering/RayCaster.h>
+#include <memory>
+#include <GL/glew.h>
+#include <glm/fwd.hpp>
+#include <renderer/Shader.h>
 
 struct GlobalState
 {
@@ -36,7 +37,7 @@ struct GlobalState
     // Shaders
     std::unique_ptr<Shader> solidShader;
     std::unique_ptr<Shader> transparentShader;
-    std::unique_ptr<Shader> lineShader;
+    std::unique_ptr<Shader> hilightShader;
 
     // Lighting
     float lightAngle = 90.0f;
@@ -78,8 +79,8 @@ private:
     void UpdateCameraMatrices();
     void RenderWorld();
     void RenderHighlightCube(const RayCastResult& rcr);
+    void RenderCrosshair();
 
-    void UpdateFrustum();
     RayCastResult PerformRayCast();
 
 private:

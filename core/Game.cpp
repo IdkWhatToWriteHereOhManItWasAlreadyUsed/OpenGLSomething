@@ -12,11 +12,17 @@
 #include <world/chunk/rendering/RayCaster.h>
 #include <thread>
 #include <world/block/BlocksManager.h>
-#include <imgui/imgui_impl_opengl3.h>
 #include <imgui/imgui.h>
 #include <exception>
 #include <memory>
 #include "InputManager.h"
+#include <iostream>
+#include <cmath>
+#include "Camera.h"
+#include <imgui/imgui_impl_glfw.h>
+#include <GL/glew.h>
+#include <GLFW/glfw3.h>
+#include <imgui/imgui_impl_opengl3.h>
 
 Game::Game()
 {
@@ -100,7 +106,7 @@ bool Game::InitShaders()
     {
         m_state.solidShader = std::make_unique<Shader>("res/shaders/default.vs", "res/shaders/default.frag");
         m_state.transparentShader = std::make_unique<Shader>("res/shaders/transparent.vs", "res/shaders/default.frag");
-        m_state.lineShader = std::make_unique<Shader>("res/shaders/line.vs", "res/shaders/line.frag");
+        m_state.hilightShader = std::make_unique<Shader>("res/shaders/hilight.vs", "res/shaders/hilight.frag");
         return true;
     }
     catch (const std::exception& e)
@@ -124,14 +130,13 @@ void Game::MainLoop()
     while (!glfwWindowShouldClose(m_state.window))
     {
         m_state.renderer.Clear();
+        ProcessInput();
 
         UpdateTiming();
-        ProcessInput();
         UpdatePerformanceStats();
+        UpdateCameraMatrices();
 
         RenderUI();
-        UpdateCameraMatrices();
-        UpdateFrustum();
         RenderWorld();
 
         ImGui::Render();
@@ -225,18 +230,6 @@ void Game::UpdateCameraMatrices()
     m_state.frustum.update(projection * view);
 }
 
-void Game::UpdateFrustum()
-{
-    glm::mat4 projection = glm::perspective(
-        glm::radians(m_state.camera.Zoom),
-        static_cast<GLfloat>(m_state.windowWidth) / static_cast<GLfloat>(m_state.windowHeight),
-        0.1f,
-        1500.0f
-    );
-    glm::mat4 view = m_state.camera.GetViewMatrix();
-    m_state.frustum.update(projection * view);
-}
-
 RayCastResult Game::PerformRayCast()
 {
     glm::vec3 rayStart = m_state.camera.Position;
@@ -250,6 +243,7 @@ void Game::RenderWorld()
     float lightY = sin(glm::radians(m_state.lightAngle)) * m_state.lightRadius;
     glm::vec3 lightPos = glm::vec3(lightX, lightY, 0.0f);
 
+
     glm::mat4 projection = glm::perspective(
         glm::radians(m_state.camera.Zoom),
         static_cast<GLfloat>(m_state.windowWidth) / static_cast<GLfloat>(m_state.windowHeight),
@@ -258,9 +252,9 @@ void Game::RenderWorld()
     );
     glm::mat4 view = m_state.camera.GetViewMatrix();
     glm::mat4 model = glm::mat4(1.0f);
-
-   // RayCastResult rcr = PerformRayCast();
-   // RenderHighlightCube(rcr);
+   
+    glm::vec3 rayStart = m_state.camera.Position;
+    glm::vec3 rayDir = m_state.camera.Front;
 
     m_state.solidShader->Use();
     m_state.solidShader->SetUniformMatrix4fv("projection", projection);
@@ -270,7 +264,7 @@ void Game::RenderWorld()
     m_state.solidShader->SetUniform4f("fogColor", 0.52f, 0.8f, 0.96f, 1.0f);
     m_state.solidShader->SetUniform1f("fogEnd", static_cast<GLfloat>(m_state.loadingDistance - 1) * 16.0f);
     m_state.solidShader->SetUniform1f("fogStart", static_cast<GLfloat>(m_state.loadingDistance - 3) * 16.0f);
-    m_state.solidShader->SetUniform3f("lightPos", lightPos);
+    m_state.solidShader->SetUniform3f("lightPos", lightPos);   
 
     auto& solidBlocksGraphicalData = m_state.world.GetSolidBlocksGraphicalData();
     solidBlocksGraphicalData.LoadGraphicalData();
@@ -296,6 +290,7 @@ void Game::RenderWorld()
     m_state.transparentShader->SetUniform1f("windSpeed", m_state.windSpeed);
     m_state.transparentShader->SetUniform3f("lightPos", lightPos);
 
+
     auto& transparentBlocksGraphicalData = m_state.world.GetTransparentBlocksGraphicalData();
     transparentBlocksGraphicalData.LoadGraphicalData();
 
@@ -307,6 +302,10 @@ void Game::RenderWorld()
     }
 
     m_state.renderer.RenderMeshes(model, view, projection);
+
+    RayCastResult rcr = PerformRayCast();
+    RenderHighlightCube(rcr);
+    RenderCrosshair();
 }
 
 void Game::RenderHighlightCube(const RayCastResult& rcr)
@@ -314,23 +313,34 @@ void Game::RenderHighlightCube(const RayCastResult& rcr)
     if (!rcr.hit) return;
 
     static GLuint VAO = 0, VBO = 0;
-    static glm::vec3 vertices[] = 
+    static glm::vec3 vertices[] =
     {
-        {-0.5f, -0.5f, -0.5f}, {0.5f, -0.5f, -0.5f},
-        {0.5f, -0.5f, -0.5f}, {0.5f, -0.5f, 0.5f},
-        {0.5f, -0.5f, 0.5f}, {-0.5f, -0.5f, 0.5f},
-        {-0.5f, -0.5f, 0.5f}, {-0.5f, -0.5f, -0.5f},
-        {-0.5f, 0.5f, -0.5f}, {0.5f, 0.5f, -0.5f},
-        {0.5f, 0.5f, -0.5f}, {0.5f, 0.5f, 0.5f},
-        {0.5f, 0.5f, 0.5f}, {-0.5f, 0.5f, 0.5f},
-        {-0.5f, 0.5f, 0.5f}, {-0.5f, 0.5f, -0.5f},
-        {-0.5f, -0.5f, -0.5f}, {-0.5f, 0.5f, -0.5f},
-        {0.5f, -0.5f, -0.5f}, {0.5f, 0.5f, -0.5f},
-        {0.5f, -0.5f, 0.5f}, {0.5f, 0.5f, 0.5f},
-        {-0.5f, -0.5f, 0.5f}, {-0.5f, 0.5f, 0.5f}
+        // Передняя грань (CW)
+        {-0.5f, -0.5f, -0.5f}, {0.5f, 0.5f, -0.5f}, {0.5f, -0.5f, -0.5f},
+        {0.5f, 0.5f, -0.5f}, {-0.5f, -0.5f, -0.5f}, {-0.5f, 0.5f, -0.5f},
+
+        // Задняя грань (CW)
+        {-0.5f, -0.5f, 0.5f}, {0.5f, -0.5f, 0.5f}, {0.5f, 0.5f, 0.5f},
+        {0.5f, 0.5f, 0.5f}, {-0.5f, 0.5f, 0.5f}, {-0.5f, -0.5f, 0.5f},
+
+        // Левая грань (CW)
+        {-0.5f, -0.5f, -0.5f}, {-0.5f, 0.5f, 0.5f}, {-0.5f, 0.5f, -0.5f},
+        {-0.5f, 0.5f, 0.5f}, {-0.5f, -0.5f, -0.5f}, {-0.5f, -0.5f, 0.5f},
+
+        // Правая грань (CW)
+        {0.5f, -0.5f, -0.5f}, {0.5f, 0.5f, -0.5f}, {0.5f, 0.5f, 0.5f},
+        {0.5f, 0.5f, 0.5f}, {0.5f, -0.5f, 0.5f}, {0.5f, -0.5f, -0.5f},
+
+        // Нижняя грань (CW)
+        {-0.5f, -0.5f, -0.5f}, {0.5f, -0.5f, 0.5f}, {-0.5f, -0.5f, 0.5f},
+        {0.5f, -0.5f, 0.5f}, {-0.5f, -0.5f, -0.5f}, {0.5f, -0.5f, -0.5f},
+
+        // Верхняя грань (CW)
+        {-0.5f, 0.5f, -0.5f}, {-0.5f, 0.5f, 0.5f}, {0.5f, 0.5f, 0.5f},
+        {0.5f, 0.5f, 0.5f}, {0.5f, 0.5f, -0.5f}, {-0.5f, 0.5f, -0.5f}
     };
 
-    if (VAO == 0) 
+    if (VAO == 0)
     {
         glGenVertexArrays(1, &VAO);
         glGenBuffers(1, &VBO);
@@ -345,7 +355,7 @@ void Game::RenderHighlightCube(const RayCastResult& rcr)
         glBindVertexArray(0);
     }
 
-    m_state.lineShader->Use();
+    m_state.hilightShader->Use();
 
     glm::mat4 projection = glm::perspective(
         glm::radians(m_state.camera.Zoom),
@@ -356,17 +366,61 @@ void Game::RenderHighlightCube(const RayCastResult& rcr)
     glm::mat4 view = m_state.camera.GetViewMatrix();
 
     glm::mat4 model = glm::translate(glm::mat4(1.0f), glm::vec3(rcr.blockPos));
-    model = glm::scale(model, glm::vec3(1.02f));
+    model = glm::scale(model, glm::vec3(1.01f));
 
-    m_state.lineShader->SetUniformMatrix4fv("projection", projection);
-    m_state.lineShader->SetUniformMatrix4fv("view", view);
-    m_state.lineShader->SetUniformMatrix4fv("model", model);
-    m_state.lineShader->SetUniform3f("color", glm::vec3(1.0f, 0.0f, 0.0f));
+    m_state.hilightShader->SetUniformMatrix4fv("projection", projection);
+    m_state.hilightShader->SetUniformMatrix4fv("view", view);
+    m_state.hilightShader->SetUniformMatrix4fv("model", model);
+    m_state.hilightShader->SetUniform4f("color", glm::vec4(1.0f, 1.0f, 1.0f, 0.2f));
 
-    glLineWidth(3.0f);
     glBindVertexArray(VAO);
-    glDrawArrays(GL_LINES, 0, 24);
+    glDrawArrays(GL_TRIANGLES, 0, 36);
     glBindVertexArray(0);
+}
+
+void Game::RenderCrosshair()
+{
+    static GLuint VAO = 0, VBO = 0;
+    static glm::vec2 vertices[] =
+    {
+        {-0.02f, 0.0f}, {0.02f, 0.0f},
+        {0.0f, -0.025f}, {0.0f, 0.025f}
+    };
+
+    if (VAO == 0)
+    {
+        glGenVertexArrays(1, &VAO);
+        glGenBuffers(1, &VBO);
+
+        glBindVertexArray(VAO);
+        glBindBuffer(GL_ARRAY_BUFFER, VBO);
+        glBufferData(GL_ARRAY_BUFFER, sizeof(vertices), vertices, GL_STATIC_DRAW);
+
+        glVertexAttribPointer(0, 2, GL_FLOAT, GL_FALSE, 2 * sizeof(float), (void*)0);
+        glEnableVertexAttribArray(0);
+
+        glBindVertexArray(0);
+    }
+
+    m_state.hilightShader->Use();
+
+    static glm::mat4 projection = glm::ortho(-1.0f, 1.0f, -1.0f, 1.0f, -1.0f, 1.0f);
+    static glm::mat4 view = glm::mat4(1.0f);
+    static glm::mat4 model = glm::mat4(1.0f);
+
+    m_state.hilightShader->SetUniformMatrix4fv("projection", projection);
+    m_state.hilightShader->SetUniformMatrix4fv("view", view);
+    m_state.hilightShader->SetUniformMatrix4fv("model", model);
+    m_state.hilightShader->SetUniform4f("color", glm::vec4(1.0f, 1.0f, 1.0f, 0.9f));
+
+    glDisable(GL_DEPTH_TEST);
+
+    glLineWidth(2.0f);
+    glBindVertexArray(VAO);
+    glDrawArrays(GL_LINES, 0, 4);
+    glBindVertexArray(0);
+
+    glEnable(GL_DEPTH_TEST);
 }
 
 void Game::WorldUpdateLoop()

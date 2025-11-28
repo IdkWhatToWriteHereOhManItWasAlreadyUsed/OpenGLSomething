@@ -25,14 +25,10 @@ void main()
     
     float diff = max(dot(normal, lightDir), 0.0);
     
-    // Увеличиваем контраст между светом и тенью
-    float lightFactor = 0.2 + 0.8 * diff; // 20% ambient + 80% diffuse
+
+     float lightFactor = 0.05 + 0.8 * diff; 
     
-    // Или еще больше контраст:
-    // float lightFactor = 0.1 + 0.9 * diff; // 10% ambient + 90% diffuse
-    
-    // Можно добавить gamma коррекцию для большего контраста
-    // lightFactor = pow(lightFactor, 0.7);
+    lightFactor = pow(lightFactor, 0.7);
     
     vec3 litRGB = texColor.rgb * lightFactor * lightColor;
     vec3 finalRGB = mix(litRGB, fogColor.rgb, FogFactor);
