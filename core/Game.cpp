@@ -100,7 +100,6 @@ bool Game::InitWindow()
 bool Game::InitBlocksManager()
 {
     BlocksManager::LoadBlocksData("res/blocks/blocks.json", "res/blocks/geometries.json");
-   // m_state.availableBlocks = BlocksManager::GetAllBlockTypes();
 }
 
 bool Game::InitShaders()
@@ -253,7 +252,7 @@ RayCastResult Game::PerformRayCast()
 {
     glm::vec3 rayStart = m_state.camera.Position;
     glm::vec3 rayDir = m_state.camera.Front;
-    return m_state.world.GetBlockPlayerLooksAt(rayStart, rayDir);
+    return m_state.world.GetBlockPlayerLooksAt(rayStart + (rayDir * glm::vec3(1.2,1.2,1.2)), rayDir);
 }
 
 void Game::RenderWorld()
@@ -269,11 +268,9 @@ void Game::RenderWorld()
         0.1f,
         1500.0f
     );
+
     glm::mat4 view = m_state.camera.GetViewMatrix();
     glm::mat4 model = glm::mat4(1.0f);
-   
-    glm::vec3 rayStart = m_state.camera.Position;
-    glm::vec3 rayDir = m_state.camera.Front;
 
     m_state.solidShader->Use();
     m_state.solidShader->SetUniformMatrix4fv("projection", projection);
@@ -320,15 +317,104 @@ void Game::RenderWorld()
     }
 
     m_state.renderer.RenderMeshes(model, view, projection);
-
+    
     m_state.lastRCR = PerformRayCast();
     RenderHighlightCube(m_state.lastRCR);
+   // RenderHighlightCube(m_state.lastRCR);
+
+   // RenderLine(glm::vec3(0, 100, 0), m_state.lastRCR.blockPos, { 1.0f, 0, 0, 1 }, 5.3);
+
+   // RenderLine(glm::vec3(0, 100, 0), m_state.lastRCR.hitPoint, { 1.0f, 0, 0, 1 }, 5.3);
+    /*
+    RenderLine(m_state.camera.Position + glm::vec3(0.1f, 0.1f, 0.1f), m_state.lastRCR.blockPos, { 1.0f, 0, 0, 1 }, 5.3);
+
+    RenderLine(m_state.camera.Position + glm::vec3(0.1f, 0.1f, 0.1f), m_state.lastRCR.hitPoint, { 1.0f, 0, 0, 1 }, 5.3);
+    
+
+    auto debug_raycast = RayCaster::castRayThroughBlocks(glm::vec3(100, 100, 100), m_state.camera.Front, m_state.world, 100);
+    for (auto& rcr : debug_raycast)
+    {
+        RenderHighlightCube(rcr);
+        RenderLine(m_state.camera.Position + glm::vec3(0.1f, 0.1f, 0.1f), rcr.hitPoint, { 1.0f, 0, 0, 1 }, 5.3);
+    }
+    */
+
+    /*
+    glm::vec3 rayStart = m_state.camera.Position + glm::vec3(1.0f, 1.0f, 1.0f);
+    glm::vec3 rayDir = m_state.camera.Front;
+    auto debug_raycast = RayCaster::castRayThroughBlocks(rayStart, rayDir, m_state.world);
+    for (auto& rcr : debug_raycast)
+    {
+        RenderLineCube(rcr.blockPos, { 0.0f, 1, 0,1  }, 2.0f);
+    }
+
+    RenderLine(m_state.camera.Position + glm::vec3(-1.0f, -1.0f, -1.0f), rcr.blockPos, {1.0f, 0, 0,1}, 5.3);
+    */
     RenderCrosshair();
+}
+
+void Game::RenderLine(const glm::vec3& start, const glm::vec3& end, const glm::vec4& color, float thickness)
+{
+    static GLuint VAO = 0, VBO = 0;
+
+    // Вершины линии
+    glm::vec3 vertices[] = { start, end };
+
+    if (VAO == 0)
+    {
+        glGenVertexArrays(1, &VAO);
+        glGenBuffers(1, &VBO);
+    }
+
+    glBindVertexArray(VAO);
+    glBindBuffer(GL_ARRAY_BUFFER, VBO);
+    glBufferData(GL_ARRAY_BUFFER, sizeof(vertices), vertices, GL_STATIC_DRAW);
+
+    glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 3 * sizeof(float), (void*)0);
+    glEnableVertexAttribArray(0);
+
+    glBindVertexArray(0);
+
+    // Используем шейдер выделения для простоты (можно создать отдельный шейдер для линий)
+    m_state.hilightShader->Use();
+
+    glm::mat4 projection = glm::perspective(
+        glm::radians(m_state.camera.Zoom),
+        static_cast<GLfloat>(m_state.windowWidth) / static_cast<GLfloat>(m_state.windowHeight),
+        0.1f,
+        1500.0f
+    );
+    glm::mat4 view = m_state.camera.GetViewMatrix();
+    glm::mat4 model = glm::mat4(1.0f);
+
+
+
+    m_state.hilightShader->SetUniformMatrix4fv("projection", projection);
+    m_state.hilightShader->SetUniformMatrix4fv("view", view);
+    m_state.hilightShader->SetUniformMatrix4fv("model", model);
+    m_state.hilightShader->SetUniform4f("color", color);
+
+    // Устанавливаем толщину линии
+    glLineWidth(thickness);
+
+    // Включаем сглаживание линий для лучшего вида
+    glEnable(GL_LINE_SMOOTH);
+    glEnable(GL_BLEND);
+    glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+
+    glBindVertexArray(VAO);
+    glDrawArrays(GL_LINES, 0, 2);
+    glBindVertexArray(0);
+
+    // Возвращаем настройки по умолчанию
+    glDisable(GL_LINE_SMOOTH);
+    glDisable(GL_BLEND);
+    glLineWidth(1.0f);
 }
 
 void Game::RenderHighlightCube(const RayCastResult& rcr)
 {
-    if (!rcr.hit) return;
+   // if (!rcr.hit) return;
 
     static GLuint VAO = 0, VBO = 0;
     static glm::vec3 vertices[] =
@@ -373,8 +459,6 @@ void Game::RenderHighlightCube(const RayCastResult& rcr)
         glBindVertexArray(0);
     }
 
-    m_state.hilightShader->Use();
-
     glm::mat4 projection = glm::perspective(
         glm::radians(m_state.camera.Zoom),
         static_cast<GLfloat>(m_state.windowWidth) / static_cast<GLfloat>(m_state.windowHeight),
@@ -386,6 +470,7 @@ void Game::RenderHighlightCube(const RayCastResult& rcr)
     glm::mat4 model = glm::translate(glm::mat4(1.0f), glm::vec3(rcr.blockPos));
     model = glm::scale(model, glm::vec3(1.01f));
 
+    m_state.hilightShader->Use();
     m_state.hilightShader->SetUniformMatrix4fv("projection", projection);
     m_state.hilightShader->SetUniformMatrix4fv("view", view);
     m_state.hilightShader->SetUniformMatrix4fv("model", model);
@@ -446,11 +531,11 @@ void Game::WorldUpdateLoop()
     while (!glfwWindowShouldClose(m_state.window))
     {
         ImGui_ImplGlfw_Sleep(100);
-        if (m_state.forceWorldUpdate)
-        {
-            ImGui_ImplGlfw_Sleep(100);
-        }
+        // вот переделать эту хуету кринжовую надо
+        // какой нахуй форс апдейт
         m_state.world.UpdateChunks(m_state.camera.Position.x, m_state.camera.Position.z, m_state.forceWorldUpdate);
+        // вот переделать эту хуету кринжовую надо
+        // какой нахуй форс апдейт
         if (m_state.forceWorldUpdate)
         {
             m_state.forceWorldUpdate = false;
@@ -484,6 +569,9 @@ void Game::ProcessInput()
                 m_state.world.SetBlock(m_state.lastRCR.facePos.x,
                     m_state.lastRCR.facePos.y,
                     m_state.lastRCR.facePos.z, m_state.selectedBlock);
+
+                // вот переделать эту хуету кринжовую надо
+                // какой нахуй форс апдейт
                 m_state.forceWorldUpdate = true;
             }
         }

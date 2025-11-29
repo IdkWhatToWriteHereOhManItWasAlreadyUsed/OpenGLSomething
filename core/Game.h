@@ -81,6 +81,7 @@ private:
     void RenderUI();
     void UpdateCameraMatrices();
     void RenderWorld();
+    void RenderLine(const glm::vec3& start, const glm::vec3& end, const glm::vec4& color, float thickness);
     void RenderHighlightCube(const RayCastResult& rcr);
     void RenderCrosshair();
 

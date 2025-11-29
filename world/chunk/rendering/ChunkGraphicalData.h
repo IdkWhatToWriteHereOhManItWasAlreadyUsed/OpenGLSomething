@@ -12,6 +12,7 @@ typedef std::pair<glm::vec3, glm::vec3> AABB;
 
 struct ChunkGraphicalData
 {
+    // переделать эту поеботу на массив
     GLuint solidBlocksMeshIDinBuffer;
     VertexDataPair solidBlocksMeshData;
     GLuint transparentBlocksMeshIDinBuffer;

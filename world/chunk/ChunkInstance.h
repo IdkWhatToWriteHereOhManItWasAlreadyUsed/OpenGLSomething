@@ -26,6 +26,7 @@ public:
 
     const ChunkGraphicalData& GetGraphicalData() const;
     AABB getAABB() { return m_graphicalData.AABB; }
+    // переделать эту поеботу на массив
     void SetSolidBlocksMeshID(GLuint id) { m_graphicalData.solidBlocksMeshIDinBuffer = id; };
     void SetTransparentBlocksMeshID(GLuint id) { m_graphicalData.transparentBlocksMeshIDinBuffer = id; };
     GLuint GetSolidBlocksMeshID() { return m_graphicalData.solidBlocksMeshIDinBuffer; }

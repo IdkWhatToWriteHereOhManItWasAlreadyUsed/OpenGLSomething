@@ -381,6 +381,100 @@
         }
       ],
       "is_transparent": true,
+      "is_solid": true
+    },
+    {
+      "block_name": "dead_bush",
+      "geometry_type": "grass",
+      "faces": [
+        {
+          "face_name": "diagonal_1_front",
+          "texture_x": 7,
+          "texture_z": 3
+        },
+        {
+          "face_name": "diagonal_2_front",
+          "texture_x": 7,
+          "texture_z": 3
+        }
+      ],
+      "is_transparent": true,
+      "is_solid": false
+    },
+    {
+      "block_name": "sand",
+      "geometry_type": "cube",
+      "faces": [
+        {
+          "face_name": "back_face",
+          "texture_x": 2,
+          "texture_z": 1
+        },
+        {
+          "face_name": "front_face",
+          "texture_x": 2,
+          "texture_z": 1
+        },
+        {
+          "face_name": "top_face",
+          "texture_x": 2,
+          "texture_z": 1
+        },
+        {
+          "face_name": "bottom_face",
+          "texture_x": 2,
+          "texture_z": 1
+        },
+        {
+          "face_name": "left_face",
+          "texture_x": 2,
+          "texture_z": 1
+        },
+        {
+          "face_name": "right_face",
+          "texture_x": 2,
+          "texture_z": 1
+        }
+      ],
+      "is_transparent": false,
+      "is_solid": false
+    },
+    {
+      "block_name": "bedrock",
+      "geometry_type": "cube",
+      "faces": [
+        {
+          "face_name": "back_face",
+          "texture_x": 1,
+          "texture_z": 1
+        },
+        {
+          "face_name": "front_face",
+          "texture_x": 1,
+          "texture_z": 1
+        },
+        {
+          "face_name": "top_face",
+          "texture_x": 1,
+          "texture_z": 1
+        },
+        {
+          "face_name": "bottom_face",
+          "texture_x": 1,
+          "texture_z": 1
+        },
+        {
+          "face_name": "left_face",
+          "texture_x": 1,
+          "texture_z": 1
+        },
+        {
+          "face_name": "right_face",
+          "texture_x": 1,
+          "texture_z": 1
+        }
+      ],
+      "is_transparent": false,
       "is_solid": false
     }
   ]

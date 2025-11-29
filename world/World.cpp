@@ -40,7 +40,8 @@ void World::UpdateChunks(float playerX, float playerZ, bool forceUpdate)
     static float prevPlayerZ = playerZ;
 
 
-    
+    // вот переделать эту хуету кринжовую надо
+    // какой нахуй форс апдейт
     if (playerX == prevPlayerX && playerZ == prevPlayerZ && !forceUpdate)
         return;
     
