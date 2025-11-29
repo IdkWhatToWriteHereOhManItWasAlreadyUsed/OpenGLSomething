@@ -14,23 +14,24 @@ public:
 
     static void KeyCallback(GLFWwindow* window, int key, int scancode, int action, int mode);
     static void MouseCallback(GLFWwindow* window, double xpos, double ypos);
+    static void MouseButtonCallback(GLFWwindow* window, int button, int action, int mods); // Добавлено
     static void ScrollCallback(GLFWwindow* window, double xoffset, double yoffset);
 
-    static bool IsKeyPressed(int key);     
-    static bool IsKeyReleased(int key);   
-    static bool IsKeyDown(int key);       
-    static bool IsKeyUp(int key);           
+    static bool IsKeyPressed(int key);
+    static bool IsKeyReleased(int key);
+    static bool IsKeyDown(int key);
+    static bool IsKeyUp(int key);
 
     static glm::vec2 GetMousePosition();
     static glm::vec2 GetMouseDelta();
     static float GetMouseWheelDelta();
 
-    static bool IsMouseButtonDown(int button);    
-    static bool IsMouseButtonPressed(int button);   
-    static bool IsMouseButtonReleased(int button); 
+    static bool IsMouseButtonDown(int button);
+    static bool IsMouseButtonPressed(int button);
+    static bool IsMouseButtonReleased(int button);
 
     static void SetMouseCursorVisible(bool visible);
-    static void SetMouseCursorMode(int mode); 
+    static void SetMouseCursorMode(int mode);
 
     static struct InputState GetInputState();
 

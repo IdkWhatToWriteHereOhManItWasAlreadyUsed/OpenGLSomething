@@ -31,6 +31,7 @@ struct BlockInfo
     std::string block_name;
     std::string geometry_type;
     std::vector<BlockFaceTexture> faces;
+    bool is_solid;
     bool is_transparent;
 };
 
@@ -45,11 +46,5 @@ struct Block
     std::string getName() const
     {
         return blockInfo->block_name;
-    }
-
-    bool isSolid() const
-    {
-        if (!blockInfo) return false;
-        return !blockInfo->is_transparent;
     }
 };

@@ -76,16 +76,23 @@ bool BlocksManager::LoadGeometries(const std::string& filePath)
 
 BlockInfo BlocksManager::ParseBlockType(const nlohmann::json& blockJson)
 {
-    BlockInfo blockType;
+    BlockInfo blockInfo;
 
-    blockType.block_name = blockJson["block_name"];
-    blockType.geometry_type = blockJson["geometry_type"];
+    blockInfo.block_name = blockJson["block_name"];
+    blockInfo.geometry_type = blockJson["geometry_type"];
 
     if (blockJson.contains("is_transparent")) {
-        blockType.is_transparent = blockJson["is_transparent"];
+        blockInfo.is_transparent = blockJson["is_transparent"];
     }
     else {
-        blockType.is_transparent = false; // значение по умолчанию
+        blockInfo.is_transparent = false;
+    }
+
+    if (blockJson.contains("is_solid")) {
+        blockInfo.is_solid = blockJson["is_solid"];
+    }
+    else {
+        blockInfo.is_solid = false;
     }
 
     if (blockJson.contains("faces") && blockJson["faces"].is_array())
@@ -96,11 +103,11 @@ BlockInfo BlocksManager::ParseBlockType(const nlohmann::json& blockJson)
             face.face_name = faceJson["face_name"];
             face.texture_x = faceJson["texture_x"];
             face.texture_z = faceJson["texture_z"];
-            blockType.faces.push_back(face);
+            blockInfo.faces.push_back(face);
         }
     }
 
-    return blockType;
+    return blockInfo;
 }
 
 Geometry BlocksManager::ParseGeometry(const nlohmann::json& geometryJson)

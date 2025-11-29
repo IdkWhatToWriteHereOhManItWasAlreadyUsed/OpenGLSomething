@@ -34,8 +34,8 @@
     <None Include="res\blocks\geometries.json" />
     <None Include="res\blocks\blocks.json" />
     <None Include="res\shaders\transparent.frag" />
-    <None Include="res\shaders\line.vs" />
-    <None Include="res\shaders\line.frag" />
+    <None Include="res\shaders\hilight.vs" />
+    <None Include="res\shaders\hilight.frag" />
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="Main.cpp">
@@ -117,9 +117,6 @@
       <Filter>Source Files</Filter>
     </ClCompile>
     <ClCompile Include="renderer\Frustum.cpp">
-      <Filter>Source Files</Filter>
-    </ClCompile>
-    <ClCompile Include="world\chunk\rendering\RayCaster.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
   </ItemGroup>

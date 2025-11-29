@@ -1,4 +1,6 @@
-﻿namespace BlocksDataEditiorForOpenGLSomething
+﻿// Form1.Designer.cs (обновлённый)
+
+namespace BlocksDataEditiorForOpenGLSomething
 {
     partial class Form1
     {
@@ -48,6 +50,8 @@
             addBlockButton = new Button();
             editCoordsButton = new Button();
             deleteBlockButton = new Button();
+            isTransparentCheckBox = new CheckBox();
+            isSolidCheckBox = new CheckBox();
             menuStrip1.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)texturePictureBox).BeginInit();
             SuspendLayout();
@@ -136,13 +140,12 @@
             // texturePictureBox
             // 
             texturePictureBox.BackColor = SystemColors.ControlDark;
-            texturePictureBox.Location = new Point(257, 0);
+            texturePictureBox.Location = new Point(245, 12);
             texturePictureBox.Name = "texturePictureBox";
             texturePictureBox.Size = new Size(800, 800);
             texturePictureBox.SizeMode = PictureBoxSizeMode.Zoom;
             texturePictureBox.TabIndex = 5;
             texturePictureBox.TabStop = false;
-            texturePictureBox.MouseDoubleClick += TexturePictureBox_MouseDown;
             // 
             // label3
             // 
@@ -199,7 +202,7 @@
             // 
             // addBlockButton
             // 
-            addBlockButton.Location = new Point(49, 569);
+            addBlockButton.Location = new Point(49, 567);
             addBlockButton.Name = "addBlockButton";
             addBlockButton.Size = new Size(94, 29);
             addBlockButton.TabIndex = 12;
@@ -209,7 +212,7 @@
             // 
             // editCoordsButton
             // 
-            editCoordsButton.Location = new Point(49, 520);
+            editCoordsButton.Location = new Point(49, 532);
             editCoordsButton.Name = "editCoordsButton";
             editCoordsButton.Size = new Size(138, 29);
             editCoordsButton.TabIndex = 14;
@@ -219,7 +222,7 @@
             // 
             // deleteBlockButton
             // 
-            deleteBlockButton.Location = new Point(55, 621);
+            deleteBlockButton.Location = new Point(49, 619);
             deleteBlockButton.Name = "deleteBlockButton";
             deleteBlockButton.Size = new Size(94, 29);
             deleteBlockButton.TabIndex = 15;
@@ -227,11 +230,29 @@
             deleteBlockButton.UseVisualStyleBackColor = true;
             deleteBlockButton.Click += deleteBlockButton_Click;
             // 
+            // isTransparentCheckBox
+            // 
+            isTransparentCheckBox.Location = new Point(50, 480);
+            isTransparentCheckBox.Name = "isTransparentCheckBox";
+            isTransparentCheckBox.Size = new Size(150, 20);
+            isTransparentCheckBox.TabIndex = 16;
+            isTransparentCheckBox.Text = "Is Transparent";
+            isTransparentCheckBox.CheckedChanged += IsTransparentCheckBox_CheckedChanged;
+            // 
+            // isSolidCheckBox
+            // 
+            isSolidCheckBox.Location = new Point(50, 506);
+            isSolidCheckBox.Name = "isSolidCheckBox";
+            isSolidCheckBox.Size = new Size(150, 20);
+            isSolidCheckBox.TabIndex = 0;
+            isSolidCheckBox.Text = "Is Solid";
+            isSolidCheckBox.CheckedChanged += IsSolidCheckBox_CheckedChanged;
+            // 
             // Form1
             // 
             AutoScaleDimensions = new SizeF(8F, 20F);
             AutoScaleMode = AutoScaleMode.Font;
-            ClientSize = new Size(1057, 807);
+            ClientSize = new Size(1057, 827);
             Controls.Add(deleteBlockButton);
             Controls.Add(editCoordsButton);
             Controls.Add(addBlockButton);
@@ -247,6 +268,8 @@
             Controls.Add(label1);
             Controls.Add(geometryComboBox);
             Controls.Add(menuStrip1);
+            Controls.Add(isTransparentCheckBox);
+            Controls.Add(isSolidCheckBox);
             MainMenuStrip = menuStrip1;
             Name = "Form1";
             Text = "Редактор графических данных блоков";
@@ -260,6 +283,9 @@
 
         #endregion
 
+
+        private CheckBox isTransparentCheckBox;
+        private CheckBox isSolidCheckBox;
         private MenuStrip menuStrip1;
         private ToolStripMenuItem файлToolStripMenuItem;
         private ToolStripMenuItem открытьToolStripMenuItem;
@@ -281,5 +307,6 @@
         private Button editTextureXButton;
         private Button editCoordsButton;
         private Button deleteBlockButton;
+        // --- Конец нового поля ---
     }
 }

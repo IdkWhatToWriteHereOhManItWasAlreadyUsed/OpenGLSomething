@@ -2,15 +2,16 @@
 
 #include <imgui/imgui.h>
 #include <imgui/imgui_impl_glfw.h>
-#include <imgui/imgui_impl_opengl3.h>
 
 #include "Camera.h"
-#include "InputManager.h"
 #include "renderer/Renderer.h"
 #include <world/World.h>
-#include <world/block/BlocksManager.h>
 #include <renderer/Frustum.h>
 #include <world/chunk/rendering/RayCaster.h>
+#include <memory>
+#include <GL/glew.h>
+#include <glm/fwd.hpp>
+#include <renderer/Shader.h>
 
 struct GlobalState
 {
@@ -27,7 +28,6 @@ struct GlobalState
     // World
     World world;
     int loadingDistance = 16;
-    bool forceWorldUpdate = false;
 
     // Rendering
     Renderer renderer;
@@ -36,7 +36,7 @@ struct GlobalState
     // Shaders
     std::unique_ptr<Shader> solidShader;
     std::unique_ptr<Shader> transparentShader;
-    std::unique_ptr<Shader> lineShader;
+    std::unique_ptr<Shader> hilightShader;
 
     // Lighting
     float lightAngle = 90.0f;
@@ -50,6 +50,9 @@ struct GlobalState
 
     // UI
     ImGuiIO io;
+
+    RayCastResult lastRCR;
+    Block selectedBlock;
 };
 
 class Game
@@ -77,10 +80,11 @@ private:
     void RenderUI();
     void UpdateCameraMatrices();
     void RenderWorld();
+    void RenderLine(const glm::vec3& start, const glm::vec3& end, const glm::vec4& color, float thickness);
     void RenderHighlightCube(const RayCastResult& rcr);
+    void RenderCrosshair();
 
-    void UpdateFrustum();
-    RayCastResult PerformRayCast();
+    RayCastResult PerformRayCastToBlock();
 
 private:
     // temporarily here

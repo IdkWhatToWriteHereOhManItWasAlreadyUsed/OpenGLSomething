@@ -10,12 +10,21 @@
 using VertexDataPair = std::pair<std::vector<Vertex>, std::vector<GLuint>>;
 typedef std::pair<glm::vec3, glm::vec3> AABB;
 
+typedef struct MeshData
+{
+    VertexDataPair Data;
+    GLuint IDinBuffer;
+};
+
 struct ChunkGraphicalData
 {
-    GLuint solidBlocksMeshIDinBuffer;
-    VertexDataPair solidBlocksMeshData;
-    GLuint transparentBlocksMeshIDinBuffer;
-    VertexDataPair transparentBlocksMeshData;
+    /*
+    * 0 - solid
+    * 1 - affected by wind
+    * 2 - transparent
+    * 3 - liqud
+    */
+    std::vector<MeshData> allBlockTypesMeshData;
     AABB AABB;
     void setAABB(int chunkX, int chunkZ)
     {

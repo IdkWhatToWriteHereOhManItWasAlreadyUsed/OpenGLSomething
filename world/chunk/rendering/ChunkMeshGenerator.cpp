@@ -8,7 +8,6 @@ ChunkGraphicalData ChunkMeshGenerator::GetChunkGraphicalData(
     const Chunk* left, const Chunk* right,
     const Chunk* front, const Chunk* back)
 {
-
     VertexDataPair solidBlocksGraphicalData;
     VertexDataPair transparentBlocksGraphicalData;
 
@@ -87,10 +86,14 @@ ChunkGraphicalData ChunkMeshGenerator::GetChunkGraphicalData(
                     neighbors[5]   // top (Y+1)
                 );
 
-                unsigned& baseIndex = block->blockInfo->is_transparent ? transparentBlocksBaseIndex : solidBlocksBaseIndex;
+                // ссылки, так и нужно тут
+          
                 VertexDataPair& graphicalData = block->blockInfo->is_transparent ? transparentBlocksGraphicalData: solidBlocksGraphicalData;
+                unsigned& baseIndex = block->blockInfo->is_transparent ? transparentBlocksBaseIndex : solidBlocksBaseIndex;
 
-                //
+                // ну я хз как это фиксить правильнее
+                // наверное придется плодить шейдеры
+                // всем удачи всем пока пока!!
                 auto& verts = blockMesh.first;
                 auto& inds = blockMesh.second;
 
@@ -119,12 +122,8 @@ ChunkGraphicalData ChunkMeshGenerator::GetChunkGraphicalData(
         }
     }
 
-    return ChunkGraphicalData
-    {
-        .solidBlocksMeshIDinBuffer = 0,
-        .solidBlocksMeshData = std::move(solidBlocksGraphicalData),
-        .transparentBlocksMeshIDinBuffer = 0,
-        .transparentBlocksMeshData = std::move(transparentBlocksGraphicalData),
-        .AABB = {}
-    };
+    ChunkGraphicalData graphicalData;
+    graphicalData.allBlockTypesMeshData[0] = { std::move(solidBlocksGraphicalData), 0 };
+    graphicalData.allBlockTypesMeshData[1] = { std::move(solidBlocksGraphicalData), 0 };
+    return graphicalData;
 }

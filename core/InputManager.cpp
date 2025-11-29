@@ -41,8 +41,11 @@ void InputManager::Initialize(GLFWwindow* win)
 
     glfwSetKeyCallback(window, KeyCallback);
     glfwSetCursorPosCallback(window, MouseCallback);
+    glfwSetMouseButtonCallback(window, MouseButtonCallback);
     glfwSetScrollCallback(window, ScrollCallback);
-    glfwSetInputMode(window, GLFW_RAW_MOUSE_MOTION, GLFW_TRUE);
+
+    //if (glfwRawMouseMotionSupported())
+       // glfwSetInputMode(window, GLFW_RAW_MOUSE_MOTION, GLFW_TRUE);
 
     memset(keys, 0, sizeof(keys));
     memset(prevKeys, 0, sizeof(prevKeys));
@@ -55,11 +58,9 @@ void InputManager::Update()
     memcpy(prevKeys, keys, sizeof(keys));
     memcpy(prevMouseButtons, mouseButtons, sizeof(mouseButtons));
 
-    lastMouseX = currentMouseX;
-    lastMouseY = currentMouseY;
-
     mouseWheelDelta = 0.0f;
 }
+
 
 void InputManager::KeyCallback(GLFWwindow* window, int key, int scancode, int action, int mode)
 {
@@ -76,8 +77,49 @@ void InputManager::KeyCallback(GLFWwindow* window, int key, int scancode, int ac
     }
 }
 
+void InputManager::MouseButtonCallback(GLFWwindow* window, int button, int action, int mods)
+{
+    if (button >= 0 && button < 8)
+    {
+        if (action == GLFW_PRESS)
+        {
+            mouseButtons[button] = true;
+        }
+        else if (action == GLFW_RELEASE)
+        {
+            mouseButtons[button] = false;
+        }
+    }
+}
+
+glm::vec2 InputManager::GetMouseDelta()
+{
+    if (firstMouse)
+    {
+        firstMouse = false;
+        return glm::vec2(0.0f, 0.0f);
+    }
+
+    float deltaX = (float)(currentMouseX - lastMouseX);
+    float deltaY = (float)(currentMouseY - lastMouseY);
+
+    lastMouseX = currentMouseX;
+    lastMouseY = currentMouseY;
+
+    return glm::vec2(deltaX, -deltaY);
+}
+
 void InputManager::MouseCallback(GLFWwindow* window, double xpos, double ypos)
 {
+    if (firstMouse)
+    {
+        lastMouseX = xpos;
+        lastMouseY = ypos;
+        currentMouseX = xpos;
+        currentMouseY = ypos;
+        firstMouse = false;
+    }
+
     currentMouseX = xpos;
     currentMouseY = ypos;
 }
@@ -121,19 +163,7 @@ glm::vec2 InputManager::GetMousePosition()
     return glm::vec2((float)currentMouseX, (float)currentMouseY);
 }
 
-glm::vec2 InputManager::GetMouseDelta()
-{
-    if (firstMouse)
-    {
-        firstMouse = false;
-        return glm::vec2(0.0f, 0.0f);
-    }
-    auto mouseDelta = glm::vec2((float)(currentMouseX - lastMouseX), (float)(lastMouseY - currentMouseY));
 
-    lastMouseX = currentMouseX;
-    lastMouseY = currentMouseY;
-    return mouseDelta;
-}
 
 float InputManager::GetMouseWheelDelta()
 {
@@ -163,7 +193,7 @@ bool InputManager::IsMouseButtonReleased(int button)
 
 void InputManager::SetMouseCursorVisible(bool visible)
 {
-    glfwSetInputMode(window, GLFW_CURSOR, visible ?  GLFW_CURSOR_NORMAL : GLFW_CURSOR_DISABLED);
+    glfwSetInputMode(window, GLFW_CURSOR, visible ? GLFW_CURSOR_NORMAL : GLFW_CURSOR_DISABLED);
 }
 
 void InputManager::SetMouseCursorMode(int mode)
@@ -173,14 +203,11 @@ void InputManager::SetMouseCursorMode(int mode)
 
 void InputManager::UpdateCursorLock()
 {
-
     static bool prevCtrlState = false;
     bool currentCtrlState = IsKeyDown(GLFW_KEY_LEFT_CONTROL) || IsKeyDown(GLFW_KEY_RIGHT_CONTROL);
 
-    // Если Ctrl только что нажат (не удерживается)
     if (currentCtrlState && !prevCtrlState)
     {
-        // Инвертируем состояние блокировки курсора
         lockCursor = !lockCursor;
         SetMouseCursorVisible(!lockCursor);
     }

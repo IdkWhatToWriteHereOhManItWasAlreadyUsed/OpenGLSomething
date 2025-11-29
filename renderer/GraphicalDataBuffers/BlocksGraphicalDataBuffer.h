@@ -13,12 +13,13 @@ using VertexDataPair = std::pair<std::vector<Vertex>, std::vector<GLuint>>;
 
 struct GraphicalBufferItem
 {
-    bool isDeleted;
     Mesh mesh;
     AABB AABB;
+    bool isDeleted;
 };
 
-class BlocksGraphicalDataBuffer {
+class BlocksGraphicalDataBuffer
+{
 public:
     BlocksGraphicalDataBuffer();
     GLuint Write(VertexDataPair data, AABB aabb);

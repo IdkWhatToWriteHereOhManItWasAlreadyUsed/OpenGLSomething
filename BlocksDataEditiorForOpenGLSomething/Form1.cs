@@ -1,4 +1,7 @@
+
 using System.Numerics;
+using System.Dynamic; // Добавляем для ExpandoObject
+using System.Windows.Forms; // Убедимся, что System.Windows.Forms доступен
 
 namespace BlocksDataEditiorForOpenGLSomething
 {
@@ -263,8 +266,6 @@ namespace BlocksDataEditiorForOpenGLSomething
 
             if (geometryComboBox.Items.Count > 0)
                 geometryComboBox.SelectedIndex = 0;
-
-
         }
 
         private void blocksComboBox_SelectedIndexChanged(object sender, EventArgs e)
@@ -287,6 +288,16 @@ namespace BlocksDataEditiorForOpenGLSomething
             if (faceComboBox.Items.Count > 0)
             {
                 faceComboBox.SelectedIndex = 0;
+            }
+
+            if (block != null)
+            {
+                isTransparentCheckBox.Checked = block.IsTransparent;
+                isSolidCheckBox.Checked = block.IsSolid;
+            }
+            else
+            {
+                isTransparentCheckBox.Checked = false;
             }
         }
 
@@ -427,7 +438,6 @@ namespace BlocksDataEditiorForOpenGLSomething
             originalTextureBitmap?.Dispose();
             base.OnFormClosed(e);
         }
-
 
         // Добавим пункт меню для очистки кеша
         private void очиститьКешПутейToolStripMenuItem_Click(object sender, EventArgs e)
@@ -730,5 +740,43 @@ namespace BlocksDataEditiorForOpenGLSomething
                 }
             }
         }
+
+        // --- Новый функционал для редактирования свойств геометрии ---
+
+        // Добавим новый пункт меню "Редактировать свойства геометрии"
+        private void редактироватьСвойстваГеометрииToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            ShowPropertiesForSelectedGeometry();
+        }
+
+        private void ShowPropertiesForSelectedGeometry()
+        {
+        }
+
+
+        private void IsTransparentCheckBox_CheckedChanged(object sender, EventArgs e)
+        {
+            if (string.IsNullOrEmpty(currentBlockName)) return;
+
+            var block = geometryManager.GetBlock(currentBlockName);
+            if (block != null)
+            {
+                block.IsTransparent = isTransparentCheckBox.Checked;
+            }
+        }
+
+
+        private void IsSolidCheckBox_CheckedChanged(object sender, EventArgs e)
+        {
+            if (string.IsNullOrEmpty(currentBlockName)) return;
+
+            var block = geometryManager.GetBlock(currentBlockName);
+            if (block != null)
+            {
+                block.IsSolid = isTransparentCheckBox.Checked;
+            }
+        }
     }
+
+
 }

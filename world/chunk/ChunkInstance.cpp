@@ -1,7 +1,9 @@
 #include "ChunkInstance.h"
 #include "rendering/ChunkMeshGenerator.h"
-#include <iostream>
 #include "rendering/ChunkGraphicalData.h"
+#include <memory>
+#include <world/block/Block.h>
+#include "model/Chunk.h"
 
 ChunkInstance::ChunkInstance(int x, int z)
 {
@@ -21,19 +23,18 @@ void ChunkInstance::SetBlock(int x, int y, int z, const Block& block)
     InvalidateMeshData();
 }
 
-Block ChunkInstance::GetBlock(int x, int y, int z)
+Block* ChunkInstance::GetBlock(int x, int y, int z)
 {
     return m_chunk->GetBlock(x, z, y);
 }
 
-const ChunkGraphicalData& ChunkInstance::GetGraphicalData() const
+ChunkGraphicalData& ChunkInstance::GetGraphicalData()
 {
     return m_graphicalData;
 }
 
 void ChunkInstance::GenerateGraphicalDataIfNeeded(ChunkInstance* left, ChunkInstance* right, ChunkInstance* front, ChunkInstance* back)
 {
-   // return;
     if (!m_isMeshDataValid)
     {
         m_graphicalData = ChunkMeshGenerator::GetChunkGraphicalData

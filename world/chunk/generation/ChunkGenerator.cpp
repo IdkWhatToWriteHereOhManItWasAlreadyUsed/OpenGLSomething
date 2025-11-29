@@ -62,17 +62,17 @@ void ChunkGenerator::GenerateChunk(ChunkInstance& chunk)
                 {
                     unsigned randNum = rand();
 
-                    if (randNum % 8 == 0)
+                    if (randNum % 14 == 0)
                     {
                         chunk.SetBlock(x, y, z, Block(BlocksManager::GetBlockInfoByName("short_grass")));
                     }
                     else
                     {
-                        if (randNum % 52 == 0)
+                        if (randNum % 19 == 0)
                             chunk.SetBlock(x, y, z, Block(BlocksManager::GetBlockInfoByName("tulip")));
                         else
                         {
-                            if (randNum % 53 == 0)
+                            if (randNum % 20 == 0)
                             {
                                 chunk.SetBlock(x, y, z, Block(BlocksManager::GetBlockInfoByName("dandelion")));
                             }
