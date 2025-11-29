@@ -28,7 +28,6 @@ struct GlobalState
     // World
     World world;
     int loadingDistance = 16;
-    bool forceWorldUpdate = false;
 
     // Rendering
     Renderer renderer;

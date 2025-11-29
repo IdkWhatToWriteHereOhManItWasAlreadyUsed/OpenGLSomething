@@ -127,8 +127,6 @@ void Game::Run()
 
 void Game::MainLoop()
 {
-    m_state.world.UpdateChunks(m_state.camera.Position.x, m_state.camera.Position.z, true);
-
     while (!glfwWindowShouldClose(m_state.window))
     {
         m_state.renderer.Clear();
@@ -207,7 +205,6 @@ void Game::RenderUI()
     if (ImGui::SliderInt("Loading Distance", &m_state.loadingDistance, 1, 52))
     {
         m_state.world.SetLoadingDistance(m_state.loadingDistance);
-        m_state.forceWorldUpdate = true;
     }
 
     ImGui::SliderFloat("Speed", &m_state.camera.MovementSpeed, 10.0f, 520.0f);
@@ -252,7 +249,7 @@ RayCastResult Game::PerformRayCast()
 {
     glm::vec3 rayStart = m_state.camera.Position;
     glm::vec3 rayDir = m_state.camera.Front;
-    return m_state.world.GetBlockPlayerLooksAt(rayStart + (rayDir * glm::vec3(1.2,1.2,1.2)), rayDir);
+    return m_state.world.GetBlockPlayerLooksAt(rayStart, rayDir);
 }
 
 void Game::RenderWorld()
@@ -531,15 +528,7 @@ void Game::WorldUpdateLoop()
     while (!glfwWindowShouldClose(m_state.window))
     {
         ImGui_ImplGlfw_Sleep(100);
-        // вот переделать эту хуету кринжовую надо
-        // какой нахуй форс апдейт
-        m_state.world.UpdateChunks(m_state.camera.Position.x, m_state.camera.Position.z, m_state.forceWorldUpdate);
-        // вот переделать эту хуету кринжовую надо
-        // какой нахуй форс апдейт
-        if (m_state.forceWorldUpdate)
-        {
-            m_state.forceWorldUpdate = false;
-        }
+        m_state.world.Update(m_state.camera.Position.x, m_state.camera.Position.z);
     }
 }
 
@@ -569,10 +558,6 @@ void Game::ProcessInput()
                 m_state.world.SetBlock(m_state.lastRCR.facePos.x,
                     m_state.lastRCR.facePos.y,
                     m_state.lastRCR.facePos.z, m_state.selectedBlock);
-
-                // вот переделать эту хуету кринжовую надо
-                // какой нахуй форс апдейт
-                m_state.forceWorldUpdate = true;
             }
         }
         else
@@ -583,7 +568,6 @@ void Game::ProcessInput()
                 {
                     auto block = Block(BlocksManager::GetBlockInfoByName("air"));
                     m_state.world.SetBlock(m_state.lastRCR.blockPos.x, m_state.lastRCR.blockPos.y, m_state.lastRCR.blockPos.z, block);
-                    m_state.forceWorldUpdate = true;
                 }
             }
         }
