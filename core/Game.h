@@ -84,7 +84,7 @@ private:
     void RenderHighlightCube(const RayCastResult& rcr);
     void RenderCrosshair();
 
-    RayCastResult PerformRayCast();
+    RayCastResult PerformRayCastToBlock();
 
 private:
     // temporarily here

@@ -28,7 +28,7 @@ Block* ChunkInstance::GetBlock(int x, int y, int z)
     return m_chunk->GetBlock(x, z, y);
 }
 
-const ChunkGraphicalData& ChunkInstance::GetGraphicalData() const
+ChunkGraphicalData& ChunkInstance::GetGraphicalData()
 {
     return m_graphicalData;
 }

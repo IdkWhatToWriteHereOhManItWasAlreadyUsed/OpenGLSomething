@@ -138,6 +138,7 @@ void Game::MainLoop()
 
         RenderUI();
         RenderWorld();
+        RenderCrosshair();
 
         ImGui::Render();
         ImGui_ImplOpenGL3_RenderDrawData(ImGui::GetDrawData());
@@ -245,7 +246,7 @@ void Game::UpdateCameraMatrices()
     m_state.frustum.update(projection * view);
 }
 
-RayCastResult Game::PerformRayCast()
+RayCastResult Game::PerformRayCastToBlock()
 {
     glm::vec3 rayStart = m_state.camera.Position;
     glm::vec3 rayDir = m_state.camera.Front;
@@ -315,46 +316,14 @@ void Game::RenderWorld()
 
     m_state.renderer.RenderMeshes(model, view, projection);
     
-    m_state.lastRCR = PerformRayCast();
+    m_state.lastRCR = PerformRayCastToBlock();
     RenderHighlightCube(m_state.lastRCR);
-   // RenderHighlightCube(m_state.lastRCR);
 
-   // RenderLine(glm::vec3(0, 100, 0), m_state.lastRCR.blockPos, { 1.0f, 0, 0, 1 }, 5.3);
-
-   // RenderLine(glm::vec3(0, 100, 0), m_state.lastRCR.hitPoint, { 1.0f, 0, 0, 1 }, 5.3);
-    /*
-    RenderLine(m_state.camera.Position + glm::vec3(0.1f, 0.1f, 0.1f), m_state.lastRCR.blockPos, { 1.0f, 0, 0, 1 }, 5.3);
-
-    RenderLine(m_state.camera.Position + glm::vec3(0.1f, 0.1f, 0.1f), m_state.lastRCR.hitPoint, { 1.0f, 0, 0, 1 }, 5.3);
-    
-
-    auto debug_raycast = RayCaster::castRayThroughBlocks(glm::vec3(100, 100, 100), m_state.camera.Front, m_state.world, 100);
-    for (auto& rcr : debug_raycast)
-    {
-        RenderHighlightCube(rcr);
-        RenderLine(m_state.camera.Position + glm::vec3(0.1f, 0.1f, 0.1f), rcr.hitPoint, { 1.0f, 0, 0, 1 }, 5.3);
-    }
-    */
-
-    /*
-    glm::vec3 rayStart = m_state.camera.Position + glm::vec3(1.0f, 1.0f, 1.0f);
-    glm::vec3 rayDir = m_state.camera.Front;
-    auto debug_raycast = RayCaster::castRayThroughBlocks(rayStart, rayDir, m_state.world);
-    for (auto& rcr : debug_raycast)
-    {
-        RenderLineCube(rcr.blockPos, { 0.0f, 1, 0,1  }, 2.0f);
-    }
-
-    RenderLine(m_state.camera.Position + glm::vec3(-1.0f, -1.0f, -1.0f), rcr.blockPos, {1.0f, 0, 0,1}, 5.3);
-    */
-    RenderCrosshair();
 }
 
 void Game::RenderLine(const glm::vec3& start, const glm::vec3& end, const glm::vec4& color, float thickness)
 {
     static GLuint VAO = 0, VBO = 0;
-
-    // Вершины линии
     glm::vec3 vertices[] = { start, end };
 
     if (VAO == 0)
@@ -372,7 +341,6 @@ void Game::RenderLine(const glm::vec3& start, const glm::vec3& end, const glm::v
 
     glBindVertexArray(0);
 
-    // Используем шейдер выделения для простоты (можно создать отдельный шейдер для линий)
     m_state.hilightShader->Use();
 
     glm::mat4 projection = glm::perspective(
@@ -384,34 +352,23 @@ void Game::RenderLine(const glm::vec3& start, const glm::vec3& end, const glm::v
     glm::mat4 view = m_state.camera.GetViewMatrix();
     glm::mat4 model = glm::mat4(1.0f);
 
-
-
     m_state.hilightShader->SetUniformMatrix4fv("projection", projection);
     m_state.hilightShader->SetUniformMatrix4fv("view", view);
     m_state.hilightShader->SetUniformMatrix4fv("model", model);
     m_state.hilightShader->SetUniform4f("color", color);
 
-    // Устанавливаем толщину линии
     glLineWidth(thickness);
 
-    // Включаем сглаживание линий для лучшего вида
     glEnable(GL_LINE_SMOOTH);
-    glEnable(GL_BLEND);
-    glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
-
     glBindVertexArray(VAO);
     glDrawArrays(GL_LINES, 0, 2);
     glBindVertexArray(0);
-
-    // Возвращаем настройки по умолчанию
-    glDisable(GL_LINE_SMOOTH);
-    glDisable(GL_BLEND);
     glLineWidth(1.0f);
 }
 
 void Game::RenderHighlightCube(const RayCastResult& rcr)
 {
-   // if (!rcr.hit) return;
+    if (!rcr.hit) return;
 
     static GLuint VAO = 0, VBO = 0;
     static glm::vec3 vertices[] =

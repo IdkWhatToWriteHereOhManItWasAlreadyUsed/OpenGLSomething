@@ -8,7 +8,6 @@ ChunkGraphicalData ChunkMeshGenerator::GetChunkGraphicalData(
     const Chunk* left, const Chunk* right,
     const Chunk* front, const Chunk* back)
 {
-
     VertexDataPair solidBlocksGraphicalData;
     VertexDataPair transparentBlocksGraphicalData;
 
@@ -123,12 +122,8 @@ ChunkGraphicalData ChunkMeshGenerator::GetChunkGraphicalData(
         }
     }
 
-    return ChunkGraphicalData
-    {
-        .solidBlocksMeshIDinBuffer = 0,
-        .solidBlocksMeshData = std::move(solidBlocksGraphicalData),
-        .transparentBlocksMeshIDinBuffer = 0,
-        .transparentBlocksMeshData = std::move(transparentBlocksGraphicalData),
-        .AABB = {}
-    };
+    ChunkGraphicalData graphicalData;
+    graphicalData.allBlockTypesMeshData[0] = { std::move(solidBlocksGraphicalData), 0 };
+    graphicalData.allBlockTypesMeshData[1] = { std::move(solidBlocksGraphicalData), 0 };
+    return graphicalData;
 }
