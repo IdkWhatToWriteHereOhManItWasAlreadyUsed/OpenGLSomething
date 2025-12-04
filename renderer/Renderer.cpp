@@ -6,6 +6,7 @@
 #include <glm/fwd.hpp>
 #include "Mesh.h"
 #include "Shader.h"
+#include <world/chunk/rendering/ChunkGraphicalData.h>
 
 Renderer::Renderer()
 {
@@ -84,6 +85,22 @@ void Renderer::InitTexture()
     m_blocksTextureAtlas = textureID;
 }
 
+bool Renderer::InitShaders()
+{
+    try
+    {
+        solidShader = std::make_unique<Shader>("res/shaders/default.vs", "res/shaders/default.frag");
+        transparentShader = std::make_unique<Shader>("res/shaders/affectedByWind.vs", "res/shaders/default.frag");
+        hilightShader = std::make_unique<Shader>("res/shaders/hilight.vs", "res/shaders/hilight.frag");
+        return true;
+    }
+    catch (const std::exception& e)
+    {
+        std::cout << "Failed to initialize shaders: " << e.what() << std::endl;
+        return false;
+    }
+}
+
 void Renderer::ActivateTexture()
 {
     glActiveTexture(GL_TEXTURE0);
@@ -111,6 +128,31 @@ void Renderer::RenderMeshes(const glm::mat4& model, const glm::mat4& view, const
     }
     glBindTexture(GL_TEXTURE_2D, 0);
     m_batchQueue.clear();
+}
+
+void Renderer::SetRenderingParams(int i)
+{
+    switch (static_cast<GeometryType>(i))
+    {
+    case GeometryType::Solid:
+    {
+        SetSolidRenderingParams();
+        break;
+    }
+    case GeometryType::Transparent:
+    {
+        SetTransparentRenderingParams();
+        break;
+    }
+    case GeometryType::AffectedByWind:
+    {
+        break;
+    }
+    default:
+    {
+        break;
+    }
+    }
 }
 
 void Renderer::SetSolidRenderingParams()

@@ -13,7 +13,6 @@
 #include <thread>
 #include <world/block/BlocksManager.h>
 #include <imgui/imgui.h>
-#include <exception>
 #include <memory>
 #include "InputManager.h"
 #include <iostream>
@@ -25,6 +24,7 @@
 #include <imgui/imgui_impl_opengl3.h>
 #include <glm/fwd.hpp>
 #include <world/block/Block.h>
+#include <world/chunk/rendering/ChunkGraphicalData.h>
 
 Game::Game()
 {
@@ -44,9 +44,9 @@ bool Game::Initialise(int width, int height)
     if (!InitShaders())
         return false;
 
-    m_state.renderer.Initialise();
-    m_state.world.SetSeed(777);
-    m_state.world.SetLoadingDistance(m_state.loadingDistance);
+    renderer.Initialise();
+    world.SetSeed(777);
+    world.SetLoadingDistance(m_state.loadingDistance);
 
     ChunkGenerator::InitializeBlocks();
     BlockMeshGenerator::InitialiseCachesMeshes();
@@ -58,10 +58,10 @@ bool Game::InitIMGUI()
 {
     IMGUI_CHECKVERSION();
     ImGui::CreateContext();
-    m_state.io = ImGui::GetIO();
+    io = ImGui::GetIO();
 
     ImGui::StyleColorsDark();
-    ImGui_ImplGlfw_InitForOpenGL(m_state.window, true);
+    ImGui_ImplGlfw_InitForOpenGL(window, true);
     ImGui_ImplOpenGL3_Init("#version 330");
     return true;
 }
@@ -73,15 +73,15 @@ bool Game::InitWindow()
     glfwWindowHint(GLFW_CONTEXT_VERSION_MINOR, 3);
     glfwWindowHint(GLFW_OPENGL_PROFILE, GLFW_OPENGL_CORE_PROFILE);
 
-    m_state.window = glfwCreateWindow(m_state.windowWidth, m_state.windowHeight, "Bibidjon", nullptr, nullptr);
-    if (m_state.window == nullptr)
+    window = glfwCreateWindow(m_state.windowWidth, m_state.windowHeight, "OpenGLSomething", nullptr, nullptr);
+    if (window == nullptr)
     {
         std::cout << "Failed to create GLFW window" << std::endl;
         glfwTerminate();
         return false;
     }
 
-    glfwMakeContextCurrent(m_state.window);
+    glfwMakeContextCurrent(window);
     glewExperimental = GL_TRUE;
 
     if (glewInit() != GLEW_OK)
@@ -92,7 +92,7 @@ bool Game::InitWindow()
 
     glViewport(0, 0, m_state.windowWidth, m_state.windowHeight);
 
-    InputManager::Initialize(m_state.window);
+    InputManager::Initialize(window);
     InputManager::SetMouseCursorVisible(false);
     return true;
 }
@@ -104,18 +104,7 @@ bool Game::InitBlocksManager()
 
 bool Game::InitShaders()
 {
-    try
-    {
-        m_state.solidShader = std::make_unique<Shader>("res/shaders/default.vs", "res/shaders/default.frag");
-        m_state.transparentShader = std::make_unique<Shader>("res/shaders/transparent.vs", "res/shaders/default.frag");
-        m_state.hilightShader = std::make_unique<Shader>("res/shaders/hilight.vs", "res/shaders/hilight.frag");
-        return true;
-    }
-    catch (const std::exception& e)
-    {
-        std::cout << "Failed to initialize shaders: " << e.what() << std::endl;
-        return false;
-    }
+    return renderer.InitShaders();
 }
 
 void Game::Run()
@@ -127,9 +116,10 @@ void Game::Run()
 
 void Game::MainLoop()
 {
-    while (!glfwWindowShouldClose(m_state.window))
+    world.Update(camera.Position.x - 16, camera.Position.z - 16);
+    while (!glfwWindowShouldClose(window))
     {
-        m_state.renderer.Clear();
+        renderer.Clear();
         ProcessInput();
 
         UpdateTiming();
@@ -142,7 +132,7 @@ void Game::MainLoop()
 
         ImGui::Render();
         ImGui_ImplOpenGL3_RenderDrawData(ImGui::GetDrawData());
-        glfwSwapBuffers(m_state.window);
+        glfwSwapBuffers(window);
         glfwPollEvents();
     }
 }
@@ -193,9 +183,9 @@ void Game::RenderUI()
     ImGui::NewFrame();
 
     ImGui::Begin("Stats", nullptr, ImGuiWindowFlags_AlwaysAutoResize);
-    ImGui::Text("Position: (%.2f, %.2f, %.2f)", m_state.camera.Position.x, m_state.camera.Position.y, m_state.camera.Position.z);
-    ImGui::Text("Yaw: %.2f", m_state.camera.Yaw);
-    ImGui::Text("Pitch: %.2f", m_state.camera.Pitch);
+    ImGui::Text("Position: (%.2f, %.2f, %.2f)", camera.Position.x, camera.Position.y, camera.Position.z);
+    ImGui::Text("Yaw: %.2f", camera.Yaw);
+    ImGui::Text("Pitch: %.2f", camera.Pitch);
     ImGui::Text("FPS: %.1f", m_state.displayedFPS);
 
 #ifdef анфе_век
@@ -205,12 +195,12 @@ void Game::RenderUI()
 
     if (ImGui::SliderInt("Loading Distance", &m_state.loadingDistance, 1, 52))
     {
-        m_state.world.SetLoadingDistance(m_state.loadingDistance);
+        world.SetLoadingDistance(m_state.loadingDistance);
     }
 
-    ImGui::SliderFloat("Speed", &m_state.camera.MovementSpeed, 10.0f, 520.0f);
+    ImGui::SliderFloat("Speed", &camera.MovementSpeed, 10.0f, 520.0f);
     ImGui::SliderFloat("windSpeed", &m_state.windSpeed, 0.0f, 40.0f);
-    ImGui::SliderFloat("FOV", &m_state.camera.Zoom, 1.0f, 100.0f);
+    ImGui::SliderFloat("FOV", &camera.Zoom, 1.0f, 100.0f);
     ImGui::SliderFloat("Light Angle", &m_state.lightAngle, 30.0f, 150.0f);
     ImGui::SliderFloat("Light Radius", &m_state.lightRadius, 100.0f, 50000.0f);
 
@@ -220,12 +210,12 @@ void Game::RenderUI()
         for (const auto& blockInfo : BlocksManager::GetAllBlockTypes())
         {
             bool isSelected = m_state.selectedBlock.blockInfo && m_state.selectedBlock.blockInfo->block_name == blockInfo->block_name;
-            if (ImGui::Selectable(blockInfo->block_name.c_str(), isSelected)) {
+            if (ImGui::Selectable(blockInfo->block_name.c_str(), isSelected)) 
                 m_state.selectedBlock = Block(blockInfo.get());
-            }
-            if (isSelected) {
+            
+            if (isSelected) 
                 ImGui::SetItemDefaultFocus();
-            }
+            
         }
         ImGui::EndCombo();
     }
@@ -234,23 +224,24 @@ void Game::RenderUI()
 
 void Game::UpdateCameraMatrices()
 {
-    glm::mat4 projection = glm::perspective(
-        glm::radians(m_state.camera.Zoom),
+    glm::mat4 projection = glm::perspective
+    (
+        glm::radians(camera.Zoom),
         static_cast<GLfloat>(m_state.windowWidth) / static_cast<GLfloat>(m_state.windowHeight),
         0.1f,
         1500.0f
     );
 
-    glm::mat4 view = m_state.camera.GetViewMatrix();
+    glm::mat4 view = camera.GetViewMatrix();
 
-    m_state.frustum.update(projection * view);
+    frustum.update(projection * view);
 }
 
-RayCastResult Game::PerformRayCastToBlock()
+RayCastResult Game::PerformRayCastToBlock() const
 {
-    glm::vec3 rayStart = m_state.camera.Position;
-    glm::vec3 rayDir = m_state.camera.Front;
-    return m_state.world.GetBlockPlayerLooksAt(rayStart, rayDir);
+    glm::vec3 rayStart = camera.Position;
+    glm::vec3 rayDir = camera.Front;
+    return world.GetBlockPlayerLooksAt(rayStart, rayDir);
 }
 
 void Game::RenderWorld()
@@ -259,69 +250,74 @@ void Game::RenderWorld()
     float lightY = sin(glm::radians(m_state.lightAngle)) * m_state.lightRadius;
     glm::vec3 lightPos = glm::vec3(lightX, lightY, 0.0f);
 
-
-    glm::mat4 projection = glm::perspective(
-        glm::radians(m_state.camera.Zoom),
+    glm::mat4 model = glm::mat4(1.0f);
+    glm::mat4 view =camera.GetViewMatrix();
+    glm::mat4 projection = glm::perspective
+    (
+        glm::radians(camera.Zoom),
         static_cast<GLfloat>(m_state.windowWidth) / static_cast<GLfloat>(m_state.windowHeight),
         0.1f,
         1500.0f
     );
 
-    glm::mat4 view = m_state.camera.GetViewMatrix();
-    glm::mat4 model = glm::mat4(1.0f);
-
-    m_state.solidShader->Use();
-    m_state.solidShader->SetUniformMatrix4fv("projection", projection);
-    m_state.solidShader->SetUniformMatrix4fv("view", view);
-    m_state.solidShader->SetUniformMatrix4fv("model", model);
-    m_state.solidShader->SetUniform3f("cameraPos", m_state.camera.Position);
-    m_state.solidShader->SetUniform4f("fogColor", 0.52f, 0.8f, 0.96f, 1.0f);
-    m_state.solidShader->SetUniform1f("fogEnd", static_cast<GLfloat>(m_state.loadingDistance - 1) * 16.0f);
-    m_state.solidShader->SetUniform1f("fogStart", static_cast<GLfloat>(m_state.loadingDistance - 3) * 16.0f);
-    m_state.solidShader->SetUniform3f("lightPos", lightPos);   
-
-    auto& solidBlocksGraphicalData = m_state.world.GetSolidBlocksGraphicalData();
-    solidBlocksGraphicalData.LoadGraphicalData();
-
-    for (auto& bufferItem : solidBlocksGraphicalData)
-    {
-        auto [min, max] = bufferItem.AABB;
-        if (m_state.frustum.isAABBVisible(min, max))
-            m_state.renderer.AddToBatch(&bufferItem.mesh);
-    }
-
-    m_state.renderer.RenderMeshes(model, view, projection);
-
-    m_state.transparentShader->Use();
-    m_state.transparentShader->SetUniformMatrix4fv("projection", projection);
-    m_state.transparentShader->SetUniformMatrix4fv("view", view);
-    m_state.transparentShader->SetUniformMatrix4fv("model", model);
-    m_state.transparentShader->SetUniform3f("cameraPos", m_state.camera.Position);
-    m_state.transparentShader->SetUniform4f("fogColor", 0.52f, 0.8f, 0.96f, 1.0f);
-    m_state.transparentShader->SetUniform1f("fogEnd", static_cast<GLfloat>(m_state.loadingDistance - 1) * 16.0f);
-    m_state.transparentShader->SetUniform1f("fogStart", static_cast<GLfloat>(m_state.loadingDistance - 3) * 16.0f);
-    m_state.transparentShader->SetUniform1f("time", static_cast<float>(glfwGetTime()));
-    m_state.transparentShader->SetUniform1f("windSpeed", m_state.windSpeed);
-    m_state.transparentShader->SetUniform3f("lightPos", lightPos);
-
-    auto& transparentBlocksGraphicalData = m_state.world.GetTransparentBlocksGraphicalData();
-    transparentBlocksGraphicalData.LoadGraphicalData();
-
-    for (auto& bufferItem : transparentBlocksGraphicalData)
-    {
-        auto [min, max] = bufferItem.AABB;
-        if (m_state.frustum.isAABBVisible(min, max))
-            m_state.renderer.AddToBatch(&bufferItem.mesh);
-    }
-
-    m_state.renderer.RenderMeshes(model, view, projection);
+    auto& blocksGraphicalData = world.GetBlocksGraphicalData();
     
+    for (auto i = 0; i < static_cast<int>(GeometryType::Count); i++)
+    {
+        // apply shader variables
+        switch (static_cast<GeometryType>(i))
+        {
+        case GeometryType::Solid:
+        {
+            renderer.solidShader->Use();
+            renderer.solidShader->SetUniformMatrix4fv("projection", projection);
+            renderer.solidShader->SetUniformMatrix4fv("view", view);
+            renderer.solidShader->SetUniformMatrix4fv("model", model);
+            renderer.solidShader->SetUniform3f("cameraPos", camera.Position);
+            renderer.solidShader->SetUniform4f("fogColor", 0.52f, 0.8f, 0.96f, 1.0f);
+            renderer.solidShader->SetUniform1f("fogEnd", static_cast<GLfloat>(m_state.loadingDistance - 1) * 16.0f);
+            renderer.solidShader->SetUniform1f("fogStart", static_cast<GLfloat>(m_state.loadingDistance - 3) * 16.0f);
+            renderer.solidShader->SetUniform3f("lightPos", lightPos);
+            break;
+        }
+        case GeometryType::Transparent:
+        {
+            renderer.transparentShader->Use();
+            renderer.transparentShader->SetUniformMatrix4fv("projection", projection);
+            renderer.transparentShader->SetUniformMatrix4fv("view", view);
+            renderer.transparentShader->SetUniformMatrix4fv("model", model);
+            renderer.transparentShader->SetUniform3f("cameraPos", camera.Position);
+            renderer.transparentShader->SetUniform4f("fogColor", 0.52f, 0.8f, 0.96f, 1.0f);
+            renderer.transparentShader->SetUniform1f("fogEnd", static_cast<GLfloat>(m_state.loadingDistance - 1) * 16.0f);
+            renderer.transparentShader->SetUniform1f("fogStart", static_cast<GLfloat>(m_state.loadingDistance - 3) * 16.0f);
+            renderer.transparentShader->SetUniform1f("time", static_cast<float>(glfwGetTime()));
+            renderer.transparentShader->SetUniform1f("windSpeed", m_state.windSpeed);
+            renderer.transparentShader->SetUniform3f("lightPos", lightPos);
+            break;
+        }
+        default:
+        {
+            break;
+        }
+        }
+
+        renderer.SetRenderingParams(i);
+        blocksGraphicalData[i].LoadGraphicalData();
+        for (auto& bufferItem : blocksGraphicalData[i])
+        {
+            auto [min, max] = bufferItem.AABB;
+            if (frustum.isAABBVisible(min, max))
+                renderer.AddToBatch(&bufferItem.mesh);
+        }
+        renderer.RenderMeshes(model, view, projection);
+    }
+
     m_state.lastRCR = PerformRayCastToBlock();
     RenderHighlightCube(m_state.lastRCR);
 
 }
 
-void Game::RenderLine(const glm::vec3& start, const glm::vec3& end, const glm::vec4& color, float thickness)
+void Game::RenderLine(const glm::vec3& start, const glm::vec3& end, const glm::vec4& color, float thickness) const
 {
     static GLuint VAO = 0, VBO = 0;
     glm::vec3 vertices[] = { start, end };
@@ -341,21 +337,21 @@ void Game::RenderLine(const glm::vec3& start, const glm::vec3& end, const glm::v
 
     glBindVertexArray(0);
 
-    m_state.hilightShader->Use();
+    renderer.hilightShader->Use();
 
     glm::mat4 projection = glm::perspective(
-        glm::radians(m_state.camera.Zoom),
+        glm::radians(camera.Zoom),
         static_cast<GLfloat>(m_state.windowWidth) / static_cast<GLfloat>(m_state.windowHeight),
         0.1f,
         1500.0f
     );
-    glm::mat4 view = m_state.camera.GetViewMatrix();
+    glm::mat4 view = camera.GetViewMatrix();
     glm::mat4 model = glm::mat4(1.0f);
 
-    m_state.hilightShader->SetUniformMatrix4fv("projection", projection);
-    m_state.hilightShader->SetUniformMatrix4fv("view", view);
-    m_state.hilightShader->SetUniformMatrix4fv("model", model);
-    m_state.hilightShader->SetUniform4f("color", color);
+    renderer.hilightShader->SetUniformMatrix4fv("projection", projection);
+    renderer.hilightShader->SetUniformMatrix4fv("view", view);
+    renderer.hilightShader->SetUniformMatrix4fv("model", model);
+    renderer.hilightShader->SetUniform4f("color", color);
 
     glLineWidth(thickness);
 
@@ -366,7 +362,7 @@ void Game::RenderLine(const glm::vec3& start, const glm::vec3& end, const glm::v
     glLineWidth(1.0f);
 }
 
-void Game::RenderHighlightCube(const RayCastResult& rcr)
+void Game::RenderHighlightCube(const RayCastResult& rcr) const
 {
     if (!rcr.hit) return;
 
@@ -414,28 +410,28 @@ void Game::RenderHighlightCube(const RayCastResult& rcr)
     }
 
     glm::mat4 projection = glm::perspective(
-        glm::radians(m_state.camera.Zoom),
+        glm::radians(camera.Zoom),
         static_cast<GLfloat>(m_state.windowWidth) / static_cast<GLfloat>(m_state.windowHeight),
         0.1f,
         1500.0f
     );
-    glm::mat4 view = m_state.camera.GetViewMatrix();
+    glm::mat4 view = camera.GetViewMatrix();
 
     glm::mat4 model = glm::translate(glm::mat4(1.0f), glm::vec3(rcr.blockPos));
     model = glm::scale(model, glm::vec3(1.01f));
 
-    m_state.hilightShader->Use();
-    m_state.hilightShader->SetUniformMatrix4fv("projection", projection);
-    m_state.hilightShader->SetUniformMatrix4fv("view", view);
-    m_state.hilightShader->SetUniformMatrix4fv("model", model);
-    m_state.hilightShader->SetUniform4f("color", glm::vec4(1.0f, 1.0f, 1.0f, 0.2f));
+    renderer.hilightShader->Use();
+    renderer.hilightShader->SetUniformMatrix4fv("projection", projection);
+    renderer.hilightShader->SetUniformMatrix4fv("view", view);
+    renderer.hilightShader->SetUniformMatrix4fv("model", model);
+    renderer.hilightShader->SetUniform4f("color", glm::vec4(1.0f, 1.0f, 1.0f, 0.2f));
 
     glBindVertexArray(VAO);
     glDrawArrays(GL_TRIANGLES, 0, 36);
     glBindVertexArray(0);
 }
 
-void Game::RenderCrosshair()
+void Game::RenderCrosshair() const
 {
     static GLuint VAO = 0, VBO = 0;
     static glm::vec2 vertices[] =
@@ -459,16 +455,16 @@ void Game::RenderCrosshair()
         glBindVertexArray(0);
     }
 
-    m_state.hilightShader->Use();
+    renderer.hilightShader->Use();
 
     static glm::mat4 projection = glm::ortho(-1.0f, 1.0f, -1.0f, 1.0f, -1.0f, 1.0f);
     static glm::mat4 view = glm::mat4(1.0f);
     static glm::mat4 model = glm::mat4(1.0f);
 
-    m_state.hilightShader->SetUniformMatrix4fv("projection", projection);
-    m_state.hilightShader->SetUniformMatrix4fv("view", view);
-    m_state.hilightShader->SetUniformMatrix4fv("model", model);
-    m_state.hilightShader->SetUniform4f("color", glm::vec4(1.0f, 1.0f, 1.0f, 0.9f));
+    renderer.hilightShader->SetUniformMatrix4fv("projection", projection);
+    renderer.hilightShader->SetUniformMatrix4fv("view", view);
+    renderer.hilightShader->SetUniformMatrix4fv("model", model);
+    renderer.hilightShader->SetUniform4f("color", glm::vec4(1.0f, 1.0f, 1.0f, 0.9f));
 
     glDisable(GL_DEPTH_TEST);
 
@@ -482,10 +478,10 @@ void Game::RenderCrosshair()
 
 void Game::WorldUpdateLoop()
 {
-    while (!glfwWindowShouldClose(m_state.window))
+    while (!glfwWindowShouldClose(window))
     {
         ImGui_ImplGlfw_Sleep(100);
-        m_state.world.Update(m_state.camera.Position.x, m_state.camera.Position.z);
+        world.Update(camera.Position.x, camera.Position.z);
     }
 }
 
@@ -493,26 +489,26 @@ void Game::ProcessInput()
 {
     glm::vec2 mouseOffset = InputManager::GetMouseDelta();
     if (InputManager::IsKeyDown(GLFW_KEY_W))
-        m_state.camera.ProcessKeyboard(FORWARD, m_state.deltaTime);
+        camera.ProcessKeyboard(FORWARD, m_state.deltaTime);
     if (InputManager::IsKeyDown(GLFW_KEY_S))
-        m_state.camera.ProcessKeyboard(BACKWARD, m_state.deltaTime);
+        camera.ProcessKeyboard(BACKWARD, m_state.deltaTime);
     if (InputManager::IsKeyDown(GLFW_KEY_A))
-        m_state.camera.ProcessKeyboard(LEFT, m_state.deltaTime);
+        camera.ProcessKeyboard(LEFT, m_state.deltaTime);
     if (InputManager::IsKeyDown(GLFW_KEY_D))
-        m_state.camera.ProcessKeyboard(RIGHT, m_state.deltaTime);
+        camera.ProcessKeyboard(RIGHT, m_state.deltaTime);
     if (InputManager::IsKeyDown(GLFW_KEY_ESCAPE))
-        glfwSetWindowShouldClose(m_state.window, true);
+        glfwSetWindowShouldClose(window, true);
 
     InputManager::UpdateCursorLock();
 
     if (InputManager::lockCursor)
     {
-        m_state.camera.ProcessMouseMovement(mouseOffset.x, mouseOffset.y);
+        camera.ProcessMouseMovement(mouseOffset.x, mouseOffset.y);
         if (InputManager::IsMouseButtonPressed(GLFW_MOUSE_BUTTON_RIGHT))
         {
             if (m_state.selectedBlock.blockInfo)
             {
-                m_state.world.SetBlock(m_state.lastRCR.facePos.x,
+                world.SetBlock(m_state.lastRCR.facePos.x,
                     m_state.lastRCR.facePos.y,
                     m_state.lastRCR.facePos.z, m_state.selectedBlock);
             }
@@ -524,7 +520,7 @@ void Game::ProcessInput()
                 if (m_state.lastRCR.blockInfo)
                 {
                     auto block = Block(BlocksManager::GetBlockInfoByName("air"));
-                    m_state.world.SetBlock(m_state.lastRCR.blockPos.x, m_state.lastRCR.blockPos.y, m_state.lastRCR.blockPos.z, block);
+                    world.SetBlock(m_state.lastRCR.blockPos.x, m_state.lastRCR.blockPos.y, m_state.lastRCR.blockPos.z, block);
                 }
             }
         }

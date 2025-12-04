@@ -514,6 +514,44 @@
       ],
       "is_transparent": false,
       "is_solid": false
+    },
+    {
+      "block_name": "iron_block",
+      "geometry_type": "cube",
+      "faces": [
+        {
+          "face_name": "back_face",
+          "texture_x": 6,
+          "texture_z": 1
+        },
+        {
+          "face_name": "front_face",
+          "texture_x": 6,
+          "texture_z": 1
+        },
+        {
+          "face_name": "top_face",
+          "texture_x": 6,
+          "texture_z": 1
+        },
+        {
+          "face_name": "bottom_face",
+          "texture_x": 6,
+          "texture_z": 1
+        },
+        {
+          "face_name": "left_face",
+          "texture_x": 6,
+          "texture_z": 1
+        },
+        {
+          "face_name": "right_face",
+          "texture_x": 6,
+          "texture_z": 1
+        }
+      ],
+      "is_transparent": false,
+      "is_solid": false
     }
   ]
 }

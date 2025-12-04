@@ -3,6 +3,7 @@
 in vec3 FragPos;
 in vec2 TexCoords;
 in float FogFactor;
+in vec3 Normal
 
 uniform vec3 lightPos;
 uniform vec3 lightColor;
