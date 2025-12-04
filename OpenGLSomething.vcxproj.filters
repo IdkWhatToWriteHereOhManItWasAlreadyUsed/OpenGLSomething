@@ -36,6 +36,8 @@
     <None Include="res\shaders\transparent.frag" />
     <None Include="res\shaders\hilight.vs" />
     <None Include="res\shaders\hilight.frag" />
+    <None Include="res\shaders\affectedByWind.vs" />
+    <None Include="res\shaders\affectedByWind.frag" />
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="Main.cpp">

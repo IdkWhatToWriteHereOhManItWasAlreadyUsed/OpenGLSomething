@@ -164,6 +164,8 @@
     <None Include="packages.config" />
     <None Include="res\blocks\blocks.json" />
     <None Include="res\blocks\geometries.json" />
+    <None Include="res\shaders\affectedByWind.frag" />
+    <None Include="res\shaders\affectedByWind.vs" />
     <None Include="res\shaders\default.frag" />
     <None Include="res\shaders\default.vs" />
     <None Include="res\shaders\hilight.frag" />

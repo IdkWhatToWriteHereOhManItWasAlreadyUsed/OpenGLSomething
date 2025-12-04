@@ -99,14 +99,14 @@ private:
 
 public:
     static RayCastResult castRay(const glm::vec3& start, const glm::vec3& direction,
-        World& world, float maxDistance = 32.0f) {
-
+                                 const World* world, float maxDistance = 32.0f) 
+    {
         RayCastResult result;
         StepIterator it(start, direction);
 
         while (it.getCurrentDistance() <= maxDistance) {
             glm::ivec3 blockPos = it.getCurrentGridPos();
-            Block* block = world.GetBlock(blockPos.x, blockPos.y, blockPos.z);
+            auto block = world->GetBlock(blockPos.x, blockPos.y, blockPos.z);
 
             if (block && block->blockInfo->block_name != "air") {
                 result.hit = true;

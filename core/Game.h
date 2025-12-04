@@ -12,31 +12,22 @@
 #include <GL/glew.h>
 #include <glm/fwd.hpp>
 #include <renderer/Shader.h>
+#include <world/block/Block.h>
 
 struct GlobalState
 {
-    // Window
     int windowWidth = 800;
     int windowHeight = 600;
-    GLFWwindow* window = nullptr;
 
-    // Camera
-    Camera camera = Camera(glm::vec3(0.0f, 100.0f, 0.0f));
+
     GLfloat deltaTime = 0.0f;
     GLfloat lastFrame = 0.0f;
 
     // World
-    World world;
     int loadingDistance = 16;
 
     // Rendering
-    Renderer renderer;
-    Frustum frustum;
-
-    // Shaders
-    std::unique_ptr<Shader> solidShader;
-    std::unique_ptr<Shader> transparentShader;
-    std::unique_ptr<Shader> hilightShader;
+   // Frustum frustum;
 
     // Lighting
     float lightAngle = 90.0f;
@@ -47,9 +38,6 @@ struct GlobalState
     float displayedFPS = 0.0f;
     float memoryMB = 0.0f;
     float memoryChangeMB = 0.0f;
-
-    // UI
-    ImGuiIO io;
 
     RayCastResult lastRCR;
     Block selectedBlock;
@@ -80,13 +68,20 @@ private:
     void RenderUI();
     void UpdateCameraMatrices();
     void RenderWorld();
-    void RenderLine(const glm::vec3& start, const glm::vec3& end, const glm::vec4& color, float thickness);
-    void RenderHighlightCube(const RayCastResult& rcr);
-    void RenderCrosshair();
+    void RenderLine(const glm::vec3& start, const glm::vec3& end, const glm::vec4& color, float thickness) const;
+    void RenderHighlightCube(const RayCastResult& rcr) const;
+    void RenderCrosshair() const;
 
-    RayCastResult PerformRayCastToBlock();
+    RayCastResult PerformRayCastToBlock() const;
 
 private:
     // temporarily here
     void ProcessInput();
+private:
+    Camera camera = Camera(glm::vec3(0.0f, 100.0f, 0.0f));
+    World world;
+    Renderer renderer;
+    GLFWwindow* window = nullptr;
+    ImGuiIO io;
+    Frustum frustum;
 };

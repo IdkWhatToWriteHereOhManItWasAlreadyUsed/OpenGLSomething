@@ -10,6 +10,8 @@
 #include <GL/glew.h>
 #include <glm/fwd.hpp>
 #include "block/Block.h"
+#include <array>
+#include "chunk/rendering/ChunkGraphicalData.h"
 
 struct RayCastResult;
 class RayCaster;
@@ -44,10 +46,8 @@ class World
 {
 private:
     std::unordered_map<std::pair<int, int>, std::unique_ptr<ChunkInstance>, ChunkPositionHash> m_loadedChunks;
+    std::array<BlocksGraphicalDataBuffer, static_cast<std::size_t>(GeometryType::Count)> m_blocksGraphicalData;
     int m_loadingDistance = 6;
-    BlocksGraphicalDataBuffer m_solidBlocksGraphicalData;
-    BlocksGraphicalDataBuffer m_transparentBlocksGraphicalData;
-
 public:
     World();
     World(int seed);
@@ -56,15 +56,13 @@ public:
     void SetLoadingDistance(int distance) { m_loadingDistance = distance; }
     int GetLoadingDistance() const { return m_loadingDistance; }
     void SetSeed(int seed);
-
     void Update(float playerX, float playerZ);
    
-    Block* GetBlock(int x, int y, int z);
+    const Block* GetBlock(int x, int y, int z) const;
     void SetBlock(int x, int y, int z, Block block);
-    RayCastResult GetBlockPlayerLooksAt(glm::vec3 rayStart, glm::vec3 rayDir, GLfloat distance = 16.0f);
+    RayCastResult GetBlockPlayerLooksAt(glm::vec3 rayStart, glm::vec3 rayDir, GLfloat distance = 16.0f) const;
 
-    BlocksGraphicalDataBuffer& GetSolidBlocksGraphicalData();
-    BlocksGraphicalDataBuffer& GetTransparentBlocksGraphicalData();
+    std::array<BlocksGraphicalDataBuffer, static_cast<std::size_t>(GeometryType::Count)>& GetBlocksGraphicalData();
 
 private:
     void UpdateChunks(float playerX, float playerZ);
