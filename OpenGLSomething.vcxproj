@@ -199,7 +199,6 @@
     <ClCompile Include="world\block\BlockMeshGenerator.cpp" />
     <ClCompile Include="world\chunk\ChunkInstance.cpp" />
     <ClCompile Include="world\chunk\generation\ChunkGenerator.cpp" />
-    <ClCompile Include="world\chunk\math\PerlinNoise.cpp" />
     <ClCompile Include="world\chunk\model\Chunk.cpp" />
     <ClCompile Include="world\chunk\rendering\ChunkMeshGenerator.cpp" />
     <ClCompile Include="world\World.cpp" />
@@ -233,7 +232,7 @@
     <ClInclude Include="world\block\BlocksManager.h" />
     <ClInclude Include="world\chunk\ChunkInstance.h" />
     <ClInclude Include="world\chunk\generation\ChunkGenerator.h" />
-    <ClInclude Include="world\chunk\math\PerlinNoise.h" />
+    <ClInclude Include="world\chunk\math\PerlinNoise.hpp" />
     <ClInclude Include="world\chunk\model\Chunk.h" />
     <ClInclude Include="world\chunk\rendering\ChunkGraphicalData.h" />
     <ClInclude Include="world\chunk\rendering\ChunkMeshGenerator.h" />

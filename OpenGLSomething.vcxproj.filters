@@ -100,9 +100,6 @@
     <ClCompile Include="world\chunk\generation\ChunkGenerator.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="world\chunk\math\PerlinNoise.cpp">
-      <Filter>Source Files</Filter>
-    </ClCompile>
     <ClCompile Include="world\chunk\model\Chunk.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
@@ -198,7 +195,7 @@
     <ClInclude Include="world\chunk\generation\ChunkGenerator.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="world\chunk\math\PerlinNoise.h">
+    <ClInclude Include="world\chunk\math\PerlinNoise.hpp">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="world\chunk\model\Chunk.h">

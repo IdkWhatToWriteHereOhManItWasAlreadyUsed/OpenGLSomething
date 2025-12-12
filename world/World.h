@@ -12,6 +12,7 @@
 #include "block/Block.h"
 #include <array>
 #include "chunk/rendering/ChunkGraphicalData.h"
+#include <mutex>
 
 struct RayCastResult;
 class RayCaster;
@@ -47,6 +48,7 @@ class World
 private:
     std::unordered_map<std::pair<int, int>, std::unique_ptr<ChunkInstance>, ChunkPositionHash> m_loadedChunks;
     std::array<BlocksGraphicalDataBuffer, static_cast<std::size_t>(GeometryType::Count)> m_blocksGraphicalData;
+    std::mutex m_worldMutex;
     int m_loadingDistance = 6;
 public:
     World();
