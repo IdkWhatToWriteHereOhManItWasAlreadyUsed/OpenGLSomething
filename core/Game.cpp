@@ -480,7 +480,7 @@ void Game::WorldUpdateLoop()
 {
     while (!glfwWindowShouldClose(window))
     {
-        ImGui_ImplGlfw_Sleep(100);
+        ImGui_ImplGlfw_Sleep(52);
         world.Update(camera.Position.x, camera.Position.z);
     }
 }

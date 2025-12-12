@@ -15,6 +15,7 @@
 #include "chunk/model/Chunk.h"
 #include "chunk/rendering/ChunkGraphicalData.h"
 #include <array>
+#include <mutex>
 
 
 World::World()
@@ -75,6 +76,13 @@ void World::UpdateChunks(float playerX, float playerZ)
         }
     }
 
+    for (const auto& chunk : chunksToRemove)
+    {
+        for (auto i = 0; i < static_cast<int>(GeometryType::Count); i++)
+            m_blocksGraphicalData[i].DeleteAt(m_loadedChunks.at(chunk)->GetMeshID(i));
+        m_loadedChunks.erase(chunk);
+    }
+
     for (auto x = minX; x <= maxX; ++x)
     {
         for (auto z = minZ; z <= maxZ; ++z)
@@ -116,6 +124,7 @@ void World::UpdateChunks(float playerX, float playerZ)
             {
                 auto newChunk = std::make_unique<ChunkInstance>(x, z);
                 ChunkGenerator::GenerateChunk(*newChunk);
+                newChunk->InvalidateMeshData();
                 m_loadedChunks[checkedChunkCoords] = std::move(newChunk);
 
                 ChunkInstance* left = nullptr;
@@ -211,14 +220,12 @@ void World::UpdateChunks(float playerX, float playerZ)
         checkedChunk->GenerateGraphicalDataIfNeeded(left, right, front, back);
 
         for (auto i = 0; i < static_cast<int>(GeometryType::Count); i++)
+        {
+            m_blocksGraphicalData[i].DeleteAt(checkedChunk->GetMeshID(i));
             checkedChunk->SetMeshID(i, m_blocksGraphicalData[i].Write(chunkGraphicalData.allBlockTypesMeshData[i].Data, chunkGraphicalData.AABB));
-    }
-    
-    for (const auto& chunk: chunksToRemove)
-    {
-        for (auto i = 0; i < static_cast<int>(GeometryType::Count); i++)
-            m_blocksGraphicalData[i].DeleteAt(m_loadedChunks.at(chunk)->GetMeshID(i));
-        m_loadedChunks.erase(chunk);
+ 
+        }
+      
     }
     
     for (auto i = 0; i < static_cast<int>(GeometryType::Count); i++)

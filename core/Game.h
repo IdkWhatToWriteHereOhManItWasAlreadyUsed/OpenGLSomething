@@ -24,7 +24,7 @@ struct GlobalState
     GLfloat lastFrame = 0.0f;
 
     // World
-    int loadingDistance = 16;
+    int loadingDistance = 9;
 
     // Rendering
    // Frustum frustum;
