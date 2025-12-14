@@ -7,6 +7,7 @@
 #include "Mesh.h"
 #include "Shader.h"
 #include <world/chunk/rendering/ChunkGraphicalData.h>
+#include <memory>
 
 Renderer::Renderer()
 {
@@ -89,9 +90,8 @@ bool Renderer::InitShaders()
 {
     try
     {
-        solidShader = std::make_unique<Shader>("res/shaders/default.vs", "res/shaders/default.frag");
-        transparentShader = std::make_unique<Shader>("res/shaders/affectedByWind.vs", "res/shaders/default.frag");
-        hilightShader = std::make_unique<Shader>("res/shaders/hilight.vs", "res/shaders/hilight.frag");
+        defaultShader = std::make_unique<Shader>("res/shaders/default.vs.glsl", "res/shaders/default.frag.glsl");
+        hilightShader = std::make_unique<Shader>("res/shaders/hilight.vs.glsl", "res/shaders/hilight.frag.glsl");
         return true;
     }
     catch (const std::exception& e)

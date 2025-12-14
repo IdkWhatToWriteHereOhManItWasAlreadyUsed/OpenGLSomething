@@ -11,14 +11,13 @@
 #include <memory>
 #include <GL/glew.h>
 #include <glm/fwd.hpp>
-#include <renderer/Shader.h>
 #include <world/block/Block.h>
+#include <renderer/lighting/Lights.h>
 
 struct GlobalState
 {
     int windowWidth = 800;
     int windowHeight = 600;
-
 
     GLfloat deltaTime = 0.0f;
     GLfloat lastFrame = 0.0f;
@@ -27,11 +26,12 @@ struct GlobalState
     int loadingDistance = 9;
 
     // Rendering
-   // Frustum frustum;
+    bool useZPrepass = false;
 
     // Lighting
-    float lightAngle = 90.0f;
-    float lightRadius = 2000.0f;
+    DirectionalLight sunLight;
+
+    // ExtraFX
     float windSpeed = 0.0f;
 
     // Performance

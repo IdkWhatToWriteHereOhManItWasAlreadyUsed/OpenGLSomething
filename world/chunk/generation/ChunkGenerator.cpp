@@ -52,17 +52,18 @@ void ChunkGenerator::InitializeBlocks()
 
 const BlockInfo* ChunkGenerator::GetBlockInfo(const std::string& name)
 {
+    /*
     auto it = m_blockCache.find(name);
     if (it != m_blockCache.end())
     {
         return it->second;
     }
-
+    */
     // Если блока нет в кэше, получаем его из менеджера
     const BlockInfo* info = BlocksManager::GetBlockInfoByName(name);
     if (info)
     {
-        m_blockCache[name] = info;
+        //m_blockCache[name] = info;
     }
     return info;
 }

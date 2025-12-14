@@ -25,19 +25,17 @@
     <None Include="imgui\imgui.natstepfilter">
       <Filter>imgui</Filter>
     </None>
-    <None Include="res\shaders\default.frag">
+    <None Include="res\shaders\default.frag.glsl">
       <Filter>Resource Files</Filter>
     </None>
-    <None Include="res\shaders\default.vs">
+    <None Include="res\shaders\default.vs.glsl">
       <Filter>Resource Files</Filter>
     </None>
     <None Include="res\blocks\geometries.json" />
     <None Include="res\blocks\blocks.json" />
-    <None Include="res\shaders\transparent.frag" />
-    <None Include="res\shaders\hilight.vs" />
-    <None Include="res\shaders\hilight.frag" />
-    <None Include="res\shaders\affectedByWind.vs" />
-    <None Include="res\shaders\affectedByWind.frag" />
+    <None Include="res\shaders\hilight.vs.glsl" />
+    <None Include="res\shaders\hilight.frag.glsl" />
+    <None Include="res\shaders\windFX.glsl" />
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="Main.cpp">
@@ -222,15 +220,13 @@
     <ClInclude Include="world\chunk\rendering\RayCaster.h">
       <Filter>Header Files</Filter>
     </ClInclude>
+    <ClInclude Include="renderer\lighting\Lights.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <Natvis Include="imgui\imgui.natvis">
       <Filter>imgui</Filter>
     </Natvis>
-  </ItemGroup>
-  <ItemGroup>
-    <Text Include="res\shaders\transparent.vs">
-      <Filter>Source Files</Filter>
-    </Text>
   </ItemGroup>
 </Project>

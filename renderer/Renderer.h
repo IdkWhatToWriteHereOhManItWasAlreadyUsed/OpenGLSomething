@@ -9,7 +9,7 @@
 class Renderer
 {
 public:
-	std::unique_ptr<Shader> solidShader;
+	std::unique_ptr<Shader> defaultShader;
 	std::unique_ptr<Shader> transparentShader;
 	std::unique_ptr<Shader> hilightShader;
 public:

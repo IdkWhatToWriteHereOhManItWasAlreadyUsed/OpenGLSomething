@@ -1,6 +1,6 @@
-#include "Game.h"
+﻿#include "Game.h"
 
-#ifdef ����_���
+#ifdef БОЖЕ_ЧЕЛ
     #include <windows.h>
     #include <psapi.h>
 #endif 
@@ -25,6 +25,7 @@
 #include <glm/fwd.hpp>
 #include <world/block/Block.h>
 #include <world/chunk/rendering/ChunkGraphicalData.h>
+#include <renderer/lighting/Lights.h>
 
 Game::Game()
 {
@@ -99,7 +100,7 @@ bool Game::InitWindow()
 
 bool Game::InitBlocksManager()
 {
-    BlocksManager::LoadBlocksData("res/blocks/blocks.json", "res/blocks/geometries.json");
+    return BlocksManager::LoadBlocksData("res/blocks/blocks.json", "res/blocks/geometries.json");
 }
 
 bool Game::InitShaders()
@@ -160,7 +161,7 @@ void Game::UpdatePerformanceStats()
         frameCount = 0;
         lastFPSTime = currentFrame;
 
-#ifdef ����_���
+#ifdef БОЖЕ_ЧЕЛ
         PROCESS_MEMORY_COUNTERS pmc;
         if (GetProcessMemoryInfo(GetCurrentProcess(), &pmc, sizeof(pmc)))
         {
@@ -176,6 +177,149 @@ void Game::UpdatePerformanceStats()
     }
 }
 
+void DirectionalLightEditor(DirectionalLight& sunLight)
+{
+    if (ImGui::CollapsingHeader("Sun Light", ImGuiTreeNodeFlags_DefaultOpen))
+    {
+        static float timeOfDay = 12.0f;
+        ImGui::SliderFloat("Time of Day", &timeOfDay, 0.0f, 24.0f, "%.1f h");
+
+        // ==================== РАСЧЕТ ПОЛОЖЕНИЯ ====================
+        float t = timeOfDay / 24.0f;
+        float angle = (t - 0.25f) * 2.0f * glm::pi<float>();
+        float height = glm::sin(angle) * 0.85f;
+
+        // Направление лучей
+        float horizontal = glm::sqrt(1.0f - height * height);
+        sunLight.direction = glm::normalize(glm::vec3(
+            glm::cos(angle) * horizontal,
+            height,
+            -glm::sin(angle) * horizontal
+        ));
+
+        // ==================== ЦВЕТА (МЕНЕЕ НАСЫЩЕННЫЕ) ====================
+        glm::vec3 sunColor;
+
+        if (timeOfDay >= 22.0f || timeOfDay < 4.0f) {
+            // Ночь - ЧУТЬ ЯРЧЕ
+            float nightFactor = (timeOfDay >= 22.0f)
+                ? (timeOfDay - 22.0f) / 2.0f
+                : (timeOfDay + 2.0f) / 6.0f;
+            nightFactor = glm::clamp(nightFactor, 0.0f, 1.0f);
+
+            sunColor = glm::mix(
+                glm::vec3(0.08f, 0.08f, 0.12f),   // Полночь (ярче!)
+                glm::vec3(0.12f, 0.12f, 0.18f),   // Граница ночи (ярче!)
+                glm::abs(nightFactor - 0.5f) * 2.0f
+            );
+        }
+        else if (timeOfDay >= 4.0f && timeOfDay < 8.0f) {
+            // Восход - МЕНЕЕ НАСЫЩЕННЫЙ
+            float dawnFactor = (timeOfDay - 4.0f) / 4.0f;
+            sunColor = glm::mix(
+                glm::vec3(0.12f, 0.12f, 0.18f),   // Ночь
+                glm::vec3(0.7f, 0.5f, 0.25f),     // Восход (менее насыщенный)
+                dawnFactor
+            );
+        }
+        else if (timeOfDay >= 8.0f && timeOfDay < 16.0f) {
+            // День - БЛЕДНО-БЕЛЫЙ
+            float dayFactor = (timeOfDay - 8.0f) / 8.0f;
+            float whiteness = 1.0f - glm::abs(dayFactor - 0.5f) * 2.0f;
+
+            // Более бледные цвета
+            sunColor = glm::mix(
+                glm::vec3(0.8f, 0.75f, 0.65f),    // Утро/вечер (бледный)
+                glm::vec3(1.0f, 0.98f, 0.95f),    // Полдень (почти белый)
+                whiteness
+            );
+        }
+        else {
+            // Закат - МЕНЕЕ НАСЫЩЕННЫЙ
+            float duskFactor = (timeOfDay - 16.0f) / 6.0f;
+            sunColor = glm::mix(
+                glm::vec3(1.0f, 0.98f, 0.95f),    // День
+                glm::vec3(0.75f, 0.45f, 0.2f),    // Закат (менее насыщенный)
+                glm::min(duskFactor * 1.5f, 1.0f)
+            );
+
+            if (timeOfDay > 20.0f) {
+                float toNight = (timeOfDay - 20.0f) / 2.0f;
+                sunColor = glm::mix(
+                    sunColor,
+                    glm::vec3(0.12f, 0.12f, 0.18f), // Ночь (ярче!)
+                    toNight
+                );
+            }
+        }
+
+        // ==================== ОСВЕЩЕНИЕ С МЕНЬШИМ КОНТРАСТОМ ====================
+        // Общая яркость - делаем более плавной
+        float brightness = glm::clamp(height * 0.7f + 0.6f, 0.15f, 1.0f); // Меньше контраста
+
+        // Ambient: УВЕЛИЧИВАЕМ для меньшего контраста
+        // Раньше было 0.15f + 0.15f * brightness
+        sunLight.ambient = sunColor * (0.25f + 0.15f * brightness); // Ярче!
+
+        // Diffuse: УМЕНЬШАЕМ диапазон для меньшего контраста
+        // Раньше было 0.3f + 0.5f * brightness
+        sunLight.diffuse = sunColor * (0.4f + 0.3f * brightness); // Меньше контраста
+
+        // Specular: еще менее яркие
+        sunLight.specular = glm::vec3(0.35f, 0.35f, 0.4f) * brightness * 0.8f;
+
+        // ==================== ДОПОЛНИТЕЛЬНЫЙ КОНТРОЛЬ КОНТРАСТА ====================
+        ImGui::SeparatorText("Light Balance");
+
+        static float ambientMult = 1.0f;
+        static float diffuseMult = 0.8f; // Уменьшаем diffuse по умолчанию
+
+        ImGui::SliderFloat("Ambient Boost", &ambientMult, 0.5f, 1.5f, "x%.2f");
+        ImGui::SliderFloat("Diffuse Scale", &diffuseMult, 0.5f, 1.2f, "x%.2f");
+
+        // Применяем множители
+        sunLight.ambient *= ambientMult;
+        sunLight.diffuse *= diffuseMult;
+
+        // Гарантируем, что diffuse не станет слишком ярким
+        float maxDiffuse = 1.2f;
+        sunLight.diffuse = glm::min(sunLight.diffuse, glm::vec3(maxDiffuse));
+
+        // ==================== ИНФОРМАЦИЯ ====================
+        ImGui::Separator();
+
+        // Контрастность (отношение diffuse к ambient)
+        float contrastRatio = glm::length(sunLight.diffuse) / glm::length(sunLight.ambient);
+        ImGui::Text("Contrast ratio: %.2f:1", contrastRatio);
+
+        // Яркость ночью
+        if (timeOfDay >= 22.0f || timeOfDay < 4.0f) {
+            ImGui::TextColored(ImVec4(0.5f, 0.5f, 1.0f, 1.0f), "Night (brighter)");
+        }
+
+        // Быстрые пресеты
+        ImGui::Separator();
+        if (ImGui::Button("Soft Morning")) {
+            timeOfDay = 7.0f;
+            ambientMult = 1.1f;
+            diffuseMult = 0.7f;
+        }
+        ImGui::SameLine();
+        if (ImGui::Button("Bright Noon")) {
+            timeOfDay = 12.0f;
+            ambientMult = 1.0f;
+            diffuseMult = 0.9f;
+        }
+        ImGui::SameLine();
+        if (ImGui::Button("Cozy Evening")) {
+            timeOfDay = 19.0f;
+            ambientMult = 1.2f;
+            diffuseMult = 0.6f;
+        }
+    }
+}
+
+
 void Game::RenderUI()
 {
     ImGui_ImplOpenGL3_NewFrame();
@@ -188,7 +332,7 @@ void Game::RenderUI()
     ImGui::Text("Pitch: %.2f", camera.Pitch);
     ImGui::Text("FPS: %.1f", m_state.displayedFPS);
 
-#ifdef ����_���
+#ifdef БОЖЕ_ЧЕЛ
     ImGui::Text("Memory: %.2f MB", m_state.memoryMB);
     ImGui::Text("Memory Change: %+f MB", m_state.memoryChangeMB);
 #endif
@@ -201,8 +345,7 @@ void Game::RenderUI()
     ImGui::SliderFloat("Speed", &camera.MovementSpeed, 10.0f, 520.0f);
     ImGui::SliderFloat("windSpeed", &m_state.windSpeed, 0.0f, 40.0f);
     ImGui::SliderFloat("FOV", &camera.Zoom, 1.0f, 100.0f);
-    ImGui::SliderFloat("Light Angle", &m_state.lightAngle, 30.0f, 150.0f);
-    ImGui::SliderFloat("Light Radius", &m_state.lightRadius, 100.0f, 50000.0f);
+
 
     ImGui::Separator();
     if (ImGui::BeginCombo("Selected Block", m_state.selectedBlock.blockInfo ? m_state.selectedBlock.blockInfo->block_name.c_str() : "None"))
@@ -219,8 +362,13 @@ void Game::RenderUI()
         }
         ImGui::EndCombo();
     }
+
+    DirectionalLightEditor(m_state.sunLight);
+
     ImGui::End();
 }
+
+
 
 void Game::UpdateCameraMatrices()
 {
@@ -246,10 +394,6 @@ RayCastResult Game::PerformRayCastToBlock() const
 
 void Game::RenderWorld()
 {
-    float lightX = cos(glm::radians(m_state.lightAngle)) * m_state.lightRadius;
-    float lightY = sin(glm::radians(m_state.lightAngle)) * m_state.lightRadius;
-    glm::vec3 lightPos = glm::vec3(lightX, lightY, 0.0f);
-
     glm::mat4 model = glm::mat4(1.0f);
     glm::mat4 view =camera.GetViewMatrix();
     glm::mat4 projection = glm::perspective
@@ -265,34 +409,32 @@ void Game::RenderWorld()
     for (auto i = 0; i < static_cast<int>(GeometryType::Count); i++)
     {
         // apply shader variables
+        renderer.defaultShader->Use();
+        renderer.defaultShader->SetUniformMatrix4fv("projection", projection);
+        renderer.defaultShader->SetUniformMatrix4fv("view", view);
+        renderer.defaultShader->SetUniformMatrix4fv("model", model);
+        renderer.defaultShader->SetUniform3f("viewPos", camera.Position);
+        renderer.defaultShader->SetUniform4f("fogColor", 0.52f, 0.8f, 0.96f, 1.0f);
+        renderer.defaultShader->SetUniform1f("fogEnd", static_cast<GLfloat>(m_state.loadingDistance - 1) * 16.0f);
+        renderer.defaultShader->SetUniform1f("time", static_cast<float>(glfwGetTime()));
+        renderer.defaultShader->SetUniform1f("fogStart", static_cast<GLfloat>(m_state.loadingDistance - 3) * 16.0f);
+        renderer.defaultShader->SetUniform1f("time", static_cast<float>(glfwGetTime()));
+        renderer.defaultShader->SetUniform1f("windSpeed", m_state.windSpeed);
+
+        renderer.defaultShader->SetUniform3f("sunLight.direction", m_state.sunLight.direction);
+        renderer.defaultShader->SetUniform3f("sunLight.ambient", m_state.sunLight.ambient);
+        renderer.defaultShader->SetUniform3f("sunLight.diffuse", m_state.sunLight.diffuse);
+        renderer.defaultShader->SetUniform3f("sunLight.specular", m_state.sunLight.specular);
+
         switch (static_cast<GeometryType>(i))
         {
         case GeometryType::Solid:
         {
-            renderer.solidShader->Use();
-            renderer.solidShader->SetUniformMatrix4fv("projection", projection);
-            renderer.solidShader->SetUniformMatrix4fv("view", view);
-            renderer.solidShader->SetUniformMatrix4fv("model", model);
-            renderer.solidShader->SetUniform3f("cameraPos", camera.Position);
-            renderer.solidShader->SetUniform4f("fogColor", 0.52f, 0.8f, 0.96f, 1.0f);
-            renderer.solidShader->SetUniform1f("fogEnd", static_cast<GLfloat>(m_state.loadingDistance - 1) * 16.0f);
-            renderer.solidShader->SetUniform1f("fogStart", static_cast<GLfloat>(m_state.loadingDistance - 3) * 16.0f);
-            renderer.solidShader->SetUniform3f("lightPos", lightPos);
+
             break;
         }
         case GeometryType::Transparent:
         {
-            renderer.transparentShader->Use();
-            renderer.transparentShader->SetUniformMatrix4fv("projection", projection);
-            renderer.transparentShader->SetUniformMatrix4fv("view", view);
-            renderer.transparentShader->SetUniformMatrix4fv("model", model);
-            renderer.transparentShader->SetUniform3f("cameraPos", camera.Position);
-            renderer.transparentShader->SetUniform4f("fogColor", 0.52f, 0.8f, 0.96f, 1.0f);
-            renderer.transparentShader->SetUniform1f("fogEnd", static_cast<GLfloat>(m_state.loadingDistance - 1) * 16.0f);
-            renderer.transparentShader->SetUniform1f("fogStart", static_cast<GLfloat>(m_state.loadingDistance - 3) * 16.0f);
-            renderer.transparentShader->SetUniform1f("time", static_cast<float>(glfwGetTime()));
-            renderer.transparentShader->SetUniform1f("windSpeed", m_state.windSpeed);
-            renderer.transparentShader->SetUniform3f("lightPos", lightPos);
             break;
         }
         default:
@@ -369,27 +511,27 @@ void Game::RenderHighlightCube(const RayCastResult& rcr) const
     static GLuint VAO = 0, VBO = 0;
     static glm::vec3 vertices[] =
     {
-        // �������� ����� (CW)
+        // Передняя грань (CW)
         {-0.5f, -0.5f, -0.5f}, {0.5f, 0.5f, -0.5f}, {0.5f, -0.5f, -0.5f},
         {0.5f, 0.5f, -0.5f}, {-0.5f, -0.5f, -0.5f}, {-0.5f, 0.5f, -0.5f},
 
-        // ������ ����� (CW)
+        // Задняя грань (CW)
         {-0.5f, -0.5f, 0.5f}, {0.5f, -0.5f, 0.5f}, {0.5f, 0.5f, 0.5f},
         {0.5f, 0.5f, 0.5f}, {-0.5f, 0.5f, 0.5f}, {-0.5f, -0.5f, 0.5f},
 
-        // ����� ����� (CW)
+        // Левая грань (CW)
         {-0.5f, -0.5f, -0.5f}, {-0.5f, 0.5f, 0.5f}, {-0.5f, 0.5f, -0.5f},
         {-0.5f, 0.5f, 0.5f}, {-0.5f, -0.5f, -0.5f}, {-0.5f, -0.5f, 0.5f},
 
-        // ������ ����� (CW)
+        // Правая грань (CW)
         {0.5f, -0.5f, -0.5f}, {0.5f, 0.5f, -0.5f}, {0.5f, 0.5f, 0.5f},
         {0.5f, 0.5f, 0.5f}, {0.5f, -0.5f, 0.5f}, {0.5f, -0.5f, -0.5f},
 
-        // ������ ����� (CW)
+        // Нижняя грань (CW)
         {-0.5f, -0.5f, -0.5f}, {0.5f, -0.5f, 0.5f}, {-0.5f, -0.5f, 0.5f},
         {0.5f, -0.5f, 0.5f}, {-0.5f, -0.5f, -0.5f}, {0.5f, -0.5f, -0.5f},
 
-        // ������� ����� (CW)
+        // Верхняя грань (CW)
         {-0.5f, 0.5f, -0.5f}, {-0.5f, 0.5f, 0.5f}, {0.5f, 0.5f, 0.5f},
         {0.5f, 0.5f, 0.5f}, {0.5f, 0.5f, -0.5f}, {-0.5f, 0.5f, -0.5f}
     };
@@ -418,7 +560,7 @@ void Game::RenderHighlightCube(const RayCastResult& rcr) const
     glm::mat4 view = camera.GetViewMatrix();
 
     glm::mat4 model = glm::translate(glm::mat4(1.0f), glm::vec3(rcr.blockPos));
-    model = glm::scale(model, glm::vec3(1.01f));
+    model = glm::scale(model, glm::vec3(1.02f));
 
     renderer.hilightShader->Use();
     renderer.hilightShader->SetUniformMatrix4fv("projection", projection);
