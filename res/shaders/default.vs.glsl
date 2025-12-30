@@ -1,8 +1,6 @@
 #version 330 core
-#extension GL_GOOGLE_include_directive : require
 
 //#include "windFX.glsl"
-
 vec3 applyWindFX(vec3 position, float windSpeed, float time)
 {
     float baseFrequency = 2.0;
@@ -34,7 +32,6 @@ uniform float fogEnd;
 uniform float time;
 uniform float windSpeed;
 
-
 out float FogFactor;
 
 out vec3 FragPos;
@@ -42,10 +39,16 @@ out vec3 Normal;
 out vec2 TexCoords;
 out vec3 ViewPos;
 
+uniform int useWindFX = 0;
+
 void main()
 {
-    vec3 animatedPos = applyWindFX(position, windSpeed, time);
-    
+    vec3 animatedPos;
+    if (useWindFX == 1)
+        animatedPos = applyWindFX(position, windSpeed, time);
+    else
+        animatedPos = position;
+
     FragPos = vec3(model * vec4(animatedPos, 1.0f));   
     Normal = mat3(transpose(inverse(model))) * normal;  
     TexCoords = texCoord;

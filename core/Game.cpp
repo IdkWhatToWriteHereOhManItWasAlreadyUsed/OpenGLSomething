@@ -1,6 +1,6 @@
 ﻿#include "Game.h"
 
-#ifdef БОЖЕ_ЧЕЛ
+#ifdef BOJE_CHEL
     #include <windows.h>
     #include <psapi.h>
 #endif 
@@ -45,13 +45,13 @@ bool Game::Initialise(int width, int height)
     if (!InitShaders())
         return false;
 
-    renderer.Initialise();
+    renderer.Initialise(width, height);
     world.SetSeed(777);
     world.SetLoadingDistance(m_state.loadingDistance);
 
     ChunkGenerator::InitializeBlocks();
     BlockMeshGenerator::InitialiseCachesMeshes();
-
+ 
     return true;
 }
 
@@ -70,9 +70,12 @@ bool Game::InitIMGUI()
 bool Game::InitWindow()
 {
     glfwInit();
+
     glfwWindowHint(GLFW_CONTEXT_VERSION_MAJOR, 3);
     glfwWindowHint(GLFW_CONTEXT_VERSION_MINOR, 3);
     glfwWindowHint(GLFW_OPENGL_PROFILE, GLFW_OPENGL_CORE_PROFILE);
+    glfwWindowHint(GLFW_CONTEXT_CREATION_API, GLFW_NATIVE_CONTEXT_API);
+
 
     window = glfwCreateWindow(m_state.windowWidth, m_state.windowHeight, "OpenGLSomething", nullptr, nullptr);
     if (window == nullptr)
@@ -105,34 +108,31 @@ bool Game::InitBlocksManager()
 
 bool Game::InitShaders()
 {
-    return renderer.InitShaders();
+    return true;
 }
 
 void Game::Run()
 {
     std::thread worldThread(&Game::WorldUpdateLoop, this);
+    world.Update(camera.Position.x - 16, camera.Position.z - 16);
     MainLoop();
     worldThread.join();
 }
 
 void Game::MainLoop()
 {
-    world.Update(camera.Position.x - 16, camera.Position.z - 16);
     while (!glfwWindowShouldClose(window))
     {
-        renderer.Clear();
         ProcessInput();
 
         UpdateTiming();
         UpdatePerformanceStats();
         UpdateCameraMatrices();
 
-        RenderUI();
         RenderWorld();
         RenderCrosshair();
 
-        ImGui::Render();
-        ImGui_ImplOpenGL3_RenderDrawData(ImGui::GetDrawData());
+        RenderUI();
         glfwSwapBuffers(window);
         glfwPollEvents();
     }
@@ -147,21 +147,21 @@ void Game::UpdateTiming()
 
 void Game::UpdatePerformanceStats()
 {
-    static float lastFPSTime = 0.0f;
+    static double lastFPSTime = 0.0;
     static int frameCount = 0;
     static size_t initialMemory = 0;
 
-    float currentFrame = glfwGetTime();
+    double currentFrame = glfwGetTime();
     frameCount++;
 
-    float timeSinceLastFPS = currentFrame - lastFPSTime;
-    if (timeSinceLastFPS >= 1.0f)
+    double timeSinceLastFPS = currentFrame - lastFPSTime;
+    if (timeSinceLastFPS >= 1.0)
     {
-        m_state.displayedFPS = static_cast<float>(frameCount) / timeSinceLastFPS;
+        m_state.displayedFPS = static_cast<float>(frameCount) / static_cast<float>(timeSinceLastFPS);
         frameCount = 0;
         lastFPSTime = currentFrame;
 
-#ifdef БОЖЕ_ЧЕЛ
+#ifdef BOJE_CHEL
         PROCESS_MEMORY_COUNTERS pmc;
         if (GetProcessMemoryInfo(GetCurrentProcess(), &pmc, sizeof(pmc)))
         {
@@ -171,13 +171,12 @@ void Game::UpdatePerformanceStats()
             SIZE_T currentMemory = pmc.WorkingSetSize;
             m_state.memoryMB = static_cast<float>(currentMemory) / (1024.0f * 1024.0f);
             m_state.memoryChangeMB = static_cast<float>(currentMemory - initialMemory) / (1024.0f * 1024.0f);
-
         }
 #endif
     }
 }
 
-void DirectionalLightEditor(DirectionalLight& sunLight)
+static void DirectionalLightEditor(DirectionalLight& sunLight)
 {
     if (ImGui::CollapsingHeader("Sun Light", ImGuiTreeNodeFlags_DefaultOpen))
     {
@@ -319,6 +318,226 @@ void DirectionalLightEditor(DirectionalLight& sunLight)
     }
 }
 
+static void RenderPointLightControls(PointLight& pointLight)
+{
+    if (ImGui::CollapsingHeader("Player Light", ImGuiTreeNodeFlags_DefaultOpen))
+    {
+        // Сохраняем оригинальные значения для предустановок
+        static glm::vec3 baseAmbient = glm::vec3(0.1f);
+        static glm::vec3 baseDiffuse = glm::vec3(1.0f);
+        static glm::vec3 baseSpecular = glm::vec3(1.0f);
+
+        static float ambientIntensity = 1.0f;
+        static float diffuseIntensity = 1.0f;
+        static float specularIntensity = 1.0f;
+        static float radius = 20.0f; // Радиус света
+
+        // Флаг включения света
+        static bool enabled = true;
+        ImGui::Checkbox("Enabled", &enabled);
+
+        ImGui::SameLine();
+        ImGui::TextDisabled("(?)");
+        if (ImGui::IsItemHovered())
+            ImGui::SetTooltip("Включает/выключает точечный свет игрока");
+
+        ImGui::Separator();
+
+        // ==================== ИНТЕНСИВНОСТЬ ====================
+        ImGui::SeparatorText("Intensity");
+
+        ImGui::Text("Overall Brightness:");
+        if (ImGui::SliderFloat("##OverallBrightness", &diffuseIntensity, 0.0f, 3.0f, "%.2f"))
+        {
+            pointLight.diffuse = baseDiffuse * diffuseIntensity;
+        }
+
+        ImGui::Text("Ambient:");
+        if (ImGui::SliderFloat("##AmbientIntensity", &ambientIntensity, 0.0f, 2.0f, "%.2f"))
+        {
+            pointLight.ambient = baseAmbient * ambientIntensity;
+        }
+
+        ImGui::Text("Specular:");
+        if (ImGui::SliderFloat("##SpecularIntensity", &specularIntensity, 0.0f, 2.0f, "%.2f"))
+        {
+            pointLight.specular = baseSpecular * specularIntensity;
+        }
+
+        // ==================== ЦВЕТА ====================
+        ImGui::SeparatorText("Colors");
+
+        // Ambient цвет
+        ImGui::Text("Ambient Color");
+        if (ImGui::ColorEdit3("##AmbientColor", &baseAmbient[0], ImGuiColorEditFlags_NoInputs))
+        {
+            pointLight.ambient = baseAmbient * ambientIntensity;
+        }
+
+        // Diffuse цвет
+        ImGui::Text("Diffuse Color");
+        if (ImGui::ColorEdit3("##DiffuseColor", &baseDiffuse[0], ImGuiColorEditFlags_NoInputs))
+        {
+            pointLight.diffuse = baseDiffuse * diffuseIntensity;
+        }
+
+        // Specular цвет
+        ImGui::Text("Specular Color");
+        if (ImGui::ColorEdit3("##SpecularColor", &baseSpecular[0], ImGuiColorEditFlags_NoInputs))
+        {
+            pointLight.specular = baseSpecular * specularIntensity;
+        }
+
+        // ==================== ДИСТАНЦИЯ И ЗАТУХАНИЕ ====================
+        ImGui::SeparatorText("Distance & Falloff");
+
+        // Радиус света
+        ImGui::Text("Light Radius:");
+        if (ImGui::SliderFloat("##Radius", &radius, 5.0f, 100.0f, "%.1f units"))
+        {
+            // Автоматически вычисляем коэффициенты затухания на основе радиуса
+            // Используем формулу: attenuation = 1.0 / (1.0 + linear*distance + quadratic*distance²)
+            // При distance = radius, attenuation ≈ 0.01 (почти полное затухание)
+            pointLight.linear = 2.0f / radius;
+            pointLight.quadratic = 1.0f / (radius * radius);
+        }
+
+        // Ручная настройка затухания (продвинутые пользователи)
+        if (ImGui::TreeNode("Advanced Falloff Settings"))
+        {
+            ImGui::Text("Constant: %.2f", pointLight.constant);
+            ImGui::Text("Linear: %.4f", pointLight.linear);
+            ImGui::Text("Quadratic: %.6f", pointLight.quadratic);
+
+            // Ручная настройка
+            ImGui::DragFloat("Linear##Manual", &pointLight.linear, 0.001f, 0.001f, 0.5f, "%.4f");
+            ImGui::DragFloat("Quadratic##Manual", &pointLight.quadratic, 0.0001f, 0.0001f, 0.05f, "%.6f");
+
+            ImGui::TreePop();
+        }
+
+        // ==================== ПРЕДУСТАНОВКИ ====================
+        ImGui::SeparatorText("Presets");
+
+        ImGui::Text("Quick presets:");
+
+        if (ImGui::Button("Torch"))
+        {
+            baseDiffuse = glm::vec3(1.0f, 0.4f, 0.1f);
+            baseAmbient = glm::vec3(0.3f, 0.12f, 0.03f);
+            baseSpecular = glm::vec3(1.0f, 0.5f, 0.2f);
+            diffuseIntensity = 1.5f;
+            radius = 15.0f;
+
+            pointLight.diffuse = baseDiffuse * diffuseIntensity;
+            pointLight.ambient = baseAmbient * ambientIntensity;
+            pointLight.specular = baseSpecular * specularIntensity;
+            pointLight.linear = 2.0f / radius;
+            pointLight.quadratic = 1.0f / (radius * radius);
+        }
+
+        ImGui::SameLine();
+
+        if (ImGui::Button("Magic"))
+        {
+            baseDiffuse = glm::vec3(0.2f, 0.6f, 1.0f);
+            baseAmbient = glm::vec3(0.06f, 0.18f, 0.3f);
+            baseSpecular = glm::vec3(0.4f, 0.8f, 1.0f);
+            diffuseIntensity = 1.2f;
+            radius = 25.0f;
+
+            pointLight.diffuse = baseDiffuse * diffuseIntensity;
+            pointLight.ambient = baseAmbient * ambientIntensity;
+            pointLight.specular = baseSpecular * specularIntensity;
+            pointLight.linear = 2.0f / radius;
+            pointLight.quadratic = 1.0f / (radius * radius);
+        }
+
+        ImGui::SameLine();
+
+        if (ImGui::Button("Bright"))
+        {
+            baseDiffuse = glm::vec3(1.0f, 1.0f, 0.9f);
+            baseAmbient = glm::vec3(0.4f, 0.4f, 0.35f);
+            baseSpecular = glm::vec3(1.0f, 1.0f, 0.95f);
+            diffuseIntensity = 2.0f;
+            radius = 30.0f;
+
+            pointLight.diffuse = baseDiffuse * diffuseIntensity;
+            pointLight.ambient = baseAmbient * ambientIntensity;
+            pointLight.specular = baseSpecular * specularIntensity;
+            pointLight.linear = 2.0f / radius;
+            pointLight.quadratic = 1.0f / (radius * radius);
+        }
+
+        ImGui::SameLine();
+
+        if (ImGui::Button("Dim"))
+        {
+            baseDiffuse = glm::vec3(0.8f, 0.8f, 0.8f);
+            baseAmbient = glm::vec3(0.2f, 0.2f, 0.2f);
+            baseSpecular = glm::vec3(0.5f, 0.5f, 0.5f);
+            diffuseIntensity = 0.7f;
+            radius = 10.0f;
+
+            pointLight.diffuse = baseDiffuse * diffuseIntensity;
+            pointLight.ambient = baseAmbient * ambientIntensity;
+            pointLight.specular = baseSpecular * specularIntensity;
+            pointLight.linear = 2.0f / radius;
+            pointLight.quadratic = 1.0f / (radius * radius);
+        }
+
+        // ==================== СБРОС ====================
+        ImGui::Separator();
+
+        if (ImGui::Button("Reset to Default"))
+        {
+            pointLight.position = glm::vec3(0.0f, 1.0f, 0.0f);
+            baseAmbient = glm::vec3(0.2f, 0.2f, 0.2f);
+            baseDiffuse = glm::vec3(1.0f, 0.9f, 0.7f);
+            baseSpecular = glm::vec3(1.0f, 1.0f, 0.9f);
+
+            ambientIntensity = 1.0f;
+            diffuseIntensity = 1.0f;
+            specularIntensity = 1.0f;
+            radius = 20.0f;
+
+            pointLight.ambient = baseAmbient * ambientIntensity;
+            pointLight.diffuse = baseDiffuse * diffuseIntensity;
+            pointLight.specular = baseSpecular * specularIntensity;
+            pointLight.constant = 1.0f;
+            pointLight.linear = 2.0f / radius; // 0.1f
+            pointLight.quadratic = 1.0f / (radius * radius); // 0.0025f
+        }
+
+        ImGui::SameLine();
+
+        if (ImGui::Button("Toggle ON/OFF"))
+        {
+            static bool wasEnabled = true;
+            if (wasEnabled)
+            {
+                // Сохраняем текущие значения
+                static glm::vec3 savedAmbient = pointLight.ambient;
+                static glm::vec3 savedDiffuse = pointLight.diffuse;
+                static glm::vec3 savedSpecular = pointLight.specular;
+
+                pointLight.ambient = glm::vec3(0.0f);
+                pointLight.diffuse = glm::vec3(0.0f);
+                pointLight.specular = glm::vec3(0.0f);
+                wasEnabled = false;
+            }
+            else
+            {
+                // Восстанавливаем значения
+                pointLight.ambient = baseAmbient * ambientIntensity;
+                pointLight.diffuse = baseDiffuse * diffuseIntensity;
+                pointLight.specular = baseSpecular * specularIntensity;
+                wasEnabled = true;
+            }
+        }
+    }
+}
 
 void Game::RenderUI()
 {
@@ -345,6 +564,7 @@ void Game::RenderUI()
     ImGui::SliderFloat("Speed", &camera.MovementSpeed, 10.0f, 520.0f);
     ImGui::SliderFloat("windSpeed", &m_state.windSpeed, 0.0f, 40.0f);
     ImGui::SliderFloat("FOV", &camera.Zoom, 1.0f, 100.0f);
+    ImGui::Checkbox("Z-Prepass", &m_state.useZPrepass);
 
 
     ImGui::Separator();
@@ -364,11 +584,13 @@ void Game::RenderUI()
     }
 
     DirectionalLightEditor(m_state.sunLight);
+    RenderPointLightControls(m_state.tempPlayerLight);
 
     ImGui::End();
+
+    ImGui::Render();
+    ImGui_ImplOpenGL3_RenderDrawData(ImGui::GetDrawData());
 }
-
-
 
 void Game::UpdateCameraMatrices()
 {
@@ -394,69 +616,165 @@ RayCastResult Game::PerformRayCastToBlock() const
 
 void Game::RenderWorld()
 {
-    glm::mat4 model = glm::mat4(1.0f);
-    glm::mat4 view =camera.GetViewMatrix();
-    glm::mat4 projection = glm::perspective
-    (
-        glm::radians(camera.Zoom),
-        static_cast<GLfloat>(m_state.windowWidth) / static_cast<GLfloat>(m_state.windowHeight),
-        0.1f,
-        1500.0f
+    glm::mat4 view = camera.GetViewMatrix();
+    glm::mat4 projection = glm::perspective(glm::radians(camera.Zoom),
+        static_cast<GLfloat>(m_state.windowWidth) /
+        static_cast<GLfloat>(m_state.windowHeight),
+        0.1f, 1500.0f
     );
 
     auto& blocksGraphicalData = world.GetBlocksGraphicalData();
-    
-    for (auto i = 0; i < static_cast<int>(GeometryType::Count); i++)
+
+    auto& solidGeometry = blocksGraphicalData[static_cast<int>(GeometryType::Solid)];
+    solidGeometry.LoadGraphicalData();
+
+    for (auto& bufferItem : solidGeometry)
     {
-        // apply shader variables
-        renderer.defaultShader->Use();
-        renderer.defaultShader->SetUniformMatrix4fv("projection", projection);
-        renderer.defaultShader->SetUniformMatrix4fv("view", view);
-        renderer.defaultShader->SetUniformMatrix4fv("model", model);
-        renderer.defaultShader->SetUniform3f("viewPos", camera.Position);
-        renderer.defaultShader->SetUniform4f("fogColor", 0.52f, 0.8f, 0.96f, 1.0f);
-        renderer.defaultShader->SetUniform1f("fogEnd", static_cast<GLfloat>(m_state.loadingDistance - 1) * 16.0f);
-        renderer.defaultShader->SetUniform1f("time", static_cast<float>(glfwGetTime()));
-        renderer.defaultShader->SetUniform1f("fogStart", static_cast<GLfloat>(m_state.loadingDistance - 3) * 16.0f);
-        renderer.defaultShader->SetUniform1f("time", static_cast<float>(glfwGetTime()));
-        renderer.defaultShader->SetUniform1f("windSpeed", m_state.windSpeed);
-
-        renderer.defaultShader->SetUniform3f("sunLight.direction", m_state.sunLight.direction);
-        renderer.defaultShader->SetUniform3f("sunLight.ambient", m_state.sunLight.ambient);
-        renderer.defaultShader->SetUniform3f("sunLight.diffuse", m_state.sunLight.diffuse);
-        renderer.defaultShader->SetUniform3f("sunLight.specular", m_state.sunLight.specular);
-
-        switch (static_cast<GeometryType>(i))
-        {
-        case GeometryType::Solid:
-        {
-
-            break;
-        }
-        case GeometryType::Transparent:
-        {
-            break;
-        }
-        default:
-        {
-            break;
-        }
-        }
-
-        renderer.SetRenderingParams(i);
-        blocksGraphicalData[i].LoadGraphicalData();
-        for (auto& bufferItem : blocksGraphicalData[i])
-        {
-            auto [min, max] = bufferItem.AABB;
-            if (frustum.isAABBVisible(min, max))
-                renderer.AddToBatch(&bufferItem.mesh);
-        }
-        renderer.RenderMeshes(model, view, projection);
+        auto [min, max] = bufferItem.AABB;
+        if (frustum.isAABBVisible(min, max))
+            renderer.AddToBatch(&bufferItem.mesh);
     }
+
+    if (m_state.useZPrepass)
+    {
+        renderer.SetZPrepassState();
+
+        renderer.zPrepassShader->Use();
+        renderer.zPrepassShader->SetUniformMatrix4fv("view", view);
+        renderer.zPrepassShader->SetUniformMatrix4fv("projection", projection);
+        renderer.zPrepassShader->SetUniformMatrix4fv("model", glm::mat4(1.0f));
+
+        renderer.RenderMeshes();
+
+        renderer.ResetRenderState();
+        glBindFramebuffer(GL_FRAMEBUFFER, 0);
+        renderer.CopyDepthFromZBufferToGBuffer();
+
+        renderer.SetGeometryPassState(true);
+
+        renderer.geometryShader->Use();
+        renderer.geometryShader->SetUniformMatrix4fv("model", glm::mat4(1.0f));
+        renderer.geometryShader->SetUniformMatrix4fv("view", view);
+        renderer.geometryShader->SetUniformMatrix4fv("projection", projection);
+        renderer.geometryShader->SetUniform1i("blocksTexture", 5);
+
+        renderer.RenderMeshes();
+
+        renderer.ResetRenderState();
+        glBindFramebuffer(GL_FRAMEBUFFER, 0);
+    }
+    else
+    {
+        renderer.SetGeometryPassState(false);
+
+        renderer.geometryShader->Use();
+        renderer.geometryShader->SetUniformMatrix4fv("model", glm::mat4(1.0f));
+        renderer.geometryShader->SetUniformMatrix4fv("view", view);
+        renderer.geometryShader->SetUniformMatrix4fv("projection", projection);
+        renderer.geometryShader->SetUniform1i("blocksTexture", 5);
+
+        renderer.RenderMeshes();
+
+        renderer.ResetRenderState();
+        glBindFramebuffer(GL_FRAMEBUFFER, 0);
+    }
+
+    renderer.ClearBarchQueue();
+
+    // lighting pass
+    {
+        glBindFramebuffer(GL_FRAMEBUFFER, 0);
+        glDisable(GL_DEPTH_TEST);
+        glClearColor(0.52f, 0.8f, 0.96f, 1.0f);
+        glClear(GL_COLOR_BUFFER_BIT);
+
+        renderer.lightingShader->Use();
+        renderer.lightingShader->SetUniform3f("viewPos", camera.Position);
+        // Установка uniform переменных для DirectionalLight
+        renderer.lightingShader->SetUniform3f("sunLight.direction",
+            glm::vec3(m_state.sunLight.direction));
+        renderer.lightingShader->SetUniform3f("sunLight.ambient",
+            glm::vec3(m_state.sunLight.ambient));
+        renderer.lightingShader->SetUniform3f("sunLight.diffuse",
+            glm::vec3(m_state.sunLight.diffuse));
+        renderer.lightingShader->SetUniform3f("sunLight.specular",
+            glm::vec3(m_state.sunLight.specular));
+
+        // Установка uniform переменных для PointLight
+        renderer.lightingShader->SetUniform3f("tempPlayerLight.position",
+            glm::vec3(camera.Position));
+        renderer.lightingShader->SetUniform3f("tempPlayerLight.ambient",
+            glm::vec3(m_state.tempPlayerLight.ambient));
+        renderer.lightingShader->SetUniform3f("tempPlayerLight.diffuse",
+            glm::vec3(m_state.tempPlayerLight.diffuse));
+        renderer.lightingShader->SetUniform3f("tempPlayerLight.specular",
+            glm::vec3(m_state.tempPlayerLight.specular));
+        renderer.lightingShader->SetUniform1f("tempPlayerLight.constant",
+            m_state.tempPlayerLight.constant);
+        renderer.lightingShader->SetUniform1f("tempPlayerLight.linear",
+            m_state.tempPlayerLight.linear);
+        renderer.lightingShader->SetUniform1f("tempPlayerLight.quadratic",
+            m_state.tempPlayerLight.quadratic);
+
+        renderer.SetupLightingPassTextures();
+        renderer.RenderQuad();
+
+        glEnable(GL_DEPTH_TEST);
+    }
+
+    auto& transparentGeometry = blocksGraphicalData[static_cast<int>(GeometryType::Transparent)];
+    transparentGeometry.LoadGraphicalData();
+
+    for (auto& bufferItem : transparentGeometry)
+    {
+        auto [min, max] = bufferItem.AABB;
+        if (frustum.isAABBVisible(min, max))
+            renderer.AddToBatch(&bufferItem.mesh);
+    }
+
+    renderer.CopyDepthFromGBufferToQuad();
+    renderer.defaultShader->Use();
+    renderer.defaultShader->SetUniformMatrix4fv("model", glm::mat4(1.0f));
+    renderer.defaultShader->SetUniformMatrix4fv("view", view);
+    renderer.defaultShader->SetUniformMatrix4fv("projection", projection);
+    renderer.defaultShader->SetUniform1i("blocksTexture", 5);
+    renderer.defaultShader->SetUniform1i("useWindFX", 1);
+    renderer.defaultShader->SetUniform1f("time", static_cast<float>(glfwGetTime()));
+    renderer.defaultShader->SetUniform1f("windSpeed", m_state.windSpeed);
+    renderer.defaultShader->SetUniform3f("viewPos", camera.Position);
+
+    renderer.defaultShader->SetUniform3f("sunLight.direction",
+        glm::vec3(m_state.sunLight.direction));
+    renderer.defaultShader->SetUniform3f("sunLight.ambient",
+        glm::vec3(m_state.sunLight.ambient));
+    renderer.defaultShader->SetUniform3f("sunLight.diffuse",
+        glm::vec3(m_state.sunLight.diffuse));
+    renderer.defaultShader->SetUniform3f("sunLight.specular",
+        glm::vec3(m_state.sunLight.specular));
+
+    // Установка uniform переменных для PointLight
+    renderer.defaultShader->SetUniform3f("tempPlayerLight.position",
+        glm::vec3(camera.Position));
+    renderer.defaultShader->SetUniform3f("tempPlayerLight.ambient",
+        glm::vec3(m_state.tempPlayerLight.ambient));
+    renderer.defaultShader->SetUniform3f("tempPlayerLight.diffuse",
+        glm::vec3(m_state.tempPlayerLight.diffuse));
+    renderer.defaultShader->SetUniform3f("tempPlayerLight.specular",
+        glm::vec3(m_state.tempPlayerLight.specular));
+    renderer.defaultShader->SetUniform1f("tempPlayerLight.constant",
+        m_state.tempPlayerLight.constant);
+    renderer.defaultShader->SetUniform1f("tempPlayerLight.linear",
+        m_state.tempPlayerLight.linear);
+    renderer.defaultShader->SetUniform1f("tempPlayerLight.quadratic",
+        m_state.tempPlayerLight.quadratic);
+
+    renderer.ActivateTexture();
+    renderer.RenderMeshes();
+
+    renderer.ClearBarchQueue();
 
     m_state.lastRCR = PerformRayCastToBlock();
     RenderHighlightCube(m_state.lastRCR);
-
 }
 
 void Game::RenderLine(const glm::vec3& start, const glm::vec3& end, const glm::vec4& color, float thickness) const
@@ -508,48 +826,87 @@ void Game::RenderHighlightCube(const RayCastResult& rcr) const
 {
     if (!rcr.hit) return;
 
-    static GLuint VAO = 0, VBO = 0;
-    static glm::vec3 vertices[] =
-    {
-        // Передняя грань (CW)
-        {-0.5f, -0.5f, -0.5f}, {0.5f, 0.5f, -0.5f}, {0.5f, -0.5f, -0.5f},
-        {0.5f, 0.5f, -0.5f}, {-0.5f, -0.5f, -0.5f}, {-0.5f, 0.5f, -0.5f},
+    // Предзагруженные данные для всех 6 граней
+    static bool initialized = false;
+    static GLuint VAOs[6] = { 0 };
+    static GLuint VBOs[6] = { 0 };
 
-        // Задняя грань (CW)
-        {-0.5f, -0.5f, 0.5f}, {0.5f, -0.5f, 0.5f}, {0.5f, 0.5f, 0.5f},
-        {0.5f, 0.5f, 0.5f}, {-0.5f, 0.5f, 0.5f}, {-0.5f, -0.5f, 0.5f},
-
-        // Левая грань (CW)
-        {-0.5f, -0.5f, -0.5f}, {-0.5f, 0.5f, 0.5f}, {-0.5f, 0.5f, -0.5f},
-        {-0.5f, 0.5f, 0.5f}, {-0.5f, -0.5f, -0.5f}, {-0.5f, -0.5f, 0.5f},
-
-        // Правая грань (CW)
-        {0.5f, -0.5f, -0.5f}, {0.5f, 0.5f, -0.5f}, {0.5f, 0.5f, 0.5f},
-        {0.5f, 0.5f, 0.5f}, {0.5f, -0.5f, 0.5f}, {0.5f, -0.5f, -0.5f},
-
-        // Нижняя грань (CW)
-        {-0.5f, -0.5f, -0.5f}, {0.5f, -0.5f, 0.5f}, {-0.5f, -0.5f, 0.5f},
-        {0.5f, -0.5f, 0.5f}, {-0.5f, -0.5f, -0.5f}, {0.5f, -0.5f, -0.5f},
-
-        // Верхняя грань (CW)
-        {-0.5f, 0.5f, -0.5f}, {-0.5f, 0.5f, 0.5f}, {0.5f, 0.5f, 0.5f},
-        {0.5f, 0.5f, 0.5f}, {0.5f, 0.5f, -0.5f}, {-0.5f, 0.5f, -0.5f}
+    // Вершины для каждой грани (по 6 вершин на грань = 2 треугольника)
+    static const glm::vec3 faceVertices[6][6] = {
+        // Передняя грань (Z-)
+        {
+            {-0.5f, -0.5f, -0.5f}, {0.5f, 0.5f, -0.5f}, {0.5f, -0.5f, -0.5f},
+            {0.5f, 0.5f, -0.5f}, {-0.5f, -0.5f, -0.5f}, {-0.5f, 0.5f, -0.5f}
+        },
+        // Задняя грань (Z+)
+        {
+            {-0.5f, -0.5f, 0.5f}, {0.5f, -0.5f, 0.5f}, {0.5f, 0.5f, 0.5f},
+            {0.5f, 0.5f, 0.5f}, {-0.5f, 0.5f, 0.5f}, {-0.5f, -0.5f, 0.5f}
+        },
+        // Левая грань (X-)
+        {
+            {-0.5f, -0.5f, -0.5f}, {-0.5f, 0.5f, 0.5f}, {-0.5f, 0.5f, -0.5f},
+            {-0.5f, 0.5f, 0.5f}, {-0.5f, -0.5f, -0.5f}, {-0.5f, -0.5f, 0.5f}
+        },
+        // Правая грань (X+)
+        {
+            {0.5f, -0.5f, -0.5f}, {0.5f, 0.5f, -0.5f}, {0.5f, 0.5f, 0.5f},
+            {0.5f, 0.5f, 0.5f}, {0.5f, -0.5f, 0.5f}, {0.5f, -0.5f, -0.5f}
+        },
+        // Нижняя грань (Y-)
+        {
+            {-0.5f, -0.5f, -0.5f}, {0.5f, -0.5f, 0.5f}, {-0.5f, -0.5f, 0.5f},
+            {0.5f, -0.5f, 0.5f}, {-0.5f, -0.5f, -0.5f}, {0.5f, -0.5f, -0.5f}
+        },
+        // Верхняя грань (Y+)
+        {
+            {-0.5f, 0.5f, -0.5f}, {-0.5f, 0.5f, 0.5f}, {0.5f, 0.5f, 0.5f},
+            {0.5f, 0.5f, 0.5f}, {0.5f, 0.5f, -0.5f}, {-0.5f, 0.5f, -0.5f}
+        }
     };
 
-    if (VAO == 0)
+    // Индексы нормалей
+    static const glm::vec3 normals[6] = {
+        glm::vec3(0.0f, 0.0f, -1.0f),  // 0: Передняя
+        glm::vec3(0.0f, 0.0f, 1.0f),   // 1: Задняя
+        glm::vec3(-1.0f, 0.0f, 0.0f),  // 2: Левая
+        glm::vec3(1.0f, 0.0f, 0.0f),   // 3: Правая
+        glm::vec3(0.0f, -1.0f, 0.0f),  // 4: Нижняя
+        glm::vec3(0.0f, 1.0f, 0.0f)    // 5: Верхняя
+    };
+
+    // Инициализация один раз
+    if (!initialized)
     {
-        glGenVertexArrays(1, &VAO);
-        glGenBuffers(1, &VBO);
+        for (int i = 0; i < 6; i++)
+        {
+            glGenVertexArrays(1, &VAOs[i]);
+            glGenBuffers(1, &VBOs[i]);
 
-        glBindVertexArray(VAO);
-        glBindBuffer(GL_ARRAY_BUFFER, VBO);
-        glBufferData(GL_ARRAY_BUFFER, sizeof(vertices), vertices, GL_STATIC_DRAW);
+            glBindVertexArray(VAOs[i]);
+            glBindBuffer(GL_ARRAY_BUFFER, VBOs[i]);
+            glBufferData(GL_ARRAY_BUFFER, sizeof(faceVertices[i]), faceVertices[i], GL_STATIC_DRAW);
 
-        glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 3 * sizeof(float), (void*)0);
-        glEnableVertexAttribArray(0);
+            glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 3 * sizeof(float), (void*)0);
+            glEnableVertexAttribArray(0);
 
-        glBindVertexArray(0);
+            glBindVertexArray(0);
+        }
+        initialized = true;
     }
+
+    // Находим индекс грани по нормали
+    int faceIndex = -1;
+    for (int i = 0; i < 6; i++)
+    {
+        if (glm::all(glm::epsilonEqual(rcr.normal, normals[i], 0.001f)))
+        {
+            faceIndex = i;
+            break;
+        }
+    }
+
+    if (faceIndex == -1) return; // Неизвестная нормаль
 
     glm::mat4 projection = glm::perspective(
         glm::radians(camera.Zoom),
@@ -559,18 +916,31 @@ void Game::RenderHighlightCube(const RayCastResult& rcr) const
     );
     glm::mat4 view = camera.GetViewMatrix();
 
-    glm::mat4 model = glm::translate(glm::mat4(1.0f), glm::vec3(rcr.blockPos));
-    model = glm::scale(model, glm::vec3(1.02f));
+    // Смещаем грань немного наружу (0.01f от блока)
+    glm::vec3 offset = rcr.normal * 0.01f;
+    glm::mat4 model = glm::translate(glm::mat4(1.0f), glm::vec3(rcr.blockPos) + offset);
 
     renderer.hilightShader->Use();
     renderer.hilightShader->SetUniformMatrix4fv("projection", projection);
     renderer.hilightShader->SetUniformMatrix4fv("view", view);
     renderer.hilightShader->SetUniformMatrix4fv("model", model);
+
+
     renderer.hilightShader->SetUniform4f("color", glm::vec4(1.0f, 1.0f, 1.0f, 0.2f));
 
-    glBindVertexArray(VAO);
-    glDrawArrays(GL_TRIANGLES, 0, 36);
+    // Настройки рендеринга
+    glEnable(GL_BLEND);
+    glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+
+    glDisable(GL_DEPTH_TEST);
+
+    // Рисуем выбранную грань
+    glBindVertexArray(VAOs[faceIndex]);
+    glDrawArrays(GL_TRIANGLES, 0, 6);
     glBindVertexArray(0);
+
+    glEnable(GL_DEPTH_TEST);
+    glDisable(GL_BLEND);
 }
 
 void Game::RenderCrosshair() const
@@ -667,8 +1037,6 @@ void Game::ProcessInput()
             }
         }
     }
-
-    
 
     InputManager::Update();
 }

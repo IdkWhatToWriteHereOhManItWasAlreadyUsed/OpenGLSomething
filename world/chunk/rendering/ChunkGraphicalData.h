@@ -20,7 +20,6 @@ struct MeshData
 enum class GeometryType: std::size_t
 {
     Solid,
-    AffectedByWind, 
     Transparent, 
     //Liquid, 
     //

@@ -1,4 +1,6 @@
+
 #include "core/Game.h"
+#include <clocale>
 
 /*
 std::vector<Vertex> cubeVertices =
@@ -58,11 +60,11 @@ std::vector<GLuint> cubeIndices =
 };
 */
 
-#define анфе_век
+#define BOJE_CHEL
 
 int main()
 {
-    //setlocale(LC_ALL, "rus");
+    setlocale(LC_ALL, "rus");
     Game game;
     if (game.Initialise(1500, 1200))
         game.Run();

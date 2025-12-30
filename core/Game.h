@@ -23,13 +23,22 @@ struct GlobalState
     GLfloat lastFrame = 0.0f;
 
     // World
-    int loadingDistance = 9;
+    int loadingDistance = 4;
 
     // Rendering
     bool useZPrepass = false;
 
     // Lighting
     DirectionalLight sunLight;
+    PointLight tempPlayerLight = PointLight{
+        glm::vec3(0.0f, 0.0f, 0.0f),  
+        glm::vec3(0.2f, 0.2f, 0.2f), 
+        glm::vec3(1.0f, 0.9f, 0.7f), 
+        glm::vec3(1.0f, 1.0f, 0.9f),  
+        1.0f,                         
+        0.09f,                     
+        0.032f                  
+    };
 
     // ExtraFX
     float windSpeed = 0.0f;

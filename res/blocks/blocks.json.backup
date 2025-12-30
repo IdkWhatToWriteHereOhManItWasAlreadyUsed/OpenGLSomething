@@ -478,44 +478,6 @@
       "is_solid": false
     },
     {
-      "block_name": "oak_slab",
-      "geometry_type": "half_block",
-      "faces": [
-        {
-          "face_name": "back_face",
-          "texture_x": 4,
-          "texture_z": 0
-        },
-        {
-          "face_name": "front_face",
-          "texture_x": 4,
-          "texture_z": 0
-        },
-        {
-          "face_name": "top_face",
-          "texture_x": 4,
-          "texture_z": 0
-        },
-        {
-          "face_name": "bottom_face",
-          "texture_x": 0,
-          "texture_z": 0
-        },
-        {
-          "face_name": "left_face",
-          "texture_x": 4,
-          "texture_z": 0
-        },
-        {
-          "face_name": "right_face",
-          "texture_x": 4,
-          "texture_z": 0
-        }
-      ],
-      "is_transparent": false,
-      "is_solid": false
-    },
-    {
       "block_name": "iron_block",
       "geometry_type": "cube",
       "faces": [
@@ -586,6 +548,158 @@
           "face_name": "right_face",
           "texture_x": 8,
           "texture_z": 0
+        }
+      ],
+      "is_transparent": false,
+      "is_solid": false
+    },
+    {
+      "block_name": "coal_ore",
+      "geometry_type": "cube",
+      "faces": [
+        {
+          "face_name": "back_face",
+          "texture_x": 2,
+          "texture_z": 2
+        },
+        {
+          "face_name": "front_face",
+          "texture_x": 2,
+          "texture_z": 2
+        },
+        {
+          "face_name": "top_face",
+          "texture_x": 2,
+          "texture_z": 2
+        },
+        {
+          "face_name": "bottom_face",
+          "texture_x": 2,
+          "texture_z": 2
+        },
+        {
+          "face_name": "left_face",
+          "texture_x": 2,
+          "texture_z": 2
+        },
+        {
+          "face_name": "right_face",
+          "texture_x": 2,
+          "texture_z": 2
+        }
+      ],
+      "is_transparent": false,
+      "is_solid": false
+    },
+    {
+      "block_name": "iron_ore",
+      "geometry_type": "cube",
+      "faces": [
+        {
+          "face_name": "back_face",
+          "texture_x": 1,
+          "texture_z": 2
+        },
+        {
+          "face_name": "front_face",
+          "texture_x": 0,
+          "texture_z": 0
+        },
+        {
+          "face_name": "top_face",
+          "texture_x": 1,
+          "texture_z": 2
+        },
+        {
+          "face_name": "bottom_face",
+          "texture_x": 1,
+          "texture_z": 2
+        },
+        {
+          "face_name": "left_face",
+          "texture_x": 1,
+          "texture_z": 2
+        },
+        {
+          "face_name": "right_face",
+          "texture_x": 1,
+          "texture_z": 2
+        }
+      ],
+      "is_transparent": false,
+      "is_solid": false
+    },
+    {
+      "block_name": "gold_ore",
+      "geometry_type": "cube",
+      "faces": [
+        {
+          "face_name": "back_face",
+          "texture_x": 0,
+          "texture_z": 2
+        },
+        {
+          "face_name": "front_face",
+          "texture_x": 0,
+          "texture_z": 2
+        },
+        {
+          "face_name": "top_face",
+          "texture_x": 0,
+          "texture_z": 2
+        },
+        {
+          "face_name": "bottom_face",
+          "texture_x": 0,
+          "texture_z": 2
+        },
+        {
+          "face_name": "left_face",
+          "texture_x": 0,
+          "texture_z": 2
+        },
+        {
+          "face_name": "right_face",
+          "texture_x": 0,
+          "texture_z": 2
+        }
+      ],
+      "is_transparent": false,
+      "is_solid": false
+    },
+    {
+      "block_name": "diamond_ore",
+      "geometry_type": "cube",
+      "faces": [
+        {
+          "face_name": "back_face",
+          "texture_x": 2,
+          "texture_z": 3
+        },
+        {
+          "face_name": "front_face",
+          "texture_x": 2,
+          "texture_z": 3
+        },
+        {
+          "face_name": "top_face",
+          "texture_x": 2,
+          "texture_z": 3
+        },
+        {
+          "face_name": "bottom_face",
+          "texture_x": 2,
+          "texture_z": 3
+        },
+        {
+          "face_name": "left_face",
+          "texture_x": 2,
+          "texture_z": 3
+        },
+        {
+          "face_name": "right_face",
+          "texture_x": 2,
+          "texture_z": 3
         }
       ],
       "is_transparent": false,

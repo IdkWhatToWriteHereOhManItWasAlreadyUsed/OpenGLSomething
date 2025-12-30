@@ -36,6 +36,12 @@
     <None Include="res\shaders\hilight.vs.glsl" />
     <None Include="res\shaders\hilight.frag.glsl" />
     <None Include="res\shaders\windFX.glsl" />
+    <None Include="res\shaders\zPrepass.vs.glsl" />
+    <None Include="res\shaders\zPrepass.frag.glsl" />
+    <None Include="res\shaders\gPass.vs.glsl" />
+    <None Include="res\shaders\gPass.frag.glsl" />
+    <None Include="res\shaders\lightPass.vs.glsl" />
+    <None Include="res\shaders\lightPass.frag.glsl" />
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="Main.cpp">

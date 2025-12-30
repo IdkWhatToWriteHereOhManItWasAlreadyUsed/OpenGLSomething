@@ -1,5 +1,6 @@
 #include "Mesh.h"
 #include "ArrayObject.h"
+#include <vector>
 
 Mesh::Mesh()
 {
