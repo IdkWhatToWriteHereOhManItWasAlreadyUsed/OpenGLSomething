@@ -1,5 +1,4 @@
-#include "Renderer.h"
-#include <soil.h>
+﻿#include "Renderer.h"
 #include <iostream>
 #include <ostream>
 #include <GL/glew.h>
@@ -10,6 +9,8 @@
 #include <memory>
 #include <algorithm>
 #include <GLFW/glfw3.h>
+#define STB_IMAGE_IMPLEMENTATION
+#include <libs/stb_image.h>
 
 Renderer::Renderer()
 {
@@ -71,52 +72,39 @@ void Renderer::Initialise(int width, int height)
 
 void Renderer::InitTexture()
 {
-    GLuint textureID;
     int width, height, channels;
 
-    unsigned char* image = SOIL_load_image("res/textures/blocks.png", &width,
-        &height, &channels, SOIL_LOAD_RGBA);
+    unsigned char* image = stbi_load("res/textures/blocks.png", &width, &height, &channels, STBI_rgb_alpha);
 
     if (image == nullptr) {
         std::cerr << "Failed to load texture: " << "res/textures/blocks.png" << std::endl;
-        std::cerr << "SOIL error: " << SOIL_last_result() << std::endl;
+        std::cerr << "STBI error: " << stbi_failure_reason() << std::endl;
         return;
     }
 
     std::cout << "Loaded texture: " << "res/textures/blocks.png"
         << " (" << width << "x" << height << ", " << channels << " channels)" << std::endl;
 
+    GLuint textureID;
     glGenTextures(1, &textureID);
     glBindTexture(GL_TEXTURE_2D, textureID);
-
-    GLenum format;
-    if (channels == 1)
-        format = GL_RED;
-    else if (channels == 3)
-        format = GL_RGB;
-    else if (channels == 4)
-        format = GL_RGBA;
-    else {
-        std::cerr << "Unsupported number of channels: " << channels << std::endl;
-        SOIL_free_image_data(image);
-        return;
-    }
 
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_REPEAT);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_REPEAT);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR_MIPMAP_LINEAR);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
 
-    if (channels == 4)
-    {
+    // Если каналов 4 (RGBA), можешь установить CLAMP_TO_EDGE
+    if (channels == 4) {
         glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
         glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
     }
 
-    glTexImage2D(GL_TEXTURE_2D, 0, format, width, height, 0, format, GL_UNSIGNED_BYTE, image);
+    // Мы просим stbi_load загрузить в RGBA, так что format = GL_RGBA
+    glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, width, height, 0, GL_RGBA, GL_UNSIGNED_BYTE, image);
     glGenerateMipmap(GL_TEXTURE_2D);
 
-    SOIL_free_image_data(image);
+    stbi_image_free(image);
     glBindTexture(GL_TEXTURE_2D, 0);
 
     m_blocksTextureAtlas = textureID;

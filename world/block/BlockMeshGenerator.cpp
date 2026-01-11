@@ -1,11 +1,11 @@
-/*
+п»ї/*
 
     0   1
     3   2    
 
 
-    надо так стремиться каждую грань везд
-    порядок     // 0 3 1   1 3 2
+    РЅР°РґРѕ С‚Р°Рє СЃС‚СЂРµРјРёС‚СЊСЃСЏ РєР°Р¶РґСѓСЋ РіСЂР°РЅСЊ РІРµР·Рґ
+    РїРѕСЂСЏРґРѕРє     // 0 3 1   1 3 2
     // 0 3 1   1 3 2
     cubeVertices =
     {
@@ -131,7 +131,7 @@ std::pair<std::vector<Vertex>, std::vector<GLuint>> BlockMeshGenerator::GetBlock
     {
         //auto& facesThatCanBeCulled = geometry->can_cull_faces;
         // 
-        // TODO: fix this архитектурный просчёт
+        // TODO: fix this Р°СЂС…РёС‚РµРєС‚СѓСЂРЅС‹Р№ РїСЂРѕСЃС‡С‘С‚
         std::array<bool, 6> shouldCullFace{ false };
 
         shouldCullFace[1] = front ? !front->blockInfo->is_transparent : false;
@@ -148,8 +148,8 @@ std::pair<std::vector<Vertex>, std::vector<GLuint>> BlockMeshGenerator::GetBlock
 
        // auto& geometryGraphicalData = m_cachedGeometryMeshes[geometry->geometry_type];
 
-        // работает, но насрано и не оч производительно
-        // надо потом когдато переделать
+        // СЂР°Р±РѕС‚Р°РµС‚, РЅРѕ РЅР°СЃСЂР°РЅРѕ Рё РЅРµ РѕС‡ РїСЂРѕРёР·РІРѕРґРёС‚РµР»СЊРЅРѕ
+        // РЅР°РґРѕ РїРѕС‚РѕРј РєРѕРіРґР°С‚Рѕ РїРµСЂРµРґРµР»Р°С‚СЊ
         auto lastIndexOffset = 0;
         for (int i = 0; i < 6; i++)
         {
@@ -198,8 +198,8 @@ bool BlockMeshGenerator::isInitialized = false;*/
     3   2
 
 
-    надо так стремиться каждую грань везд
-    порядок     // 0 3 1   1 3 2
+    РЅР°РґРѕ С‚Р°Рє СЃС‚СЂРµРјРёС‚СЊСЃСЏ РєР°Р¶РґСѓСЋ РіСЂР°РЅСЊ РІРµР·Рґ
+    РїРѕСЂСЏРґРѕРє     // 0 3 1   1 3 2
 */
 /*
 void Initialize()

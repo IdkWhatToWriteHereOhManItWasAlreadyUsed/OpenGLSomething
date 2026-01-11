@@ -1,8 +1,9 @@
-#include "BlocksGraphicalDataBuffer.h"
+﻿#include "BlocksGraphicalDataBuffer.h"
 #include <world/chunk/rendering/ChunkGraphicalData.h>
 #include <iostream>
 #include <utility>
 #include <vector>
+#include <mutex>
 
 BlocksGraphicalDataBuffer::BlocksGraphicalDataBuffer()
 {
@@ -12,6 +13,11 @@ BlocksGraphicalDataBuffer::BlocksGraphicalDataBuffer()
     m_pending_ids.reserve(1000);
 
     m_graphicalData.resize(3000);
+
+    // тут так и должна быть 1
+    // без нее самый первый чанк почему-то не удаляется
+    // я не помню в чём заключается прикол
+    // когда-то это обязательно будет починено
     for (int i = 2999; i >= 1; --i)
         m_indicesToAdd.push(i);
     m_maxIndexToAdd = 3000;
@@ -63,7 +69,6 @@ void BlocksGraphicalDataBuffer::Clear()
 std::vector<GraphicalBufferItem>& BlocksGraphicalDataBuffer::LoadGraphicalData()
 {
     std::lock_guard<std::mutex> lock(m_mutex);
-
     while (!m_indicesToDelete.empty())
     {
         GLuint id = m_indicesToDelete.top();
@@ -85,7 +90,7 @@ std::vector<GraphicalBufferItem>& BlocksGraphicalDataBuffer::LoadGraphicalData()
         m_graphicalData[id].mesh.Create();
         m_graphicalData[id].mesh.SetData(pending.vertexData.first, pending.vertexData.second);
         m_graphicalData[id].mesh.SetupMesh();
-        m_graphicalData[id].AABB = pending.aabb;
+        m_graphicalData[id].aabb = pending.aabb;
         m_graphicalData[id].isDeleted = false;
     }
 

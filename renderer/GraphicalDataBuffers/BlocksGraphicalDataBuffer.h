@@ -1,4 +1,4 @@
-#pragma once
+﻿#pragma once
 
 #include <utility>
 #include <mutex>
@@ -6,18 +6,20 @@
 #include <stack>
 #include <vector>
 #include <world/chunk/rendering/ChunkGraphicalData.h>
-#include "robin_hood.h"
+#include <libs/robin_hood.h>
+#include <GL/glew.h>
 
 using VertexDataPair = std::pair<std::vector<Vertex>, std::vector<GLuint>>;
 
 struct GraphicalBufferItem
 {
     Mesh mesh;
-    AABB AABB;
-    bool isDeleted;
+    AABB aabb {};
+    bool isDeleted = true;
 };
 
-struct PendingWriteData {
+struct PendingWriteData 
+{
     VertexDataPair vertexData;
     AABB aabb;
     GLuint id;

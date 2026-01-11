@@ -1,4 +1,4 @@
-#pragma once
+﻿#pragma once
 
 #include <memory>
 #include <functional>
@@ -12,13 +12,15 @@
 #include <array>
 #include "chunk/rendering/ChunkGraphicalData.h"
 #include <mutex>
-#include "robin_hood.h"
+#include <libs/robin_hood.h>
 
 struct RayCastResult;
 class RayCaster;
 
-struct PairHash {
-    size_t operator()(const std::pair<int, int>& p) const noexcept {
+struct PairHash 
+{
+    size_t operator()(const std::pair<int, int>& p) const noexcept 
+    {
         return robin_hood::hash_int(p.first) ^ (robin_hood::hash_int(p.second) << 1);
     }
 };
@@ -34,7 +36,8 @@ inline std::pair<int, int> WorldToChunkCoords(float worldX, float worldZ) {
     };
 }
 
-class World {
+class World 
+{
 private:
     robin_hood::unordered_flat_map<std::pair<int, int>, std::unique_ptr<ChunkInstance>, PairHash> m_loadedChunks;
 

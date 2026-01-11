@@ -1,4 +1,4 @@
-#pragma once
+﻿#pragma once
 
 #include <memory>
 #include <vector>
@@ -30,7 +30,7 @@ public:
     void SetMeshID(int index, GLuint id) { m_graphicalData.allBlockTypesMeshData[index].IDinBuffer = id; }
 
     ChunkGraphicalData& GetGraphicalData();
-    AABB getAABB() const { return m_graphicalData.AABB; }
+    AABB getAABB() const { return m_graphicalData.aabb; }
 
     bool IsMeshValid() const { return m_isMeshDataValid; }
     void InvalidateMeshData() { m_isMeshDataValid = false; }
