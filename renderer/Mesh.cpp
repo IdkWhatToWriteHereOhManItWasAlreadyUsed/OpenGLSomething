@@ -1,4 +1,6 @@
-#include "Mesh.h"
+﻿#include "Mesh.h"
+#include "ArrayObject.h"
+#include <vector>
 
 Mesh::Mesh()
 {
@@ -36,7 +38,8 @@ void Mesh::SetupMesh()
     m_EBO.SetData(m_indices, GL_DYNAMIC_DRAW);
 
     m_VAO.AttribPointer(0, 3, AttribType::Float, sizeof(Vertex), offsetof(Vertex, Position));
-    m_VAO.AttribPointer(1, 2, AttribType::Float, sizeof(Vertex), offsetof(Vertex, TexCoords));
+    m_VAO.AttribPointer(1, 3, AttribType::Float, sizeof(Vertex), offsetof(Vertex, Normal));
+    m_VAO.AttribPointer(2, 2, AttribType::Float, sizeof(Vertex), offsetof(Vertex, TexCoords));
     m_VAO.Deactivate();
 }
 

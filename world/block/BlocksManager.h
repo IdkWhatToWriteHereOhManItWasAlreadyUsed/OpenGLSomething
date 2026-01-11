@@ -1,4 +1,4 @@
-#pragma once
+﻿#pragma once
 
 #include <vector>
 #include <string>
@@ -6,7 +6,7 @@
 #include <memory>
 #include <fstream>
 #include "renderer/Mesh.h"
-#include <nlohmann/json.hpp>
+#include <libs/nlohmann/json.hpp>
 #include "Block.h"
 
 class BlocksManager

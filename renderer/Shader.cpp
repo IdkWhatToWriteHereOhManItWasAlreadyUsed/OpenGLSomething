@@ -1,163 +1,100 @@
-#include "Shader.h"
+﻿#include "Shader.h"
 #include <fstream>
-#include <sstream>
 #include <iostream>
+#include <sstream>
 
-Shader::Shader(const GLchar* vertexPath, const GLchar* fragmentPath, const GLchar* geometryPath)
+std::string Shader::ReadFileFast(const char* filePath) {
+    std::ifstream file(filePath, std::ios::binary | std::ios::ate);
+    if (!file.is_open()) {
+        std::cerr << "ERROR::SHADER: Failed to open file: " << filePath << std::endl;
+        return "";
+    }
+
+    std::streamsize size = file.tellg();
+    file.seekg(0, std::ios::beg);
+
+    std::string buffer;
+    buffer.resize(static_cast<size_t>(size));
+    file.read(&buffer[0], size);
+
+    return buffer;
+}
+
+Shader::Shader(const char* vertexPath, const char* fragmentPath, const char* geometryPath)
+    : Program(0)
 {
-    std::string vertexCode;
-    std::string fragmentCode;
-    std::string geometryCode;
-    std::ifstream vShaderFile;
-    std::ifstream fShaderFile;
-    std::ifstream gShaderFile;
+    uniformCache.reserve(32);
 
-    vShaderFile.exceptions(std::ifstream::failbit | std::ifstream::badbit);
-    fShaderFile.exceptions(std::ifstream::failbit | std::ifstream::badbit);
-    gShaderFile.exceptions(std::ifstream::failbit | std::ifstream::badbit);
+    std::string vertexCode = ReadFileFast(vertexPath);
+    std::string fragmentCode = ReadFileFast(fragmentPath);
 
-    try
-    {
-        vShaderFile.open(vertexPath, std::ios::in);
-        fShaderFile.open(fragmentPath, std::ios::in);
-        std::stringstream vShaderStream, fShaderStream;
-        vShaderStream << vShaderFile.rdbuf();
-        fShaderStream << fShaderFile.rdbuf();
-        vShaderFile.close();
-        fShaderFile.close();
-        vertexCode = vShaderStream.str();
-        fragmentCode = fShaderStream.str();
-
-        if (geometryPath != nullptr)
-        {
-            gShaderFile.open(geometryPath);
-            std::stringstream gShaderStream;
-            gShaderStream << gShaderFile.rdbuf();
-            gShaderFile.close();
-            geometryCode = gShaderStream.str();
-        }
-    }
-    catch (std::ifstream::failure e)
-    {
-        std::cout << "ERROR::SHADER::FILE_NOT_SUCCESFULLY_READ" << std::endl;
+    if (vertexCode.empty() || fragmentCode.empty()) {
+        std::cerr << "ERROR::SHADER: Failed to load shader files" << std::endl;
+        return;
     }
 
-    const GLchar* vShaderCode = vertexCode.c_str();
-    const GLchar* fShaderCode = fragmentCode.c_str();
-    GLuint vertex, fragment;
+    const char* vShaderCode = vertexCode.c_str();
+    const char* fShaderCode = fragmentCode.c_str();
 
-    vertex = glCreateShader(GL_VERTEX_SHADER);
-    glShaderSource(vertex, 1, &vShaderCode, NULL);
+    GLuint vertex = glCreateShader(GL_VERTEX_SHADER);
+    glShaderSource(vertex, 1, &vShaderCode, nullptr);
     glCompileShader(vertex);
-    checkCompileErrors(vertex, "VERTEX");
+    CheckCompileErrors(vertex, "VERTEX");
 
-    fragment = glCreateShader(GL_FRAGMENT_SHADER);
-    glShaderSource(fragment, 1, &fShaderCode, NULL);
+    GLuint fragment = glCreateShader(GL_FRAGMENT_SHADER);
+    glShaderSource(fragment, 1, &fShaderCode, nullptr);
     glCompileShader(fragment);
-    checkCompileErrors(fragment, "FRAGMENT");
+    CheckCompileErrors(fragment, "FRAGMENT");
 
-    GLuint geometry;
-    if (geometryPath != nullptr)
-    {
-        const GLchar* gShaderCode = geometryCode.c_str();
+    GLuint geometry = 0;
+    if (geometryPath != nullptr) {
+        std::string geometryCode = ReadFileFast(geometryPath);
+        const char* gShaderCode = geometryCode.c_str();
+
         geometry = glCreateShader(GL_GEOMETRY_SHADER);
-        glShaderSource(geometry, 1, &gShaderCode, NULL);
+        glShaderSource(geometry, 1, &gShaderCode, nullptr);
         glCompileShader(geometry);
-        checkCompileErrors(geometry, "GEOMETRY");
+        CheckCompileErrors(geometry, "GEOMETRY");
     }
 
-    this->Program = glCreateProgram();
-    glAttachShader(this->Program, vertex);
-    glAttachShader(this->Program, fragment);
-    if (geometryPath != nullptr)
-        glAttachShader(this->Program, geometry);
-    glLinkProgram(this->Program);
-    checkCompileErrors(this->Program, "PROGRAM");
+    Program = glCreateProgram();
+    glAttachShader(Program, vertex);
+    glAttachShader(Program, fragment);
+    if (geometry != 0) {
+        glAttachShader(Program, geometry);
+    }
+
+    glLinkProgram(Program);
+    CheckLinkErrors(Program);
 
     glDeleteShader(vertex);
     glDeleteShader(fragment);
-    if (geometryPath != nullptr)
+    if (geometry != 0) {
         glDeleteShader(geometry);
+    }
+
 }
 
-void Shader::Use() const
-{
-    glUseProgram(this->Program);
-}
-
-GLint Shader::GetUniformLocation(const std::string& name)
-{
-    if (uniformLocations.find(name) != uniformLocations.end())
-        return uniformLocations[name];
-
-    GLint location = glGetUniformLocation(Program, name.c_str());
-    if (location == -1)
-        std::cerr << "Warning: Uniform '" << name << "' not found in shader!" << std::endl;
-
-    uniformLocations[name] = location;
-    return location;
-}
-
-void Shader::SetUniform1i(const std::string& name, int value)
-{
-    glUniform1i(GetUniformLocation(name), value);
-}
-
-void Shader::SetUniform1f(const std::string& name, float value)
-{
-    glUniform1f(GetUniformLocation(name), value);
-}
-
-void Shader::SetUniform3f(const std::string& name, float x, float y, float z)
-{
-    glUniform3f(GetUniformLocation(name), x, y, z);
-}
-
-void Shader::SetUniform3f(const std::string& name, const glm::vec3& value)
-{
-    glUniform3f(GetUniformLocation(name), value.x, value.y, value.z);
-}
-
-void Shader::SetUniform4f(const std::string& name, float x, float y, float z, float w)
-{
-    glUniform4f(GetUniformLocation(name), x, y, z, w);
-}
-
-void Shader::SetUniform4f(const std::string& name, const glm::vec4& value)
-{
-    glUniform4f(GetUniformLocation(name), value.x, value.y, value.z, value.w);
-}
-
-void Shader::SetUniformMatrix4fv(const std::string& name, const glm::mat4& matrix)
-{
-    glUniformMatrix4fv(GetUniformLocation(name), 1, GL_FALSE, glm::value_ptr(matrix));
-}
-
-void Shader::SetUniformTexture(const std::string& name, int textureUnit)
-{
-    glUniform1i(GetUniformLocation(name), textureUnit);
-}
-
-void Shader::checkCompileErrors(GLuint shader, std::string type)
-{
+void Shader::CheckCompileErrors(GLuint shader, const std::string& type) {
     GLint success;
     GLchar infoLog[1024];
-    if (type != "PROGRAM")
-    {
-        glGetShaderiv(shader, GL_COMPILE_STATUS, &success);
-        if (!success)
-        {
-            glGetShaderInfoLog(shader, 1024, NULL, infoLog);
-            std::cout << "SHADER COMPILATION ERROR of type: " << type << " \n" << infoLog << std::endl;
-        }
+
+    glGetShaderiv(shader, GL_COMPILE_STATUS, &success);
+    if (!success) {
+        glGetShaderInfoLog(shader, 1024, nullptr, infoLog);
+        std::cerr << "ERROR::SHADER_COMPILATION_ERROR of type: " << type << "\n"
+            << infoLog << "\n" << std::endl;
     }
-    else
-    {
-        glGetProgramiv(shader, GL_LINK_STATUS, &success);
-        if (!success)
-        {
-            glGetProgramInfoLog(shader, 1024, NULL, infoLog);
-            std::cout << "PROGRAM LINKING ERROR of type: " << type << " \n" << infoLog << std::endl;
-        }
+}
+
+void Shader::CheckLinkErrors(GLuint program) {
+    GLint success;
+    GLchar infoLog[1024];
+
+    glGetProgramiv(program, GL_LINK_STATUS, &success);
+    if (!success) {
+        glGetProgramInfoLog(program, 1024, nullptr, infoLog);
+        std::cerr << "ERROR::PROGRAM_LINKING_ERROR\n"
+            << infoLog << "\n" << std::endl;
     }
 }

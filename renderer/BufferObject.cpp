@@ -1,4 +1,4 @@
-#include "BufferObject.h"
+﻿#include "BufferObject.h"
 
 BufferObject::BufferObject(BufferType type)
     : m_type(static_cast<GLenum>(type))

@@ -1,4 +1,4 @@
-#include "ArrayObject.h"
+﻿#include "ArrayObject.h"
 #include <iostream>
 
 
@@ -60,15 +60,13 @@ void ArrayObject::AttribPointer(GLuint index, GLint elementsPerVertex, AttribTyp
 void ArrayObject::DrawElements(GLint start, GLsizei count)
 {
     Activate();
-    {
-        glDrawElements
-        (
-            GL_TRIANGLES,
-            count,
-            GL_UNSIGNED_INT,
-            reinterpret_cast<void*>(start)
-        );
-    }
+    glDrawElements
+    (
+        GL_TRIANGLES,
+        count,
+        GL_UNSIGNED_INT,
+        reinterpret_cast<void*>(start)
+    );
     Deactivate();
 }
 

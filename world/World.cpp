@@ -1,4 +1,4 @@
-#include "world/chunk/rendering/RayCaster.h"
+ï»¿#include "world/chunk/rendering/RayCaster.h"
 #include "World.h"
 #include <algorithm>
 #include "chunk/generation/ChunkGenerator.h"
@@ -59,8 +59,7 @@ void World::UpdateChunks(float playerX, float playerZ)
     std::array<std::unordered_set<GLuint>, static_cast<int>(GeometryType::Count)> meshesToDelete;
 
     if (playerX != prevPlayerX || playerZ != prevPlayerZ)
-    {
-   
+    {   
         for (const auto& [key, chunk] : m_loadedChunks)
         {
             auto chunkX = key.first;
@@ -222,7 +221,7 @@ void World::UpdateChunks(float playerX, float playerZ)
         for (auto i = 0; i < static_cast<int>(GeometryType::Count); i++)
         {
             m_blocksGraphicalData[i].DeleteAt(checkedChunk->GetMeshID(i));
-            checkedChunk->SetMeshID(i, m_blocksGraphicalData[i].Write(chunkGraphicalData.allBlockTypesMeshData[i].Data, chunkGraphicalData.AABB));
+            checkedChunk->SetMeshID(i, m_blocksGraphicalData[i].Write(chunkGraphicalData.allBlockTypesMeshData[i].Data, chunkGraphicalData.aabb));
  
         }
       
@@ -230,7 +229,7 @@ void World::UpdateChunks(float playerX, float playerZ)
     
     for (auto i = 0; i < static_cast<int>(GeometryType::Count); i++)
         for (auto meshID : meshesToDelete[i])
-            m_blocksGraphicalData[i].DeleteAt(meshID);
+            m_blocksGraphicalData[i].DeleteAt(meshID);     
 
     prevPlayerX = playerX;
     prevPlayerZ = playerZ;
@@ -238,7 +237,7 @@ void World::UpdateChunks(float playerX, float playerZ)
 
 const Block* World::GetBlock(int x, int y, int z) const
 {
-    auto chunkX = x >> 4; // äåëåíèå íà 16
+    auto chunkX = x >> 4; // Ð´ÐµÐ»ÐµÐ½Ð¸Ðµ Ð½Ð° 16
     auto chunkZ = z >> 4;
     auto chunk = m_loadedChunks.find({ chunkX, chunkZ });
 
@@ -255,7 +254,7 @@ const Block* World::GetBlock(int x, int y, int z) const
 
 void World::SetBlock(int x, int y, int z, Block block)
 {
-    auto chunkX = x >> 4; // äåëåíèå íà 16
+    auto chunkX = x >> 4; // Ð´ÐµÐ»ÐµÐ½Ð¸Ðµ Ð½Ð° 16
     auto chunkZ = z >> 4;
     auto chunk = m_loadedChunks.find({ chunkX, chunkZ });
     if (chunk == m_loadedChunks.end())

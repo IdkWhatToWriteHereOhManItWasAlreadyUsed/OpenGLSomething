@@ -1,4 +1,4 @@
-#include "BlocksManager.h"
+п»ї#include "BlocksManager.h"
 
 using json = nlohmann::json;
 
@@ -116,7 +116,7 @@ Geometry BlocksManager::ParseGeometry(const nlohmann::json& geometryJson)
 
     geometry.geometry_type = geometryJson["geometry_type"];
 
-    // is_solid удален - теперь используем is_transparent из блока
+    // is_solid СѓРґР°Р»РµРЅ - С‚РµРїРµСЂСЊ РёСЃРїРѕР»СЊР·СѓРµРј is_transparent РёР· Р±Р»РѕРєР°
 
     if (geometryJson.contains("faces") && geometryJson["faces"].is_array())
     {
@@ -139,7 +139,7 @@ Face BlocksManager::ParseFace(const nlohmann::json& faceJson)
 
     face.name = faceJson["name"];
 
-    // парсинг нормали
+    // РїР°СЂСЃРёРЅРі РЅРѕСЂРјР°Р»Рё
     if (faceJson.contains("normal") && faceJson["normal"].is_array())
     {
         const auto& normalArray = faceJson["normal"];
@@ -147,7 +147,7 @@ Face BlocksManager::ParseFace(const nlohmann::json& faceJson)
     }
     else
     {
-        // Автоматическое вычисление нормали если не указана в JSON
+        // РђРІС‚РѕРјР°С‚РёС‡РµСЃРєРѕРµ РІС‹С‡РёСЃР»РµРЅРёРµ РЅРѕСЂРјР°Р»Рё РµСЃР»Рё РЅРµ СѓРєР°Р·Р°РЅР° РІ JSON
         face.normal = glm::vec3(0.0f, 0.0f, 0.0f);
     }
 

@@ -1,4 +1,4 @@
-#pragma once
+﻿#pragma once
 
 #include <world/chunk/ChunkInstance.h>
 #include <world/chunk/math/PerlinNoise.hpp>

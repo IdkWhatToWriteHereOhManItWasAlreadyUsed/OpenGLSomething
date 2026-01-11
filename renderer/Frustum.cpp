@@ -1,4 +1,4 @@
-#include "Frustum.h"
+﻿#include "Frustum.h"
 
 void Frustum::update(const glm::mat4& viewProjectionMatrix) 
 {

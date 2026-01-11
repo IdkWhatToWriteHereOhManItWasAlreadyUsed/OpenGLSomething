@@ -1,25 +1,35 @@
-#pragma once
+﻿#pragma once
 
-#include <unordered_map>
 #include <utility>
 #include <mutex>
 #include <renderer/Mesh.h>
-#include <unordered_set>
 #include <stack>
 #include <vector>
 #include <world/chunk/rendering/ChunkGraphicalData.h>
+#include <libs/robin_hood.h>
+#include <GL/glew.h>
 
 using VertexDataPair = std::pair<std::vector<Vertex>, std::vector<GLuint>>;
 
 struct GraphicalBufferItem
 {
     Mesh mesh;
-    AABB AABB;
-    bool isDeleted;
+    AABB aabb {};
+    bool isDeleted = true;
+};
+
+struct PendingWriteData 
+{
+    VertexDataPair vertexData;
+    AABB aabb;
+    GLuint id;
 };
 
 class BlocksGraphicalDataBuffer
 {
+private:
+    using PendingWritesVector = std::vector<PendingWriteData>;
+
 public:
     BlocksGraphicalDataBuffer();
     GLuint Write(VertexDataPair data, AABB aabb);
@@ -75,21 +85,57 @@ public:
         }
     };
 
-    Iterator begin() 
+    Iterator begin()
     {
         auto& items = LoadGraphicalData();
         return Iterator(items, 0);
     }
 
-    Iterator end() 
+    Iterator end()
     {
         auto& items = LoadGraphicalData();
         return Iterator(items, items.size());
     }
 
+    class PendingWritesIterator {
+    public:
+        PendingWritesIterator(PendingWritesVector::iterator it) : m_it(it) {}
+
+        auto& operator*() { return *m_it; }
+        auto* operator->() { return &(*m_it); }
+
+        PendingWritesIterator& operator++() { ++m_it; return *this; }
+        PendingWritesIterator operator++(int) { auto tmp = *this; ++m_it; return tmp; }
+
+        bool operator==(const PendingWritesIterator& other) const { return m_it == other.m_it; }
+        bool operator!=(const PendingWritesIterator& other) const { return m_it != other.m_it; }
+
+    private:
+        PendingWritesVector::iterator m_it;
+    };
+
+    PendingWritesIterator pending_begin()
+    {
+        std::lock_guard<std::mutex> lock(m_mutex);
+        return PendingWritesIterator(m_pending_writes.begin());
+    }
+
+    PendingWritesIterator pending_end()
+    {
+        std::lock_guard<std::mutex> lock(m_mutex);
+        return PendingWritesIterator(m_pending_writes.end());
+    }
+
+    size_t pending_size() const
+    {
+        std::lock_guard<std::mutex> lock(m_mutex);
+        return m_pending_writes.size();
+    }
+
 private:
     std::vector<GraphicalBufferItem> m_graphicalData;
-    std::unordered_map<GLuint, std::pair<VertexDataPair, AABB>> m_pending_writes;
+    PendingWritesVector m_pending_writes;
+    robin_hood::unordered_flat_set<GLuint> m_pending_ids;
 
     std::stack<GLuint> m_indicesToDelete;
     std::stack<GLuint> m_indicesToAdd;

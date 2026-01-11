@@ -1,4 +1,4 @@
-#include "ChunkMeshGenerator.h"
+ï»¿#include "ChunkMeshGenerator.h"
 #include <iostream>
 #include <world/block/BlockMeshGenerator.h>
 #include <utility>
@@ -86,7 +86,7 @@ ChunkGraphicalData ChunkMeshGenerator::GetChunkGraphicalData(
                     neighbors[5]   // top (Y+1)
                 );
 
-                // ññûëêè, òàê è íóæíî òóò
+                // ÑÑÑ‹Ð»ÐºÐ¸, Ñ‚Ð°Ðº Ð¸ Ð½ÑƒÐ¶Ð½Ð¾ Ñ‚ÑƒÑ‚
           
                 VertexDataPair& graphicalData = block->blockInfo->is_transparent ? transparentBlocksGraphicalData: solidBlocksGraphicalData;
                 unsigned& baseIndex = block->blockInfo->is_transparent ? transparentBlocksBaseIndex : solidBlocksBaseIndex;

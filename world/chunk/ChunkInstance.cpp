@@ -1,4 +1,4 @@
-#include "ChunkInstance.h"
+﻿#include "ChunkInstance.h"
 #include "rendering/ChunkMeshGenerator.h"
 #include "rendering/ChunkGraphicalData.h"
 #include <memory>

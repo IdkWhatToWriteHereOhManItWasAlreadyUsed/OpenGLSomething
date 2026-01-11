@@ -1,20 +1,27 @@
-#include "BlocksGraphicalDataBuffer.h"
+﻿#include "BlocksGraphicalDataBuffer.h"
 #include <world/chunk/rendering/ChunkGraphicalData.h>
 #include <iostream>
 #include <utility>
+#include <vector>
+#include <mutex>
 
 BlocksGraphicalDataBuffer::BlocksGraphicalDataBuffer()
 {
     std::lock_guard<std::mutex> lock(m_mutex);
     m_graphicalData.reserve(3000);
     m_pending_writes.reserve(1000);
+    m_pending_ids.reserve(1000);
 
     m_graphicalData.resize(3000);
+
+    // тут так и должна быть 1
+    // без нее самый первый чанк почему-то не удаляется
+    // я не помню в чём заключается прикол
+    // когда-то это обязательно будет починено
     for (int i = 2999; i >= 1; --i)
         m_indicesToAdd.push(i);
     m_maxIndexToAdd = 3000;
 }
-
 
 GLuint BlocksGraphicalDataBuffer::Write(VertexDataPair data, AABB aabb)
 {
@@ -29,14 +36,13 @@ GLuint BlocksGraphicalDataBuffer::Write(VertexDataPair data, AABB aabb)
     else
         id = m_maxIndexToAdd++;
 
-    m_pending_writes[id] = { std::move(data), aabb };
-    std::cout << "a " << id << '\n';
+    m_pending_ids.insert(id);
+    m_pending_writes.push_back({ std::move(data), aabb, id });
     return id;
 }
 
 void BlocksGraphicalDataBuffer::DeleteAt(GLuint id)
 {
-    std::cout << "d " << id << '\n';
     if (!id) return;
 
     std::lock_guard<std::mutex> lock(m_mutex);
@@ -53,6 +59,8 @@ void BlocksGraphicalDataBuffer::Clear()
 
     m_graphicalData.clear();
     m_pending_writes.clear();
+    m_pending_ids.clear();
+
     while (!m_indicesToDelete.empty()) m_indicesToDelete.pop();
     while (!m_indicesToAdd.empty()) m_indicesToAdd.pop();
     m_maxIndexToAdd = 0;
@@ -61,7 +69,6 @@ void BlocksGraphicalDataBuffer::Clear()
 std::vector<GraphicalBufferItem>& BlocksGraphicalDataBuffer::LoadGraphicalData()
 {
     std::lock_guard<std::mutex> lock(m_mutex);
-
     while (!m_indicesToDelete.empty())
     {
         GLuint id = m_indicesToDelete.top();
@@ -71,22 +78,23 @@ std::vector<GraphicalBufferItem>& BlocksGraphicalDataBuffer::LoadGraphicalData()
             m_graphicalData[id].mesh.Delete();
             m_graphicalData[id].isDeleted = true;
             m_indicesToAdd.push(id);
-            // std::cout << "d " << id << '\n';
         }
     }
 
-    for (const auto& [id, data] : m_pending_writes)
+    for (auto& pending : m_pending_writes)
     {
+        GLuint id = pending.id;
         if (id >= m_graphicalData.size())
             m_graphicalData.resize(id + 1);
 
         m_graphicalData[id].mesh.Create();
-        m_graphicalData[id].mesh.SetData(data.first.first, data.first.second);
+        m_graphicalData[id].mesh.SetData(pending.vertexData.first, pending.vertexData.second);
         m_graphicalData[id].mesh.SetupMesh();
-        m_graphicalData[id].AABB = data.second;
+        m_graphicalData[id].aabb = pending.aabb;
         m_graphicalData[id].isDeleted = false;
     }
 
     m_pending_writes.clear();
+    m_pending_ids.clear();
     return m_graphicalData;
 }

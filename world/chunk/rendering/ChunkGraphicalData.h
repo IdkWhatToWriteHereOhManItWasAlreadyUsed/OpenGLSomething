@@ -1,4 +1,4 @@
-#pragma once
+﻿#pragma once
 
 #include "glm/glm.hpp"
 #include <GL/glew.h>
@@ -20,7 +20,6 @@ struct MeshData
 enum class GeometryType: std::size_t
 {
     Solid,
-    AffectedByWind, 
     Transparent, 
     //Liquid, 
     //
@@ -30,10 +29,10 @@ enum class GeometryType: std::size_t
 struct ChunkGraphicalData
 {
     std::array<MeshData, static_cast<std::size_t>(GeometryType::Count)> allBlockTypesMeshData = {};
-    AABB AABB;
+    AABB aabb;
     void setAABB(int chunkX, int chunkZ)
     {
-        AABB = std::pair<glm::vec3, glm::vec3>
+        aabb = std::pair<glm::vec3, glm::vec3>
         (
             glm::vec3(chunkX * CHUNK_LENGTH, 0, chunkZ * CHUNK_WIDTH),
             glm::vec3(chunkX * CHUNK_LENGTH + CHUNK_LENGTH, CHUNK_HEIGHT, chunkZ * CHUNK_WIDTH + CHUNK_WIDTH)

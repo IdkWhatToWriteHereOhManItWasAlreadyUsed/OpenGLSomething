@@ -1,4 +1,4 @@
-#pragma once
+п»ї#pragma once
 
 #include <array>
 #include "world/block/Block.h"
@@ -16,10 +16,10 @@ class Chunk
 public:
 	Chunk();
 	~Chunk();
-	// координаты чанка в чанках (НЕ в блоках)
+	// РєРѕРѕСЂРґРёРЅР°С‚С‹ С‡Р°РЅРєР° РІ С‡Р°РЅРєР°С… (РќР• РІ Р±Р»РѕРєР°С…)
 	int x = 0, z = 0;
 	
-	// другие параметры
+	// РґСЂСѓРіРёРµ РїР°СЂР°РјРµС‚СЂС‹
 
 	void SetBlock(int x, int z, int y, const Block block);
 	Block* GetBlock(int x, int z, int y) const;  

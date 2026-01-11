@@ -1,4 +1,4 @@
-#include "Camera.h"
+﻿#include "Camera.h"
 
 const GLfloat YAW = 0.0f;
 const GLfloat PITCH = 0.0f;
