@@ -69,6 +69,12 @@
 				"parent" : 0
 			},
 			{
+				"command" : 5,
+				"file" : 0,
+				"line" : 115,
+				"parent" : 0
+			},
+			{
 				"command" : 6,
 				"file" : 0,
 				"line" : 51,
@@ -82,21 +88,33 @@
 			"compileCommandFragments" : 
 			[
 				{
-					"fragment" : "-g -O0 -std=gnu++20"
+					"fragment" : "-O3 -DNDEBUG -ffast-math -march=native -mtune=native -std=gnu++20"
 				},
 				{
 					"backtrace" : 7,
-					"fragment" : "-g"
+					"fragment" : "-O3"
 				},
 				{
 					"backtrace" : 7,
-					"fragment" : "-O0"
+					"fragment" : "-DNDEBUG"
+				},
+				{
+					"backtrace" : 7,
+					"fragment" : "-ffast-math"
+				},
+				{
+					"backtrace" : 8,
+					"fragment" : "-march=native"
+				},
+				{
+					"backtrace" : 8,
+					"fragment" : "-mtune=native"
 				}
 			],
 			"includes" : 
 			[
 				{
-					"backtrace" : 8,
+					"backtrace" : 9,
 					"path" : "/home/dmitry/dfgslzf"
 				}
 			],
@@ -149,7 +167,7 @@
 		"commandFragments" : 
 		[
 			{
-				"fragment" : "-g -O0",
+				"fragment" : "-O3 -DNDEBUG -ffast-math -march=native -mtune=native",
 				"role" : "flags"
 			},
 			{
