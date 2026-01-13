@@ -7,12 +7,6 @@ export __GL_ASYNC_ALLOW_PAGEFAULT=1
 
 # Явно отключаем AMD встроенную
 export DRI_PRIME=1  # 1 = дискретная (NVIDIA)
-export AMD_DEBUG=nodcc  # Отключаем некоторые оптимизации AMD если они мешают
-
-# Отключаем возможное использование Mesa/AMD
-export MESA_LOADER_DRIVER_OVERRIDE=
-unset MESA_GL_VERSION_OVERRIDE
-unset MESA_GLSL_VERSION_OVERRIDE
 
 # Для Vulkan
 export __VK_LAYER_NV_optimus=NVIDIA_only

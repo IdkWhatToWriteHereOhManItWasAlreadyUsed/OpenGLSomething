@@ -60,4 +60,6 @@ CMakeUserPresets.json
 # debug information files
 *.dwo
 
-/build
+build
+.cache
+.vscode
