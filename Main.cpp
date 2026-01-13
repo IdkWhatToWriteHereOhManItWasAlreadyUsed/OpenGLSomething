@@ -2,8 +2,6 @@
 #include "core/Game.h"
 #include <clocale>
 
-#define BOJE_CHEL
-
 int main()
 {
     setlocale(LC_ALL, "rus");

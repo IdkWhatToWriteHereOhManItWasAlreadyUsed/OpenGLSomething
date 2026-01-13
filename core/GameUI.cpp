@@ -10,12 +10,9 @@
 #include <renderer/Shader.h>
 #include <world/chunk/generation/ChunkGenerator.h>
 #include <world/chunk/rendering/RayCaster.h>
-#include <thread>
 #include <world/block/BlocksManager.h>
 #include <imgui/imgui.h>
 #include <memory>
-#include "InputManager.h"
-#include <iostream>
 #include <cmath>
 #include "Camera.h"
 #include <imgui/imgui_impl_glfw.h>
@@ -159,14 +156,6 @@ static void RenderPointLightControls(PointLight& pointLight)
         static float diffuseIntensity = 1.0f;
         static float specularIntensity = 1.0f;
         static float radius = 20.0f;
-
-        static bool enabled = true;
-        ImGui::Checkbox("Enabled", &enabled);
-
-        ImGui::SameLine();
-        ImGui::TextDisabled("(?)");
-        if (ImGui::IsItemHovered())
-            ImGui::SetTooltip("Включает/выключает точечный свет игрока");
 
         ImGui::Separator();
 
@@ -327,7 +316,7 @@ static void RenderPointLightControls(PointLight& pointLight)
 
         if (ImGui::Button("Toggle ON/OFF"))
         {
-            static bool wasEnabled = true;
+            static bool wasEnabled = false;
             if (wasEnabled)
             {
                 static glm::vec3 savedAmbient = pointLight.ambient;
