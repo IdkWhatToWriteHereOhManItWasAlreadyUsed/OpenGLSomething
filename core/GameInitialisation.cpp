@@ -136,7 +136,15 @@ bool Game::InitWindow()
         return false;
     }
 
-    glViewport(0, 0, m_state.windowWidth, m_state.windowHeight);
+    #if defined(__APPLE__)
+        int initial_framebuffer_width, initial_framebuffer_height;
+        glfwGetFramebufferSize(window, &initial_framebuffer_width,
+                                &initial_framebuffer_height);
+
+        glViewport(0, 0, initial_framebuffer_width, initial_framebuffer;
+    #else
+        glViewport(0, 0, m_state.windowWidth, m_state.windowHeight);
+    #endif
 
     InputManager::Initialize(window);
     InputManager::SetMouseCursorVisible(false);
