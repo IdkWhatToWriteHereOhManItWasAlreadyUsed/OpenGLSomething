@@ -141,7 +141,9 @@ bool Game::InitWindow()
         glfwGetFramebufferSize(window, &initial_framebuffer_width,
                                 &initial_framebuffer_height);
 
-        glViewport(0, 0, initial_framebuffer_width, initial_framebuffer;
+        glViewport(0, 0, 
+            initial_framebuffer_width, 
+            initial_framebuffer_height);
     #else
         glViewport(0, 0, m_state.windowWidth, m_state.windowHeight);
     #endif
