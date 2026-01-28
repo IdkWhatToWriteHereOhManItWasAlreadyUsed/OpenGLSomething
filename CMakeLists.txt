@@ -12,15 +12,13 @@ elseif(UNIX AND NOT APPLE)
     set(LINUX TRUE)
 endif()
 
-# Для OpenGL на разных платформах
-if(LINUX)
-    set(OpenGL_GL_PREFERENCE GLVND)
-    find_package(OpenGL REQUIRED)
-    find_package(Threads REQUIRED)
-elseif(MACOS)
-    find_package(OpenGL REQUIRED)
-    # На macOS OpenGL встроен в систему
-endif()
+find_package(PkgConfig REQUIRED)
+
+find_package(glfw3 REQUIRED)
+find_package(GLEW REQUIRED)
+find_package(OpenGL REQUIRED)
+
+find_package(PkgConfig REQUIRED)
 
 file(GLOB_RECURSE SOURCE_FILES
     "core/*.cpp"
@@ -32,50 +30,18 @@ file(GLOB_RECURSE SOURCE_FILES
 
 add_executable(${PROJECT_NAME} ${SOURCE_FILES})
 
-# GLFW - кроссплатформенно
-find_package(glfw3 3.3 QUIET)
-if(NOT glfw3_FOUND)
-    find_package(PkgConfig QUIET)
-    if(PKG_CONFIG_FOUND)
-        pkg_check_modules(GLFW QUIET glfw3)
-    endif()
-endif()
-
-# GLEW - только для Linux, на macOS используем GLAD или встроенный OpenGL
-if(LINUX)
-    find_package(PkgConfig REQUIRED)
-    pkg_check_modules(GLEW REQUIRED glew)
-endif()
-
-# Include директории
 target_include_directories(${PROJECT_NAME} PRIVATE
     ${CMAKE_CURRENT_SOURCE_DIR}
 )
 
-if(LINUX)
-    target_include_directories(${PROJECT_NAME} PRIVATE
-        ${OPENGL_INCLUDE_DIR}
-        ${GLFW_INCLUDE_DIRS}
-        ${GLEW_INCLUDE_DIRS}
-    )
-elseif(MACOS)
-    # На macOS специфичные пути
-    target_include_directories(${PROJECT_NAME} PRIVATE
-        ${OPENGL_INCLUDE_DIR}
-        ${GLFW_INCLUDE_DIRS}
-    )
-endif()
+target_link_libraries(${PROJECT_NAME} PRIVATE
+    glfw
+    GLEW::GLEW
+    OpenGL::GL
+    ${CMAKE_DL_LIBS}
+)
 
-# Линковка библиотек
-if(LINUX)
-    target_link_libraries(${PROJECT_NAME} PRIVATE
-        OpenGL::GL
-        ${CMAKE_THREAD_LIBS_INIT}
-        glfw
-        GLEW
-        dl
-    )
-elseif(MACOS)
+if(MACOS)
     # На macOS другие библиотеки
     find_library(COCOA_LIBRARY Cocoa)
     find_library(IOKIT_LIBRARY IOKit)
@@ -116,3 +82,4 @@ if(LINUX)
         $<$<CONFIG:Release>:-march=native -mtune=native>
     )
 endif()
+
