@@ -1,21 +1,42 @@
-﻿
-#include "core/Game.h"
+﻿#include "core/Game.h"
 #include <clocale>
+#include <filesystem>
+#include <iostream>
 
-#if  defined (__APPLE__)
-    #include <mach-o/dyld.h>
-    #define BUF_SIZE 2048
+namespace fs = std::filesystem;
+
+#ifdef __linux__
+    #include <unistd.h>
+    #include <limits.h>
 #endif
+
+fs::path getExecutableDir() {
+    #if defined(__linux__)
+        char path[PATH_MAX];
+        ssize_t count = readlink("/proc/self/exe", path, sizeof(path) - 1);
+        if (count != -1) {
+            path[count] = '\0';
+            return fs::path(path).parent_path();
+        }
+    #elif defined(__APPLE__)
+        #include <mach-o/dyld.h>
+        char path[PATH_MAX];
+        uint32_t size = sizeof(path);
+        if (_NSGetExecutablePath(path, &size) == 0) {
+            return fs::path(path).parent_path();
+        }
+    #endif
+    return fs::current_path();
+}
 
 int main()
 {
     setlocale(LC_ALL, "rus");
-
-    #if  defined (__APPLE__)
-        uint32_t path_buf_size = BUF_SIZE;
-        char path_buf[BUF_SIZE];
-        _NSGetExecutablePath(path_buf, &path_buf_size);
-    #endif
+    
+    fs::path exeDir = getExecutableDir();
+    fs::current_path(exeDir);
+    
+    std::cout << "Working from: " << fs::current_path() << std::endl;
 
     Game game;
     if (game.Initialise(1500, 1200))
