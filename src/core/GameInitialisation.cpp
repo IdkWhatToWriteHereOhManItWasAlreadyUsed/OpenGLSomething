@@ -121,6 +121,7 @@ bool Game::InitWindow()
     glfwWindowHint(GLFW_OPENGL_PROFILE, GLFW_OPENGL_CORE_PROFILE);
     glfwWindowHint(GLFW_CONTEXT_CREATION_API, GLFW_NATIVE_CONTEXT_API);
 
+
     window = glfwCreateWindow(m_state.windowWidth, m_state.windowHeight, "OpenGLSomething", nullptr, nullptr);
     if (window == nullptr)
     {
@@ -132,9 +133,11 @@ bool Game::InitWindow()
     glfwMakeContextCurrent(window);
     glewExperimental = GL_TRUE;
 
-    if (glewInit() != GLEW_OK)
+    if (const GLenum err = glewInit(); err != GLEW_OK)
     {
-        std::cout << "Failed to initialize GLEW" << std::endl;
+        std::cout << "Failed to initialize GLEW: " << glewGetErrorString(err) << std::endl;
+        std::cout << "OpenGL version string: " << glGetString(GL_VERSION) << std::endl;
+
         return false;
     }
 

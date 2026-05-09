@@ -1,6 +1,10 @@
 cmake_minimum_required(VERSION 3.10.0)
 project(OpenGLSomething VERSION 0.1.0 LANGUAGES C CXX)
 
+if(POLICY CMP0072)
+    cmake_policy(SET CMP0072 NEW)
+endif()
+
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
@@ -21,17 +25,13 @@ find_package(OpenGL REQUIRED)
 find_package(PkgConfig REQUIRED)
 
 file(GLOB_RECURSE SOURCE_FILES
-    "core/*.cpp"
-    "renderer/*.cpp"
-    "world/*.cpp"
-    "imgui/*.cpp"
-    "Main.cpp"
+    "src/*.cpp"
 )
 
 add_executable(${PROJECT_NAME} ${SOURCE_FILES})
 
 target_include_directories(${PROJECT_NAME} PRIVATE
-    ${CMAKE_CURRENT_SOURCE_DIR}
+    "${CMAKE_CURRENT_SOURCE_DIR}/src"
 )
 
 target_link_libraries(${PROJECT_NAME} PRIVATE
