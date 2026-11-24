@@ -10,16 +10,16 @@ using PerlinNoise = siv::BasicPerlinNoise<double>;
 
 class ChunkGenerator
 {
-private:
+    private:
     static PerlinNoise m_noise;
     static std::unordered_map<std::string, const BlockInfo*> m_blockCache;
 
-public:
+    public:
     static void SetSeed(unsigned int seed = 0) { m_noise = PerlinNoise(seed); }
     static void InitializeBlocks();
     static void GenerateChunk(ChunkInstance& chunk);
 
-private:
+    private:
     static void GenerateBedrockLayer(ChunkInstance& chunk);
     static void GenerateTerrain(ChunkInstance& chunk, int worldX, int worldZ);
     static void GenerateVegetation(ChunkInstance& chunk, int worldX, int worldZ);

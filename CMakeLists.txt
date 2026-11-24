@@ -21,7 +21,7 @@ find_package(GLEW REQUIRED)
 find_package(OpenGL REQUIRED)
 find_package(glm REQUIRED)
 find_package(nlohmann_json REQUIRED)
-find_package(stb REQUIRED)
+#find_package(stb REQUIRED)
 
 file(GLOB_RECURSE SOURCE_FILES
     "src/*.cpp"
@@ -39,7 +39,7 @@ target_link_libraries(${PROJECT_NAME} PRIVATE
     OpenGL::GL
     glm::glm
     nlohmann_json::nlohmann_json
-    stb::stb
+   # stb::stb
     ${CMAKE_DL_LIBS}
 )
 
