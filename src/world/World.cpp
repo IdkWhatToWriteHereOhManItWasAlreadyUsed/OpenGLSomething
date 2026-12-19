@@ -13,7 +13,7 @@
 #include <renderer/GraphicalDataBuffers/BlocksGraphicalDataBuffer.h>
 #include "chunk/ChunkInstance.h"
 #include "chunk/model/Chunk.h"
-#include "chunk/rendering/ChunkGraphicalData.h"
+#include <world/chunk/rendering/ChunkGraphicalData.h>
 #include <array>
 #include <mutex>
 
