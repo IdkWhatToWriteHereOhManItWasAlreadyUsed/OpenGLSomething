@@ -10,8 +10,8 @@
 #include <world/chunk/rendering/RayCaster.h>
 #include <memory>
 #include "Camera.h"
-#include <GL/glew.h>
-#include <GLFW/glfw3.h>
+#include <glad/glad.h>
+#include <SDL3/SDL.h>
 #include <glm/fwd.hpp>
 #include <world/block/Block.h>
 #include <world/chunk/rendering/ChunkGraphicalData.h>
@@ -137,7 +137,7 @@ void Game::RenderWorld()
     defaultShader->SetUniformMatrix4fv("projection", projection);
     defaultShader->SetUniform1i("blocksTexture", 5);
     defaultShader->SetUniform1i("useWindFX", 1);
-    defaultShader->SetUniform1f("time", static_cast<float>(glfwGetTime()));
+    defaultShader->SetUniform1f("time", static_cast<float>(SDL_GetTicks()) / 1000.0f);
     defaultShader->SetUniform1f("windSpeed", m_state.windSpeed);
     defaultShader->SetUniform3f("viewPos", camera.Position);
 

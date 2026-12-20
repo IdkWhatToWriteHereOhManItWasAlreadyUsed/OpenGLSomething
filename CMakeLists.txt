@@ -1,9 +1,5 @@
-cmake_minimum_required(VERSION 3.10.0)
+cmake_minimum_required(VERSION 3.21)
 project(OpenGLSomething VERSION 0.1.0 LANGUAGES C CXX)
-
-if(POLICY CMP0072)
-    cmake_policy(SET CMP0072 NEW)
-endif()
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -16,49 +12,43 @@ elseif(UNIX AND NOT APPLE)
     set(LINUX TRUE)
 endif()
 
-find_package(glfw3 REQUIRED)
-find_package(GLEW REQUIRED)
-find_package(OpenGL REQUIRED)
+find_package(SDL3 REQUIRED)
+find_package(glad REQUIRED)
 find_package(glm REQUIRED)
 find_package(nlohmann_json REQUIRED)
-#find_package(stb REQUIRED)
+find_package(stb REQUIRED)
+find_package(imgui REQUIRED)
 
 file(GLOB_RECURSE SOURCE_FILES
     "src/*.cpp"
+)
+
+# OpenGL3 backend ImGui (SDL3 backend уже внутри imgui::imgui)
+list(APPEND SOURCE_FILES
+    "${CMAKE_CURRENT_SOURCE_DIR}/bindings/imgui_impl_opengl3.cpp"
 )
 
 add_executable(${PROJECT_NAME} ${SOURCE_FILES})
 
 target_include_directories(${PROJECT_NAME} PRIVATE
     "${CMAKE_CURRENT_SOURCE_DIR}/src"
+    "${CMAKE_CURRENT_SOURCE_DIR}/bindings"
 )
 
 target_link_libraries(${PROJECT_NAME} PRIVATE
-    glfw
-    GLEW::GLEW
-    OpenGL::GL
+    sdl::sdl
+    glad::glad
     glm::glm
     nlohmann_json::nlohmann_json
-   # stb::stb
+    stb::stb
+    imgui::imgui
     ${CMAKE_DL_LIBS}
 )
 
-if(MACOS)
-    # На macOS другие библиотеки
-    find_library(COCOA_LIBRARY Cocoa)
-    find_library(IOKIT_LIBRARY IOKit)
-    find_library(COREVIDEO_LIBRARY CoreVideo)
-    
-    target_link_libraries(${PROJECT_NAME} PRIVATE
-        ${COCOA_LIBRARY}
-        ${IOKIT_LIBRARY}
-        ${COREVIDEO_LIBRARY}
-        glfw
-        "-framework OpenGL"
-        "-framework IOKit"
-        "-framework CoreVideo"
-        "-framework Cocoa"
-    )
+# Conan-пакет SDL3 с Wayland не объявляет libdecor в своих зависимостях
+if(LINUX)
+    find_library(LIBDECOR_LIBRARY NAMES decor-0 REQUIRED)
+    target_link_libraries(${PROJECT_NAME} PRIVATE ${LIBDECOR_LIBRARY})
 endif()
 
 # Флаги компиляции для разных платформ

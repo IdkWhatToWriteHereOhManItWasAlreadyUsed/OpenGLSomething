@@ -11,14 +11,14 @@
 #include <world/chunk/generation/ChunkGenerator.h>
 #include <world/chunk/rendering/RayCaster.h>
 #include <world/block/BlocksManager.h>
-#include <imgui/imgui.h>
+#include <imgui.h>
 #include <memory>
 #include <cmath>
 #include "Camera.h"
-#include <imgui/imgui_impl_glfw.h>
-#include <GL/glew.h>
-#include <GLFW/glfw3.h>
-#include <imgui/imgui_impl_opengl3.h>
+#include <imgui_impl_sdl3.h>
+#include <glad/glad.h>
+#include <SDL3/SDL.h>
+#include <imgui_impl_opengl3.h>
 #include <glm/fwd.hpp>
 #include <world/block/Block.h>
 #include <world/chunk/rendering/ChunkGraphicalData.h>
@@ -342,7 +342,7 @@ static void RenderPointLightControls(PointLight& pointLight)
 void Game::RenderUI()
 {
     ImGui_ImplOpenGL3_NewFrame();
-    ImGui_ImplGlfw_NewFrame();
+    ImGui_ImplSDL3_NewFrame();
     ImGui::NewFrame();
 
     ImGui::Begin("Stats", nullptr, ImGuiWindowFlags_AlwaysAutoResize);

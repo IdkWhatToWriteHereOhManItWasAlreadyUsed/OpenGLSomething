@@ -1,16 +1,16 @@
 ﻿#include "Renderer.h"
 #include <iostream>
 #include <ostream>
-#include <GL/glew.h>
+#include <glad/glad.h>
 #include <glm/fwd.hpp>
 #include "Mesh.h"
 #include "Shader.h"
 #include <world/chunk/rendering/ChunkGraphicalData.h>
 #include <memory>
 #include <algorithm>
-#include <GLFW/glfw3.h>
+#include <SDL3/SDL.h>
 #define STB_IMAGE_IMPLEMENTATION
-#include <libs/stb_image.h>
+#include <stb_image.h>
 
 Renderer::Renderer()
 {
@@ -36,7 +36,7 @@ void Renderer::Initialise(int width, int height)
     glEnable(GL_BLEND);
     glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
 
-    glfwSwapInterval(0);
+    SDL_GL_SetSwapInterval(0);
 
     InitTexture();
     InitShaders();

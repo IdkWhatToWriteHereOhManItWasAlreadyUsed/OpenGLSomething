@@ -12,8 +12,10 @@ class MyProjectConan(ConanFile):
         # "sdl/*:wayland": True,
         # "sdl/*:x11": True,
         "imgui/*:with_sdl3_binding": True,
-        "sdl/*:wayland": False,
+        "sdl/*:wayland": True,
         "sdl/*:x11": True,
+        "glad/*:gl_profile": "compatibility",
+        "glad/*:gl_version": "4.6",
     }
 
     def requirements(self):
@@ -24,11 +26,12 @@ class MyProjectConan(ConanFile):
         self.requires("nlohmann_json/3.12.0")
         self.requires("spdlog/1.17.0")
         self.requires("gtest/1.18.0")
+        self.requires("glad/0.1.36")
+        self.requires("opengl/system")
 
     def generate(self):
         imgui_res = os.path.join(self.dependencies["imgui"].package_folder, "res", "bindings")
-        copy(self, "*sdl3*", imgui_res, os.path.join(self.source_folder, "bindings"))
-        copy(self, "*vulkan*", imgui_res, os.path.join(self.source_folder, "bindings"))
+        copy(self, "*opengl3*", imgui_res, os.path.join(self.source_folder, "bindings"))
 
     def layout(self):
         cmake_layout(self)

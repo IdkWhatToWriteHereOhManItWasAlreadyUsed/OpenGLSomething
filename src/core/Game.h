@@ -1,14 +1,16 @@
 ﻿#pragma once
 
-#include <imgui/imgui.h>
-#include <imgui/imgui_impl_glfw.h>
+#include <imgui.h>
+#include <imgui_impl_sdl3.h>
+#include <SDL3/SDL.h>
 
 #include "Camera.h"
 #include <world/World.h>
 #include <renderer/Frustum.h>
 #include <world/chunk/rendering/RayCaster.h>
 #include <memory>
-#include <GL/glew.h>
+#include <atomic>
+#include <glad/glad.h>
 #include <glm/fwd.hpp>
 #include <world/block/Block.h>
 #include <renderer/lighting/Lights.h>
@@ -148,7 +150,9 @@ private:
 private:
     Camera camera = Camera(glm::vec3(0.0f, 100.0f, 0.0f));
     World world;
-    GLFWwindow* window = nullptr;
+    SDL_Window* window = nullptr;
+    SDL_GLContext glContext = nullptr;
+    std::atomic<bool> m_running{ false };
     ImGuiIO io;
     Frustum frustum;
 };

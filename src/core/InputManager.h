@@ -1,7 +1,7 @@
 ﻿#pragma once
 
 #include <glm/glm.hpp>
-#include <GLFW/glfw3.h>
+#include <SDL3/SDL.h>
 
 class InputManager
 {
@@ -9,13 +9,9 @@ public:
     InputManager();
     ~InputManager();
 
-    static void Initialize(GLFWwindow* window);
+    static void Initialize(SDL_Window* window);
+    static void ProcessEvent(const SDL_Event* event);
     static void Update();
-
-    static void KeyCallback(GLFWwindow* window, int key, int scancode, int action, int mode);
-    static void MouseCallback(GLFWwindow* window, double xpos, double ypos);
-    static void MouseButtonCallback(GLFWwindow* window, int button, int action, int mods);
-    static void ScrollCallback(GLFWwindow* window, double xoffset, double yoffset);
 
     static bool IsKeyPressed(int key);
     static bool IsKeyReleased(int key);
@@ -39,29 +35,28 @@ public:
     static bool lockCursor;
 
 protected:
-    static bool keys[1024];
-    static bool prevKeys[1024];
+    static bool keys[SDL_SCANCODE_COUNT];
+    static bool prevKeys[SDL_SCANCODE_COUNT];
 
     static bool mouseButtons[8];
     static bool prevMouseButtons[8];
 
-    static double lastMouseX;
-    static double lastMouseY;
     static double currentMouseX;
     static double currentMouseY;
-    static bool firstMouse;
+    static double mouseDeltaX;
+    static double mouseDeltaY;
 
     static float mouseWheelDelta;
     static float mouseWheelCurrent;
 
-    static GLFWwindow* window;
+    static SDL_Window* window;
 };
 
 struct InputState
 {
-    bool keys[1024];
-    bool keysPressed[1024];
-    bool keysReleased[1024];
+    bool keys[SDL_SCANCODE_COUNT];
+    bool keysPressed[SDL_SCANCODE_COUNT];
+    bool keysReleased[SDL_SCANCODE_COUNT];
 
     bool mouseButtons[8];
     bool mouseButtonsPressed[8];

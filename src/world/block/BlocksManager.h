@@ -6,7 +6,7 @@
 #include <memory>
 #include <fstream>
 #include "renderer/Mesh.h"
-#include <libs/nlohmann/json.hpp>
+#include <nlohmann/json.hpp>
 #include "Block.h"
 
 class BlocksManager

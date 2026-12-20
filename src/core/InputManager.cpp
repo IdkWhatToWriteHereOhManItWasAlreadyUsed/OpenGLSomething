@@ -1,24 +1,23 @@
 ﻿#include "InputManager.h"
 #include <cstring>
 
-bool InputManager::keys[1024] = { false };
-bool InputManager::prevKeys[1024] = { false };
+bool InputManager::keys[SDL_SCANCODE_COUNT] = { false };
+bool InputManager::prevKeys[SDL_SCANCODE_COUNT] = { false };
 
 bool InputManager::mouseButtons[8] = { false };
 bool InputManager::prevMouseButtons[8] = { false };
 
-double InputManager::lastMouseX = 0.0;
-double InputManager::lastMouseY = 0.0;
 double InputManager::currentMouseX = 0.0;
 double InputManager::currentMouseY = 0.0;
-bool InputManager::firstMouse = true;
+double InputManager::mouseDeltaX = 0.0;
+double InputManager::mouseDeltaY = 0.0;
 
 float InputManager::mouseWheelDelta = 0.0f;
 float InputManager::mouseWheelCurrent = 0.0f;
 
-GLFWwindow* InputManager::window = nullptr;
+SDL_Window* InputManager::window = nullptr;
 
-bool InputManager::lockCursor;
+bool InputManager::lockCursor = false;
 
 InputManager::InputManager()
 {
@@ -29,30 +28,74 @@ InputManager::~InputManager()
 {
 }
 
-void InputManager::Initialize(GLFWwindow* win)
+void InputManager::Initialize(SDL_Window* win)
 {
     window = win;
-    int width, height;
-    glfwGetWindowSize(window, &width, &height);
-    lastMouseX = width / 2.0;
-    lastMouseY = height / 2.0;
-    currentMouseX = lastMouseX;
-    currentMouseY = lastMouseY;
+    int width = 0, height = 0;
+    SDL_GetWindowSizeInPixels(window, &width, &height);
 
-    glfwSetKeyCallback(window, KeyCallback);
-    glfwSetCursorPosCallback(window, MouseCallback);
-    glfwSetMouseButtonCallback(window, MouseButtonCallback);
-    glfwSetScrollCallback(window, ScrollCallback);
-
-   // glfwSetInputMode(window, GLFW_CURSOR, GLFW_CURSOR_DISABLED);
-
-    //if (glfwRawMouseMotionSupported())
-       // glfwSetInputMode(window, GLFW_RAW_MOUSE_MOTION, GLFW_TRUE);
+    float mx = 0.0f, my = 0.0f;
+    SDL_GetMouseState(&mx, &my);
+    currentMouseX = mx;
+    currentMouseY = my;
+    mouseDeltaX = 0.0;
+    mouseDeltaY = 0.0;
 
     memset(keys, 0, sizeof(keys));
     memset(prevKeys, 0, sizeof(prevKeys));
     memset(mouseButtons, 0, sizeof(mouseButtons));
     memset(prevMouseButtons, 0, sizeof(prevMouseButtons));
+}
+
+void InputManager::ProcessEvent(const SDL_Event* event)
+{
+    switch (event->type)
+    {
+    case SDL_EVENT_KEY_DOWN:
+    {
+        const int scancode = event->key.scancode;
+        if (scancode >= 0 && scancode < SDL_SCANCODE_COUNT)
+            keys[scancode] = true;
+        break;
+    }
+    case SDL_EVENT_KEY_UP:
+    {
+        const int scancode = event->key.scancode;
+        if (scancode >= 0 && scancode < SDL_SCANCODE_COUNT)
+            keys[scancode] = false;
+        break;
+    }
+    case SDL_EVENT_MOUSE_BUTTON_DOWN:
+    {
+        const int button = event->button.button;
+        if (button >= 0 && button < 8)
+            mouseButtons[button] = true;
+        break;
+    }
+    case SDL_EVENT_MOUSE_BUTTON_UP:
+    {
+        const int button = event->button.button;
+        if (button >= 0 && button < 8)
+            mouseButtons[button] = false;
+        break;
+    }
+    case SDL_EVENT_MOUSE_MOTION:
+    {
+        currentMouseX = event->motion.x;
+        currentMouseY = event->motion.y;
+        mouseDeltaX += event->motion.xrel;
+        mouseDeltaY -= event->motion.yrel;
+        break;
+    }
+    case SDL_EVENT_MOUSE_WHEEL:
+    {
+        mouseWheelDelta += event->wheel.y;
+        mouseWheelCurrent += event->wheel.y;
+        break;
+    }
+    default:
+        break;
+    }
 }
 
 void InputManager::Update()
@@ -63,109 +106,46 @@ void InputManager::Update()
     mouseWheelDelta = 0.0f;
 }
 
-
-void InputManager::KeyCallback(GLFWwindow* window, int key, int scancode, int action, int mode)
-{
-    if (key >= 0 && key < 1024)
-    {
-        if (action == GLFW_PRESS)
-        {
-            keys[key] = true;
-        }
-        else if (action == GLFW_RELEASE)
-        {
-            keys[key] = false;
-        }
-    }
-}
-
-void InputManager::MouseButtonCallback(GLFWwindow* window, int button, int action, int mods)
-{
-    if (button >= 0 && button < 8)
-    {
-        if (action == GLFW_PRESS)
-        {
-            mouseButtons[button] = true;
-        }
-        else if (action == GLFW_RELEASE)
-        {
-            mouseButtons[button] = false;
-        }
-    }
-}
-
 glm::vec2 InputManager::GetMouseDelta()
 {
-    if (firstMouse)
-    {
-        firstMouse = false;
-        return glm::vec2(0.0f, 0.0f);
-    }
-
-    float deltaX = (float)(currentMouseX - lastMouseX);
-    float deltaY = (float)(currentMouseY - lastMouseY);
-
-    lastMouseX = currentMouseX;
-    lastMouseY = currentMouseY;
-
-    return glm::vec2(deltaX, -deltaY);
-}
-
-void InputManager::MouseCallback(GLFWwindow* window, double xpos, double ypos)
-{
-    if (firstMouse)
-    {
-        lastMouseX = xpos;
-        lastMouseY = ypos;
-        currentMouseX = xpos;
-        currentMouseY = ypos;
-        firstMouse = false;
-    }
-
-    currentMouseX = xpos;
-    currentMouseY = ypos;
-}
-
-void InputManager::ScrollCallback(GLFWwindow* window, double xoffset, double yoffset)
-{
-    mouseWheelDelta += (float)yoffset;
-    mouseWheelCurrent += (float)yoffset;
+    const glm::vec2 delta(static_cast<float>(mouseDeltaX), static_cast<float>(mouseDeltaY));
+    mouseDeltaX = 0.0;
+    mouseDeltaY = 0.0;
+    return delta;
 }
 
 bool InputManager::IsKeyPressed(int key)
 {
-    if (key >= 0 && key < 1024)
+    if (key >= 0 && key < SDL_SCANCODE_COUNT)
         return keys[key] && !prevKeys[key];
     return false;
 }
 
 bool InputManager::IsKeyReleased(int key)
 {
-    if (key >= 0 && key < 1024)
+    if (key >= 0 && key < SDL_SCANCODE_COUNT)
         return !keys[key] && prevKeys[key];
     return false;
 }
 
 bool InputManager::IsKeyDown(int key)
 {
-    if (key >= 0 && key < 1024)
+    if (key >= 0 && key < SDL_SCANCODE_COUNT)
         return keys[key];
     return false;
 }
 
 bool InputManager::IsKeyUp(int key)
 {
-    if (key >= 0 && key < 1024)
+    if (key >= 0 && key < SDL_SCANCODE_COUNT)
         return !keys[key];
     return true;
 }
 
 glm::vec2 InputManager::GetMousePosition()
 {
-    return glm::vec2((float)currentMouseX, (float)currentMouseY);
+    return glm::vec2(static_cast<float>(currentMouseX), static_cast<float>(currentMouseY));
 }
-
-
 
 float InputManager::GetMouseWheelDelta()
 {
@@ -195,18 +175,31 @@ bool InputManager::IsMouseButtonReleased(int button)
 
 void InputManager::SetMouseCursorVisible(bool visible)
 {
-    glfwSetInputMode(window, GLFW_CURSOR, visible ? GLFW_CURSOR_NORMAL : GLFW_CURSOR_DISABLED);
+    if (!window)
+        return;
+
+    if (visible)
+    {
+        SDL_SetWindowRelativeMouseMode(window, false);
+        SDL_ShowCursor();
+    }
+    else
+    {
+        SDL_HideCursor();
+        SDL_SetWindowRelativeMouseMode(window, true);
+    }
 }
 
 void InputManager::SetMouseCursorMode(int mode)
 {
-    glfwSetInputMode(window, GLFW_CURSOR, mode);
+    if (window)
+        SDL_SetWindowRelativeMouseMode(window, mode != 0);
 }
 
 void InputManager::UpdateCursorLock()
 {
     static bool prevCtrlState = false;
-    bool currentCtrlState = IsKeyDown(GLFW_KEY_LEFT_CONTROL) || IsKeyDown(GLFW_KEY_RIGHT_CONTROL);
+    bool currentCtrlState = IsKeyDown(SDL_SCANCODE_LCTRL) || IsKeyDown(SDL_SCANCODE_RCTRL);
 
     if (currentCtrlState && !prevCtrlState)
     {
@@ -222,7 +215,7 @@ InputState InputManager::GetInputState()
     InputState state;
 
     memcpy(state.keys, keys, sizeof(keys));
-    for (int i = 0; i < 1024; i++)
+    for (int i = 0; i < SDL_SCANCODE_COUNT; i++)
     {
         state.keysPressed[i] = keys[i] && !prevKeys[i];
         state.keysReleased[i] = !keys[i] && prevKeys[i];

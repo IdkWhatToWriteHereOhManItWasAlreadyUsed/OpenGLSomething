@@ -56,7 +56,7 @@
 #include <vector>
 #include <utility>
 #include "Block.h"
-#include <GL/glew.h>
+#include <glad/glad.h>
 
 std::unordered_map<std::string, VertexDataPair> BlockMeshGenerator::m_cachedGeometryMeshes;
 

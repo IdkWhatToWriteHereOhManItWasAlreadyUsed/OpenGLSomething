@@ -7,7 +7,7 @@
 #include <vector>
 #include <world/chunk/rendering/ChunkGraphicalData.h>
 #include <libs/robin_hood.h>
-#include <GL/glew.h>
+#include <glad/glad.h>
 
 using VertexDataPair = std::pair<std::vector<Vertex>, std::vector<GLuint>>;
 

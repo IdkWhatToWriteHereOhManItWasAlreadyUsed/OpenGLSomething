@@ -1,21 +1,23 @@
-﻿#include "world/chunk/rendering/RayCaster.h"
-#include "World.h"
+﻿#include "World.h"
 #include <algorithm>
-#include "chunk/generation/ChunkGenerator.h"
-#include "block/Block.h"
+#include <array>
 #include <cmath>
 #include <memory>
+#include <mutex>
 #include <unordered_set>
 #include <utility>
 #include <vector>
-#include <GL/glew.h>
+#include <glad/glad.h>
 #include <glm/fwd.hpp>
 #include <renderer/GraphicalDataBuffers/BlocksGraphicalDataBuffer.h>
-#include "chunk/ChunkInstance.h"
-#include "chunk/model/Chunk.h"
 #include <world/chunk/rendering/ChunkGraphicalData.h>
-#include <array>
-#include <mutex>
+#include "block/Block.h"
+#include "chunk/ChunkInstance.h"
+#include "chunk/generation/ChunkGenerator.h"
+#include "chunk/model/Chunk.h"
+#include "world/chunk/rendering/RayCaster.h"
+
+#define ADFSDF 0
 
 
 World::World()

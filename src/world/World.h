@@ -6,7 +6,7 @@
 #include "chunk/ChunkInstance.h"
 #include <cmath>
 #include <utility>
-#include <GL/glew.h>
+#include <glad/glad.h>
 #include <glm/fwd.hpp>
 #include "block/Block.h"
 #include <array>

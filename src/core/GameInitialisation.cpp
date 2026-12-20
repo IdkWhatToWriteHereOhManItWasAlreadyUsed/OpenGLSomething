@@ -5,7 +5,7 @@
 #include <psapi.h>
 #endif
 
-#include <libs/stb_image.h>
+#include <stb_image.h>
 
 #include <renderer/Frustum.h>
 #include <world/block/BlockMeshGenerator.h>
@@ -13,16 +13,16 @@
 #include <world/chunk/generation/ChunkGenerator.h>
 #include <world/chunk/rendering/RayCaster.h>
 #include <world/block/BlocksManager.h>
-#include <imgui/imgui.h>
+#include <imgui.h>
 #include <memory>
 #include "InputManager.h"
 #include <iostream>
 #include <cmath>
 #include "Camera.h"
-#include <imgui/imgui_impl_glfw.h>
-#include <GL/glew.h>
-#include <GLFW/glfw3.h>
-#include <imgui/imgui_impl_opengl3.h>
+#include <imgui_impl_sdl3.h>
+#include <glad/glad.h>
+#include <SDL3/SDL.h>
+#include <imgui_impl_opengl3.h>
 #include <glm/fwd.hpp>
 #include <world/block/Block.h>
 #include <world/chunk/rendering/ChunkGraphicalData.h>
@@ -60,7 +60,7 @@ bool Game::Initialise(int width, int height)
     glEnable(GL_BLEND);
     glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
 
-    glfwSwapInterval(0);
+    SDL_GL_SetSwapInterval(0);
 
     InitTexture();
     InitGBuffer();
@@ -107,46 +107,75 @@ bool Game::InitIMGUI()
     io = ImGui::GetIO();
 
     ImGui::StyleColorsDark();
-    ImGui_ImplGlfw_InitForOpenGL(window, true);
-    ImGui_ImplOpenGL3_Init("#version 330");
-    return true;
+    if (!ImGui_ImplSDL3_InitForOpenGL(window, glContext))
+        return false;
+    return ImGui_ImplOpenGL3_Init("#version 330");
 }
 
 bool Game::InitWindow()
 {
-    glfwInit();
+    if (!SDL_Init(SDL_INIT_VIDEO))
+    {
+        std::cout << "Failed to initialize SDL: " << SDL_GetError() << std::endl;
+        return false;
+    }
 
-    glfwWindowHint(GLFW_CONTEXT_VERSION_MAJOR, 3);
-    glfwWindowHint(GLFW_CONTEXT_VERSION_MINOR, 3);
-    glfwWindowHint(GLFW_OPENGL_PROFILE, GLFW_OPENGL_CORE_PROFILE);
-    glfwWindowHint(GLFW_CONTEXT_CREATION_API, GLFW_NATIVE_CONTEXT_API);
+    SDL_GL_SetAttribute(SDL_GL_CONTEXT_MAJOR_VERSION, 3);
+    SDL_GL_SetAttribute(SDL_GL_CONTEXT_MINOR_VERSION, 3);
+    SDL_GL_SetAttribute(SDL_GL_CONTEXT_PROFILE_MASK, SDL_GL_CONTEXT_PROFILE_CORE);
+    SDL_GL_SetAttribute(SDL_GL_DOUBLEBUFFER, 1);
+    SDL_GL_SetAttribute(SDL_GL_DEPTH_SIZE, 24);
 
-
-    window = glfwCreateWindow(m_state.windowWidth, m_state.windowHeight, "OpenGLSomething", nullptr, nullptr);
+    window = SDL_CreateWindow(
+        "OpenGLSomething",
+        m_state.windowWidth,
+        m_state.windowHeight,
+        SDL_WINDOW_OPENGL | SDL_WINDOW_RESIZABLE | SDL_WINDOW_HIGH_PIXEL_DENSITY
+    );
     if (window == nullptr)
     {
-        std::cout << "Failed to create GLFW window" << std::endl;
-        glfwTerminate();
+        std::cout << "Failed to create SDL window: " << SDL_GetError() << std::endl;
+        SDL_Quit();
         return false;
     }
 
-    glfwMakeContextCurrent(window);
-    glewExperimental = GL_TRUE;
-
-    if (const GLenum err = glewInit(); err != GLEW_OK)
+    glContext = SDL_GL_CreateContext(window);
+    if (glContext == nullptr)
     {
-        std::cout << "Failed to initialize GLEW: " << glewGetErrorString(err) << std::endl;
-        std::cout << "OpenGL version string: " << glGetString(GL_VERSION) << std::endl;
-
+        std::cout << "Failed to create OpenGL context: " << SDL_GetError() << std::endl;
+        SDL_DestroyWindow(window);
+        window = nullptr;
+        SDL_Quit();
         return false;
     }
 
-    #if defined(__APPLE__)
-        glfwGetFramebufferSize(window, &m_state.windowWidth,
-                                &m_state.windowHeight);
-    #endif
-        glViewport(0, 0, m_state.windowWidth, m_state.windowHeight);
+    if (!SDL_GL_MakeCurrent(window, glContext))
+    {
+        std::cout << "Failed to make OpenGL context current: " << SDL_GetError() << std::endl;
+        SDL_GL_DestroyContext(glContext);
+        glContext = nullptr;
+        SDL_DestroyWindow(window);
+        window = nullptr;
+        SDL_Quit();
+        return false;
+    }
 
+    if (!gladLoadGLLoader(reinterpret_cast<GLADloadproc>(SDL_GL_GetProcAddress)))
+    {
+        std::cout << "Failed to initialize GLAD" << std::endl;
+        SDL_GL_DestroyContext(glContext);
+        glContext = nullptr;
+        SDL_DestroyWindow(window);
+        window = nullptr;
+        SDL_Quit();
+        return false;
+    }
+
+    std::cout << "Video driver: " << SDL_GetCurrentVideoDriver()
+              << ", OpenGL version: " << glGetString(GL_VERSION) << std::endl;
+
+    SDL_GetWindowSizeInPixels(window, &m_state.windowWidth, &m_state.windowHeight);
+    glViewport(0, 0, m_state.windowWidth, m_state.windowHeight);
 
     InputManager::Initialize(window);
     InputManager::SetMouseCursorVisible(false);

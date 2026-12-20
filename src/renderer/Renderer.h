@@ -4,7 +4,7 @@
 #include "Mesh.h"
 #include "Shader.h"
 #include <memory>
-#include <GL/glew.h>
+#include <glad/glad.h>
 
 class Renderer
 {

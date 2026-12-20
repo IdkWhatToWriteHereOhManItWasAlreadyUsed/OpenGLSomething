@@ -12,12 +12,12 @@
 #include <world/chunk/rendering/RayCaster.h>
 #include <thread>
 #include <world/block/BlocksManager.h>
-#include <imgui/imgui.h>
+#include <imgui.h>
 #include "InputManager.h"
-#include <imgui/imgui_impl_glfw.h>
-#include <GL/glew.h>
-#include <GLFW/glfw3.h>
-#include <imgui/imgui_impl_opengl3.h>
+#include <imgui_impl_sdl3.h>
+#include <glad/glad.h>
+#include <SDL3/SDL.h>
+#include <imgui_impl_opengl3.h>
 #include <glm/fwd.hpp>
 #include <world/block/Block.h>
 #include <world/chunk/rendering/ChunkGraphicalData.h>
@@ -25,16 +25,31 @@
 
 void Game::Run()
 {
+    m_running = true;
     std::thread worldThread(&Game::WorldUpdateLoop, this);
     world.Update(camera.Position.x - 16, camera.Position.z - 16);
     MainLoop();
+    m_running = false;
     worldThread.join();
 }
 
 void Game::MainLoop()
 {
-    while (!glfwWindowShouldClose(window))
+    while (m_running)
     {
+        SDL_Event event;
+        while (SDL_PollEvent(&event))
+        {
+            ImGui_ImplSDL3_ProcessEvent(&event);
+            InputManager::ProcessEvent(&event);
+
+            if (event.type == SDL_EVENT_QUIT ||
+                event.type == SDL_EVENT_WINDOW_CLOSE_REQUESTED)
+            {
+                m_running = false;
+            }
+        }
+
         ProcessInput();
 
         UpdateTiming();
@@ -45,14 +60,13 @@ void Game::MainLoop()
         RenderCrosshair();
 
         RenderUI();
-        glfwSwapBuffers(window);
-        glfwPollEvents();
+        SDL_GL_SwapWindow(window);
     }
 }
 
 void Game::UpdateTiming()
 {
-    float currentFrame = glfwGetTime();
+    float currentFrame = static_cast<float>(SDL_GetTicks()) / 1000.0f;
     m_state.deltaTime = currentFrame - m_state.lastFrame;
     m_state.lastFrame = currentFrame;
 }
@@ -63,7 +77,7 @@ void Game::UpdatePerformanceStats()
     static int frameCount = 0;
     static size_t initialMemory = 0;
 
-    double currentFrame = glfwGetTime();
+    double currentFrame = static_cast<double>(SDL_GetTicks()) / 1000.0;
     frameCount++;
 
     double timeSinceLastFPS = currentFrame - lastFPSTime;
@@ -112,9 +126,9 @@ RayCastResult Game::PerformRayCast() const
 
 void Game::WorldUpdateLoop()
 {
-    while (!glfwWindowShouldClose(window))
+    while (m_running)
     {
-        ImGui_ImplGlfw_Sleep(52);
+        SDL_Delay(52);
         world.Update(camera.Position.x, camera.Position.z);
     }
 }
@@ -122,23 +136,23 @@ void Game::WorldUpdateLoop()
 void Game::ProcessInput()
 {
     glm::vec2 mouseOffset = InputManager::GetMouseDelta();
-    if (InputManager::IsKeyDown(GLFW_KEY_W))
+    if (InputManager::IsKeyDown(SDL_SCANCODE_W))
         camera.ProcessKeyboard(FORWARD, m_state.deltaTime);
-    if (InputManager::IsKeyDown(GLFW_KEY_S))
+    if (InputManager::IsKeyDown(SDL_SCANCODE_S))
         camera.ProcessKeyboard(BACKWARD, m_state.deltaTime);
-    if (InputManager::IsKeyDown(GLFW_KEY_A))
+    if (InputManager::IsKeyDown(SDL_SCANCODE_A))
         camera.ProcessKeyboard(LEFT, m_state.deltaTime);
-    if (InputManager::IsKeyDown(GLFW_KEY_D))
+    if (InputManager::IsKeyDown(SDL_SCANCODE_D))
         camera.ProcessKeyboard(RIGHT, m_state.deltaTime);
-    if (InputManager::IsKeyDown(GLFW_KEY_ESCAPE))
-        glfwSetWindowShouldClose(window, true);
+    if (InputManager::IsKeyDown(SDL_SCANCODE_ESCAPE))
+        m_running = false;
 
     InputManager::UpdateCursorLock();
 
     if (InputManager::lockCursor)
     {
         camera.ProcessMouseMovement(mouseOffset.x, mouseOffset.y);
-        if (InputManager::IsMouseButtonPressed(GLFW_MOUSE_BUTTON_RIGHT))
+        if (InputManager::IsMouseButtonPressed(SDL_BUTTON_RIGHT))
         {
             if (m_state.selectedBlock.blockInfo)
             {
@@ -149,7 +163,7 @@ void Game::ProcessInput()
         }
         else
         {
-            if (InputManager::IsMouseButtonPressed(GLFW_MOUSE_BUTTON_LEFT))
+            if (InputManager::IsMouseButtonPressed(SDL_BUTTON_LEFT))
             {
                 if (m_state.lastRCR.blockInfo)
                 {
@@ -165,9 +179,21 @@ void Game::ProcessInput()
 
 void Game::Cleanup()
 {
+    m_running = false;
+
     ImGui_ImplOpenGL3_Shutdown();
-    ImGui_ImplGlfw_Shutdown();
+    ImGui_ImplSDL3_Shutdown();
     ImGui::DestroyContext();
 
-    glfwTerminate();
+    if (glContext)
+    {
+        SDL_GL_DestroyContext(glContext);
+        glContext = nullptr;
+    }
+    if (window)
+    {
+        SDL_DestroyWindow(window);
+        window = nullptr;
+    }
+    SDL_Quit();
 }
