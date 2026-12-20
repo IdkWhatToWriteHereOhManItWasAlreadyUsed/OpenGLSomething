@@ -12,6 +12,17 @@ elseif(UNIX AND NOT APPLE)
     set(LINUX TRUE)
 endif()
 
+# Флаги компиляции для разных платформ
+if(LINUX)
+    set(CMAKE_CXX_FLAGS_DEBUG "-g -O0")
+    set(CMAKE_CXX_FLAGS_RELWITHDEBINFO "-O3 -g -ffast-math")
+    set(CMAKE_CXX_FLAGS_RELEASE "-O3 -DNDEBUG -ffast-math -march=native -mtune=native")
+elseif(MACOS)
+    set(CMAKE_CXX_FLAGS_DEBUG "-g -O0")
+    set(CMAKE_CXX_FLAGS_RELWITHDEBINFO "-O3 -g -ffast-math")
+    set(CMAKE_CXX_FLAGS_RELEASE "-O3 -DNDEBUG -ffast-math")
+endif()
+
 find_package(SDL3 REQUIRED)
 find_package(glad REQUIRED)
 find_package(glm REQUIRED)
@@ -19,23 +30,31 @@ find_package(nlohmann_json REQUIRED)
 find_package(stb REQUIRED)
 find_package(imgui REQUIRED)
 
-file(GLOB_RECURSE SOURCE_FILES
-    "src/*.cpp"
-)
+add_subdirectory(thirdparty)
+add_subdirectory(core)
+add_subdirectory(input)
+add_subdirectory(render)
+add_subdirectory(world)
 
-# OpenGL3 backend ImGui (SDL3 backend уже внутри imgui::imgui)
-list(APPEND SOURCE_FILES
-    "${CMAKE_CURRENT_SOURCE_DIR}/bindings/imgui_impl_opengl3.cpp"
+add_executable(${PROJECT_NAME}
+    main.cpp
+    Game.cpp
+    GameInitialisation.cpp
+    GameRendering.cpp
+    GameUI.cpp
+    bindings/imgui_impl_opengl3.cpp
 )
-
-add_executable(${PROJECT_NAME} ${SOURCE_FILES})
 
 target_include_directories(${PROJECT_NAME} PRIVATE
-    "${CMAKE_CURRENT_SOURCE_DIR}/src"
+    "${CMAKE_CURRENT_SOURCE_DIR}"
     "${CMAKE_CURRENT_SOURCE_DIR}/bindings"
 )
 
 target_link_libraries(${PROJECT_NAME} PRIVATE
+    core
+    input
+    render
+    world
     sdl::sdl
     glad::glad
     glm::glm
@@ -49,30 +68,6 @@ target_link_libraries(${PROJECT_NAME} PRIVATE
 if(LINUX)
     find_library(LIBDECOR_LIBRARY NAMES decor-0 REQUIRED)
     target_link_libraries(${PROJECT_NAME} PRIVATE ${LIBDECOR_LIBRARY})
-endif()
-
-# Флаги компиляции для разных платформ
-if(LINUX)
-    set(CMAKE_CXX_FLAGS_DEBUG "-g -O0")
-    set(CMAKE_CXX_FLAGS_RELWITHDEBINFO "-O3 -g -ffast-math")
-    set(CMAKE_CXX_FLAGS_RELEASE "-O3 -DNDEBUG -ffast-math -march=native -mtune=native")
-elseif(MACOS)
-    set(CMAKE_CXX_FLAGS_DEBUG "-g -O0")
-    set(CMAKE_CXX_FLAGS_RELWITHDEBINFO "-O3 -g -ffast-math")
-    set(CMAKE_CXX_FLAGS_RELEASE "-O3 -DNDEBUG -ffast-math")
-endif()
-
-target_compile_options(${PROJECT_NAME} PRIVATE
-    $<$<CONFIG:Debug>:-g -O0>
-    $<$<CONFIG:RelWithDebInfo>:-O3 -g -ffast-math>
-    $<$<CONFIG:Release>:-O3 -DNDEBUG -ffast-math>
-)
-
-# Дополнительные флаги для Linux
-if(LINUX)
-    target_compile_options(${PROJECT_NAME} PRIVATE
-        $<$<CONFIG:Release>:-march=native -mtune=native>
-    )
 endif()
 
 add_custom_command(
