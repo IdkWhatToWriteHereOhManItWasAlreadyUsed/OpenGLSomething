@@ -1,4 +1,4 @@
-﻿#include "Game.hpp"
+﻿#include <core/Game.hpp>
 #include <clocale>
 #include <filesystem>
 #include <iostream>

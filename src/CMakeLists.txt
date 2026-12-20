@@ -31,35 +31,22 @@ find_package(stb REQUIRED)
 find_package(imgui REQUIRED)
 
 add_subdirectory(thirdparty)
-add_subdirectory(core)
 add_subdirectory(input)
 add_subdirectory(render)
 add_subdirectory(world)
+add_subdirectory(core)
 
 add_executable(${PROJECT_NAME}
         main.cpp
-        Game.cpp
-        GameInitialisation.cpp
-        GameRendering.cpp
-        GameUI.cpp
         bindings/imgui_impl_opengl3.cpp
 )
 
 target_include_directories(${PROJECT_NAME} PRIVATE
-    ".."
     "bindings"
 )
 
 target_link_libraries(${PROJECT_NAME} PRIVATE
     core
-    input
-    render
-    world
-    sdl::sdl
-    glad::glad
-    glm::glm
-    nlohmann_json::nlohmann_json
-    stb::stb
     imgui::imgui
     ${CMAKE_DL_LIBS}
 )
