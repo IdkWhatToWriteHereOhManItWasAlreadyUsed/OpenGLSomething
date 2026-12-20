@@ -61,7 +61,6 @@ CMakeUserPresets.json
 *.dwo
 
 build
-bindings
 .cache
 .vscode
 
