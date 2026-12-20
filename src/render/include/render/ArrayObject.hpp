@@ -1,5 +1,7 @@
 ﻿#pragma once
 
+#include <cstdint>
+
 #include <vector>
 #include <glad/glad.h> 
 
@@ -23,15 +25,15 @@ public:
     void Deactivate();
     bool IsActive() const;
 
-    void AttribPointer(GLuint index, GLint elementsPerVertex, AttribType type, GLsizei stride, GLsizei offset);
+    void AttribPointer(std::uint32_t index, std::int32_t elementsPerVertex, AttribType type, std::int32_t stride, std::int32_t offset);
 
-    void DrawElements(GLint start, GLsizei count);
+    void DrawElements(std::int32_t start, std::int32_t count);
 
     void DisableAttribAll();
     void Delete();
 
 private:
-    GLuint m_arrayID = 0;
+    std::uint32_t m_arrayID = 0;
     bool m_active = false;
-    std::vector<GLuint> m_attribsList;
+    std::vector<std::uint32_t> m_attribsList;
 };

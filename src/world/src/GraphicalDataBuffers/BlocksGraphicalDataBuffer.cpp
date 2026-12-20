@@ -1,4 +1,5 @@
 ﻿#include <world/GraphicalDataBuffers/BlocksGraphicalDataBuffer.hpp>
+#include <cstdint>
 #include <world/chunk/rendering/ChunkGraphicalData.hpp>
 #include <iostream>
 #include <utility>
@@ -23,10 +24,10 @@ BlocksGraphicalDataBuffer::BlocksGraphicalDataBuffer()
     m_maxIndexToAdd = 3000;
 }
 
-GLuint BlocksGraphicalDataBuffer::Write(VertexDataPair data, AABB aabb)
+std::uint32_t BlocksGraphicalDataBuffer::Write(VertexDataPair data, AABB aabb)
 {
     std::lock_guard<std::mutex> lock(m_mutex);
-    GLuint id;
+    std::uint32_t id;
 
     if (!m_indicesToAdd.empty())
     {
@@ -41,7 +42,7 @@ GLuint BlocksGraphicalDataBuffer::Write(VertexDataPair data, AABB aabb)
     return id;
 }
 
-void BlocksGraphicalDataBuffer::DeleteAt(GLuint id)
+void BlocksGraphicalDataBuffer::DeleteAt(std::uint32_t id)
 {
     if (!id) return;
 
@@ -71,7 +72,7 @@ std::vector<GraphicalBufferItem>& BlocksGraphicalDataBuffer::LoadGraphicalData()
     std::lock_guard<std::mutex> lock(m_mutex);
     while (!m_indicesToDelete.empty())
     {
-        GLuint id = m_indicesToDelete.top();
+        std::uint32_t id = m_indicesToDelete.top();
         m_indicesToDelete.pop();
         if (id < m_graphicalData.size() && !m_graphicalData[id].isDeleted)
         {
@@ -83,7 +84,7 @@ std::vector<GraphicalBufferItem>& BlocksGraphicalDataBuffer::LoadGraphicalData()
 
     for (auto& pending : m_pending_writes)
     {
-        GLuint id = pending.id;
+        std::uint32_t id = pending.id;
         if (id >= m_graphicalData.size())
             m_graphicalData.resize(id + 1);
 

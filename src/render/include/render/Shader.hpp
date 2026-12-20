@@ -1,3 +1,4 @@
+#include <cstdint>
 #ifndef SHADER_H
 #define SHADER_H
 
@@ -11,8 +12,8 @@
 class Shader
 {
 private:
-    GLuint Program;
-    robin_hood::unordered_flat_map<std::string, GLint> uniformCache;
+    std::uint32_t Program;
+    robin_hood::unordered_flat_map<std::string, std::int32_t> uniformCache;
 
 public:
     Shader() : Program(0) 
@@ -56,33 +57,33 @@ public:
         glUseProgram(Program);
     }
 
-    GLint GetUniformLocation(const std::string& name) {
+    std::int32_t GetUniformLocation(const std::string& name) {
         auto it = uniformCache.find(name);
         if (it != uniformCache.end()) {
             return it->second;
         }
 
-        GLint location = glGetUniformLocation(Program, name.c_str());
+        std::int32_t location = glGetUniformLocation(Program, name.c_str());
         uniformCache[name] = location;
         return location;
     }
 
     void SetUniform1i(const std::string& name, int value) {
-        GLint loc = GetUniformLocation(name);
+        std::int32_t loc = GetUniformLocation(name);
         if (loc != -1) {
             glUniform1i(loc, value);
         }
     }
 
     void SetUniform1f(const std::string& name, float value) {
-        GLint loc = GetUniformLocation(name);
+        std::int32_t loc = GetUniformLocation(name);
         if (loc != -1) {
             glUniform1f(loc, value);
         }
     }
 
     void SetUniform3f(const std::string& name, float x, float y, float z) {
-        GLint loc = GetUniformLocation(name);
+        std::int32_t loc = GetUniformLocation(name);
         if (loc != -1) {
             glUniform3f(loc, x, y, z);
         }
@@ -93,7 +94,7 @@ public:
     }
 
     void SetUniform4f(const std::string& name, float x, float y, float z, float w) {
-        GLint loc = GetUniformLocation(name);
+        std::int32_t loc = GetUniformLocation(name);
         if (loc != -1) {
             glUniform4f(loc, x, y, z, w);
         }
@@ -104,7 +105,7 @@ public:
     }
 
     void SetUniformMatrix4fv(const std::string& name, const glm::mat4& matrix) {
-        GLint loc = GetUniformLocation(name);
+        std::int32_t loc = GetUniformLocation(name);
         if (loc != -1) {
             glUniformMatrix4fv(loc, 1, GL_FALSE, glm::value_ptr(matrix));
         }
@@ -114,12 +115,12 @@ public:
         SetUniform1i(name, textureUnit);
     }
 
-    GLuint GetID() const { return Program; }
+    std::uint32_t GetID() const { return Program; }
     bool IsValid() const { return Program != 0; }
 
 private:
-    void CheckCompileErrors(GLuint shader, const std::string& type);
-    void CheckLinkErrors(GLuint program);
+    void CheckCompileErrors(std::uint32_t shader, const std::string& type);
+    void CheckLinkErrors(std::uint32_t program);
     static std::string ReadFileFast(const char* filePath);
 };
 

@@ -1,4 +1,5 @@
 ﻿#include <render/ArrayObject.hpp>
+#include <cstdint>
 #include <iostream>
 
 
@@ -50,14 +51,14 @@ bool ArrayObject::IsActive() const
     return m_active;
 }
 
-void ArrayObject::AttribPointer(GLuint index, GLint elementsPerVertex, AttribType type, GLsizei stride, GLsizei offset)
+void ArrayObject::AttribPointer(std::uint32_t index, std::int32_t elementsPerVertex, AttribType type, std::int32_t stride, std::int32_t offset)
 {
     m_attribsList.push_back(index);
     glEnableVertexAttribArray(index);
-    glVertexAttribPointer(index, elementsPerVertex, static_cast<GLenum>(type), GL_FALSE, stride, reinterpret_cast<void*>(offset));
+    glVertexAttribPointer(index, elementsPerVertex, static_cast<std::uint32_t>(type), GL_FALSE, stride, reinterpret_cast<void*>(offset));
 }
 
-void ArrayObject::DrawElements(GLint start, GLsizei count)
+void ArrayObject::DrawElements(std::int32_t start, std::int32_t count)
 {
     Activate();
     glDrawElements
@@ -72,7 +73,7 @@ void ArrayObject::DrawElements(GLint start, GLsizei count)
 
 void ArrayObject::DisableAttribAll() 
 {
-    for (GLuint attrib : m_attribsList) 
+    for (std::uint32_t attrib : m_attribsList) 
         glDisableVertexAttribArray(attrib);
 }
 

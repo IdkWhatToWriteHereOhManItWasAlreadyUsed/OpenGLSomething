@@ -1,5 +1,7 @@
 ﻿#pragma once
 
+#include <cstdint>
+
 #include <vector>
 #include <utility> 
 #include <render/ArrayObject.hpp>
@@ -26,13 +28,13 @@ public:
     Mesh& operator=(Mesh&& other) noexcept;
 
     void Create();
-    void SetData(std::vector<Vertex> vertices, std::vector<GLuint> indices);
+    void SetData(std::vector<Vertex> vertices, std::vector<std::uint32_t> indices);
     void SetupMesh();
     void Draw();
     void Delete();
 
     std::vector<Vertex>& getVertices() { return m_vertices; }
-    std::vector<GLuint>& getIndices() { return m_indices; }
+    std::vector<std::uint32_t>& getIndices() { return m_indices; }
 
 private:
     ArrayObject m_VAO = ArrayObject();
@@ -40,5 +42,5 @@ private:
     BufferObject m_EBO = BufferObject(BufferType::ElementBuffer);
 
     std::vector<Vertex> m_vertices;
-    std::vector<GLuint> m_indices;
+    std::vector<std::uint32_t> m_indices;
 };

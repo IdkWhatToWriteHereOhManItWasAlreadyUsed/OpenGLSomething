@@ -1,7 +1,8 @@
 ﻿#include <render/BufferObject.hpp>
+#include <cstdint>
 
 BufferObject::BufferObject(BufferType type)
-    : m_type(static_cast<GLenum>(type))
+    : m_type(static_cast<std::uint32_t>(type))
 {
 
 }

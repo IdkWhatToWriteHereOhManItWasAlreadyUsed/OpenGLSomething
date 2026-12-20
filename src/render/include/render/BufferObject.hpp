@@ -1,5 +1,7 @@
 ﻿#pragma once
 
+#include <cstdint>
+
 
 #include <glad/glad.h>
 
@@ -27,7 +29,7 @@ public:
     BufferObject& operator=(BufferObject&& other) noexcept;
 
     template<typename T>
-    void SetData(const std::vector<T>& data, GLenum hint)
+    void SetData(const std::vector<T>& data, std::uint32_t hint)
     {
         if (data.empty())
             return;
@@ -43,6 +45,6 @@ public:
     void Delete();
 
 private:
-    GLuint m_bufferID = 0;
-    GLenum m_type;
+    std::uint32_t m_bufferID = 0;
+    std::uint32_t m_type;
 };

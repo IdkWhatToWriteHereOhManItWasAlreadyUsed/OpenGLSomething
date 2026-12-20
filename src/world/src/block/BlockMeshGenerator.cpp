@@ -1,4 +1,5 @@
-﻿/*
+﻿#include <cstdint>
+/*
 
     0   1
     3   2    
@@ -79,7 +80,7 @@ void BlockMeshGenerator::InitialiseCachesMeshes()
     }
 }
 
-std::pair<std::vector<Vertex>, std::vector<GLuint>> BlockMeshGenerator::GetBlockMeshData(
+std::pair<std::vector<Vertex>, std::vector<std::uint32_t>> BlockMeshGenerator::GetBlockMeshData(
     const Block& block,
     const Block* back,
     const Block* front,
@@ -90,7 +91,7 @@ std::pair<std::vector<Vertex>, std::vector<GLuint>> BlockMeshGenerator::GetBlock
 )
 {
     std::vector<Vertex> blockVertices;
-    std::vector<GLuint> blockIndices;
+    std::vector<std::uint32_t> blockIndices;
     if (!block.blockInfo)
         return std::pair(blockVertices, blockIndices);
 

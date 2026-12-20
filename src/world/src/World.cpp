@@ -1,4 +1,5 @@
 ﻿#include <world/World.hpp>
+#include <cstdint>
 #include <algorithm>
 #include <array>
 #include <cmath>
@@ -58,7 +59,7 @@ void World::UpdateChunks(float playerX, float playerZ)
     std::vector<std::pair<int, int>> chunksToRemove;
     std::vector<std::pair<int, int>> chunksToUpdate;
     std::vector<std::pair<int, int>> chunksToProcess;
-    std::array<std::unordered_set<GLuint>, static_cast<int>(GeometryType::Count)> meshesToDelete;
+    std::array<std::unordered_set<std::uint32_t>, static_cast<int>(GeometryType::Count)> meshesToDelete;
 
     if (playerX != prevPlayerX || playerZ != prevPlayerZ)
     {   
@@ -305,7 +306,7 @@ void World::SetBlock(int x, int y, int z, Block block)
     }
 }
 
-RayCastResult World::GetBlockPlayerLooksAt(glm::vec3 rayStart, glm::vec3 rayDir, GLfloat distance) const
+RayCastResult World::GetBlockPlayerLooksAt(glm::vec3 rayStart, glm::vec3 rayDir, float distance) const
 {
     return RayCaster::castRay(rayStart, rayDir, this, distance);
 }

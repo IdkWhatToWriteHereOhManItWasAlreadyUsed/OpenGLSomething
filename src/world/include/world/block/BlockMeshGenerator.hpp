@@ -1,4 +1,6 @@
 ﻿/*#pragma once
+
+#include <cstdint>
 #include <vector>
 #include <array>
 #include <render/Mesh.hpp>
@@ -7,7 +9,7 @@
 class BlockMeshGenerator
 {
 public:
-    static std::pair<std::vector<Vertex>, std::vector<GLuint>> GetBlockMeshData(
+    static std::pair<std::vector<Vertex>, std::vector<std::uint32_t>> GetBlockMeshData(
         const Block& block,
         const Block* back,
         const Block* front,
@@ -36,7 +38,7 @@ public:
 public:
     
     static void InitialiseCachesMeshes();
-    static std::pair<std::vector<Vertex>, std::vector<GLuint>> GetBlockMeshData(
+    static std::pair<std::vector<Vertex>, std::vector<std::uint32_t>> GetBlockMeshData(
         const Block& block,
         const Block* back,
         const Block* front,

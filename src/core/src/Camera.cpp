@@ -1,12 +1,12 @@
 ﻿#include <core/Camera.hpp>
 
-const GLfloat YAW = 0.0f;
-const GLfloat PITCH = 0.0f;
-const GLfloat SPEED = 40.0f;
-const GLfloat SENSITIVTY = 0.25f;
-const GLfloat ZOOM = 70.0f;
+const float YAW = 0.0f;
+const float PITCH = 0.0f;
+const float SPEED = 40.0f;
+const float SENSITIVTY = 0.25f;
+const float ZOOM = 70.0f;
 
-Camera::Camera(glm::vec3 position, glm::vec3 up, GLfloat yaw, GLfloat pitch) :
+Camera::Camera(glm::vec3 position, glm::vec3 up, float yaw, float pitch) :
     Front(glm::vec3(0.0f, 0.0f, -1.0f)),
     MovementSpeed(SPEED),
     MouseSensitivity(SENSITIVTY),
@@ -19,9 +19,9 @@ Camera::Camera(glm::vec3 position, glm::vec3 up, GLfloat yaw, GLfloat pitch) :
     this->updateCameraVectors();
 }
 
-Camera::Camera(GLfloat posX, GLfloat posY, GLfloat posZ,
-    GLfloat upX, GLfloat upY, GLfloat upZ,
-    GLfloat yaw, GLfloat pitch) :
+Camera::Camera(float posX, float posY, float posZ,
+    float upX, float upY, float upZ,
+    float yaw, float pitch) :
     Front(glm::vec3(0.0f, 0.0f, -1.0f)),
     MovementSpeed(SPEED),
     MouseSensitivity(SENSITIVTY),
@@ -39,9 +39,9 @@ glm::mat4 Camera::GetViewMatrix() const
     return glm::lookAt(this->Position, this->Position + this->Front, this->Up);
 }
 
-void Camera::ProcessKeyboard(Camera_Movement direction, GLfloat deltaTime)
+void Camera::ProcessKeyboard(Camera_Movement direction, float deltaTime)
 {
-    GLfloat velocity = this->MovementSpeed * deltaTime;
+    float velocity = this->MovementSpeed * deltaTime;
     if (direction == FORWARD)
         this->Position += this->Front * velocity;
     if (direction == BACKWARD)
@@ -52,7 +52,7 @@ void Camera::ProcessKeyboard(Camera_Movement direction, GLfloat deltaTime)
         this->Position += this->Right * velocity;
 }
 
-void Camera::ProcessMouseMovement(GLfloat xoffset, GLfloat yoffset, GLboolean constrainPitch)
+void Camera::ProcessMouseMovement(float xoffset, float yoffset, bool constrainPitch)
 {
     xoffset *= this->MouseSensitivity;
     yoffset *= this->MouseSensitivity;
@@ -68,7 +68,7 @@ void Camera::ProcessMouseMovement(GLfloat xoffset, GLfloat yoffset, GLboolean co
     this->updateCameraVectors();
 }
 
-void Camera::ProcessMouseScroll(GLfloat yoffset)
+void Camera::ProcessMouseScroll(float yoffset)
 {
     if (this->Zoom >= 1.0f && this->Zoom <= 45.0f)
         this->Zoom -= yoffset / 3;

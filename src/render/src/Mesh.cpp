@@ -1,4 +1,5 @@
 ﻿#include <render/Mesh.hpp>
+#include <cstdint>
 #include <render/ArrayObject.hpp>
 #include <vector>
 
@@ -50,7 +51,7 @@ void Mesh::Create()
     m_EBO.Create();
 }
 
-void Mesh::SetData(std::vector<Vertex> vertices, std::vector<GLuint> indices)
+void Mesh::SetData(std::vector<Vertex> vertices, std::vector<std::uint32_t> indices)
 {
     m_vertices = std::move(vertices);
     m_indices = std::move(indices);

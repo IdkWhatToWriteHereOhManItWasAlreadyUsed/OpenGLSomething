@@ -3,8 +3,6 @@
 #include <vector>
 #include <glm/glm.hpp>
 #include <glm/gtc/matrix_transform.hpp>
-#include <glad/glad.h>
-
 enum Camera_Movement 
 {
     FORWARD,
@@ -13,11 +11,11 @@ enum Camera_Movement
     RIGHT
 };
 
-extern const GLfloat YAW;
-extern const GLfloat PITCH;
-extern const GLfloat SPEED;
-extern const GLfloat SENSITIVTY;
-extern const GLfloat ZOOM;
+extern const float YAW;
+extern const float PITCH;
+extern const float SPEED;
+extern const float SENSITIVTY;
+extern const float ZOOM;
 
 class Camera
 {
@@ -28,29 +26,29 @@ public:
     glm::vec3 Right;
     glm::vec3 WorldUp;
 
-    GLfloat Yaw;
-    GLfloat Pitch;
+    float Yaw;
+    float Pitch;
 
-    GLfloat MovementSpeed;
-    GLfloat MouseSensitivity;
-    GLfloat Zoom;
+    float MovementSpeed;
+    float MouseSensitivity;
+    float Zoom;
 
     Camera(glm::vec3 position = glm::vec3(0.0f, 0.0f, 0.0f),
         glm::vec3 up = glm::vec3(0.0f, 1.0f, 0.0f),
-        GLfloat yaw = YAW,
-        GLfloat pitch = PITCH);
+        float yaw = YAW,
+        float pitch = PITCH);
 
-    Camera(GLfloat posX, GLfloat posY, GLfloat posZ,
-        GLfloat upX, GLfloat upY, GLfloat upZ,
-        GLfloat yaw, GLfloat pitch);
+    Camera(float posX, float posY, float posZ,
+        float upX, float upY, float upZ,
+        float yaw, float pitch);
 
     glm::mat4 GetViewMatrix() const;
 
-    void ProcessKeyboard(Camera_Movement direction, GLfloat deltaTime);
+    void ProcessKeyboard(Camera_Movement direction, float deltaTime);
 
-    void ProcessMouseMovement(GLfloat xoffset, GLfloat yoffset, GLboolean constrainPitch = true);
+    void ProcessMouseMovement(float xoffset, float yoffset, bool constrainPitch = true);
 
-    void ProcessMouseScroll(GLfloat yoffset);
+    void ProcessMouseScroll(float yoffset);
 
     void updateCameraVectors();
 };

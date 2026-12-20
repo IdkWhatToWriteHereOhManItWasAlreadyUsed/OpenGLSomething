@@ -1,20 +1,21 @@
 ﻿#pragma once
 
+#include <cstdint>
+
 #include "glm/glm.hpp"
-#include <glad/glad.h>
 #include <utility>
 #include <vector>
 #include <render/Mesh.hpp>
 #include <world/chunk/model/Chunk.hpp>
 #include <array>
 
-using VertexDataPair = std::pair<std::vector<Vertex>, std::vector<GLuint>>;
+using VertexDataPair = std::pair<std::vector<Vertex>, std::vector<std::uint32_t>>;
 typedef std::pair<glm::vec3, glm::vec3> AABB;
 
 struct MeshData
 {
     VertexDataPair Data;
-    GLuint IDinBuffer = 0;
+    std::uint32_t IDinBuffer = 0;
 };
 
 enum class GeometryType: std::size_t

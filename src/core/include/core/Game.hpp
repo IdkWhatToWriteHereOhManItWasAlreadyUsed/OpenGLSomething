@@ -1,5 +1,7 @@
 ﻿#pragma once
 
+#include <cstdint>
+
 #include <imgui.h>
 #include <imgui_impl_sdl3.h>
 #include <SDL3/SDL.h>
@@ -10,7 +12,6 @@
 #include <world/chunk/rendering/RayCaster.hpp>
 #include <memory>
 #include <atomic>
-#include <glad/glad.h>
 #include <glm/fwd.hpp>
 #include <world/block/Block.hpp>
 #include <render/lighting/Lights.hpp>
@@ -24,8 +25,8 @@ struct GlobalState
     int windowWidth = 800;
     int windowHeight = 600;
 
-    GLfloat deltaTime = 0.0f;
-    GLfloat lastFrame = 0.0f;
+    float deltaTime = 0.0f;
+    float lastFrame = 0.0f;
 
     // World
     int loadingDistance = 4;
@@ -70,15 +71,15 @@ private:
 
     struct GBuffer
     {
-        GLuint FBO;
-        GLuint textures[static_cast<int>(GBufferTexture::Count)];
-        GLuint depthTexture;
+        std::uint32_t FBO;
+        std::uint32_t textures[static_cast<int>(GBufferTexture::Count)];
+        std::uint32_t depthTexture;
     };
 
     struct ZBuffer
     {
-        GLuint FBO;
-        GLuint depthTexture;
+        std::uint32_t FBO;
+        std::uint32_t depthTexture;
     };
 
 private:
@@ -94,9 +95,9 @@ private:
     GBuffer gBuffer;
     ZBuffer zBuffer;
 
-    GLuint m_blocksTextureAtlas = 0;
-    GLuint m_quadVAO = 0;
-    GLuint m_quadVBO = 0;
+    std::uint32_t m_blocksTextureAtlas = 0;
+    std::uint32_t m_quadVAO = 0;
+    std::uint32_t m_quadVBO = 0;
 
     std::vector<Mesh*> m_batchQueue;
 

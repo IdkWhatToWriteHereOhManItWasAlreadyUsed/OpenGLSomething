@@ -6,7 +6,6 @@
 #include <world/chunk/ChunkInstance.hpp>
 #include <cmath>
 #include <utility>
-#include <glad/glad.h>
 #include <glm/fwd.hpp>
 #include <world/block/Block.hpp>
 #include <array>
@@ -57,7 +56,7 @@ public:
 
     const Block* GetBlock(int x, int y, int z) const;
     void SetBlock(int x, int y, int z, Block block);
-    RayCastResult GetBlockPlayerLooksAt(glm::vec3 rayStart, glm::vec3 rayDir, GLfloat distance = 16.0f) const;
+    RayCastResult GetBlockPlayerLooksAt(glm::vec3 rayStart, glm::vec3 rayDir, float distance = 16.0f) const;
 
     std::array<BlocksGraphicalDataBuffer, static_cast<std::size_t>(GeometryType::Count)>& GetBlocksGraphicalData();
 

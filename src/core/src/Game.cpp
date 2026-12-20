@@ -1,4 +1,5 @@
 ﻿#include <core/Game.hpp>
+#include <cstdint>
 
 #ifdef BOJE_CHEL
 #include <windows.h>
@@ -107,7 +108,7 @@ void Game::UpdateCameraMatrices()
     glm::mat4 projection = glm::perspective
     (
         glm::radians(camera.Zoom),
-        static_cast<GLfloat>(m_state.windowWidth) / static_cast<GLfloat>(m_state.windowHeight),
+        static_cast<float>(m_state.windowWidth) / static_cast<float>(m_state.windowHeight),
         0.1f,
         1500.0f
     );
@@ -509,7 +510,7 @@ void Game::InitTexture()
     std::cout << "Loaded texture: " << texturePath 
               << " (" << width << "x" << height << ", " << channels << " channels)" << std::endl;
 
-    GLuint textureID;
+    std::uint32_t textureID;
     glGenTextures(1, &textureID);
     glBindTexture(GL_TEXTURE_2D, textureID);
 
@@ -577,7 +578,7 @@ void Game::InitGBuffer()
     glFramebufferTexture2D(GL_FRAMEBUFFER, GL_DEPTH_ATTACHMENT, GL_TEXTURE_2D,
         gBuffer.depthTexture, 0);
 
-    GLuint attachments[3] =
+    std::uint32_t attachments[3] =
     {
         GL_COLOR_ATTACHMENT0,
         GL_COLOR_ATTACHMENT1,
@@ -585,7 +586,7 @@ void Game::InitGBuffer()
     };
     glDrawBuffers(3, attachments);
 
-    GLenum status = glCheckFramebufferStatus(GL_FRAMEBUFFER);
+    std::uint32_t status = glCheckFramebufferStatus(GL_FRAMEBUFFER);
     if (status != GL_FRAMEBUFFER_COMPLETE) {
         std::cout << "G-Buffer FBO error: " << status << std::endl;
         switch (status) {
@@ -648,8 +649,8 @@ void Game::RenderWorld()
 {
     glm::mat4 view = camera.GetViewMatrix();
     glm::mat4 projection = glm::perspective(glm::radians(camera.Zoom),
-        static_cast<GLfloat>(m_state.windowWidth) /
-        static_cast<GLfloat>(m_state.windowHeight),
+        static_cast<float>(m_state.windowWidth) /
+        static_cast<float>(m_state.windowHeight),
         0.1f, 1500.0f
     );
 
@@ -803,7 +804,7 @@ void Game::RenderWorld()
 
 void Game::RenderLine(const glm::vec3& start, const glm::vec3& end, const glm::vec4& color, float thickness) const
 {
-    static GLuint VAO = 0, VBO = 0;
+    static std::uint32_t VAO = 0, VBO = 0;
     glm::vec3 vertices[] = { start, end };
 
     if (VAO == 0)
@@ -825,7 +826,7 @@ void Game::RenderLine(const glm::vec3& start, const glm::vec3& end, const glm::v
 
     glm::mat4 projection = glm::perspective(
         glm::radians(camera.Zoom),
-        static_cast<GLfloat>(m_state.windowWidth) / static_cast<GLfloat>(m_state.windowHeight),
+        static_cast<float>(m_state.windowWidth) / static_cast<float>(m_state.windowHeight),
         0.1f,
         1500.0f
     );
@@ -851,8 +852,8 @@ void Game::RenderHighlightCube(const RayCastResult& rcr) const
     if (!rcr.hit) return;
 
     static bool initialized = false;
-    static GLuint VAOs[6] = { 0 };
-    static GLuint VBOs[6] = { 0 };
+    static std::uint32_t VAOs[6] = { 0 };
+    static std::uint32_t VBOs[6] = { 0 };
 
     static const glm::vec3 faceVertices[6][6] = {
         {
@@ -923,7 +924,7 @@ void Game::RenderHighlightCube(const RayCastResult& rcr) const
 
     glm::mat4 projection = glm::perspective(
         glm::radians(camera.Zoom),
-        static_cast<GLfloat>(m_state.windowWidth) / static_cast<GLfloat>(m_state.windowHeight),
+        static_cast<float>(m_state.windowWidth) / static_cast<float>(m_state.windowHeight),
         0.1f,
         1500.0f
     );
@@ -954,7 +955,7 @@ void Game::RenderHighlightCube(const RayCastResult& rcr) const
 
 void Game::RenderCrosshair() const
 {
-    static GLuint VAO = 0, VBO = 0;
+    static std::uint32_t VAO = 0, VBO = 0;
     static glm::vec2 vertices[] =
     {
         {-0.02f, 0.0f}, {0.02f, 0.0f},

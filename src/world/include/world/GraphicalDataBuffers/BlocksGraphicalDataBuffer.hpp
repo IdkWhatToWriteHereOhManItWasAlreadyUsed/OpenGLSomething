@@ -1,5 +1,7 @@
 ﻿#pragma once
 
+#include <cstdint>
+
 #include <utility>
 #include <mutex>
 #include <render/Mesh.hpp>
@@ -7,9 +9,7 @@
 #include <vector>
 #include <world/chunk/rendering/ChunkGraphicalData.hpp>
 #include <robin_hood.h>
-#include <glad/glad.h>
-
-using VertexDataPair = std::pair<std::vector<Vertex>, std::vector<GLuint>>;
+using VertexDataPair = std::pair<std::vector<Vertex>, std::vector<std::uint32_t>>;
 
 struct GraphicalBufferItem
 {
@@ -22,7 +22,7 @@ struct PendingWriteData
 {
     VertexDataPair vertexData;
     AABB aabb;
-    GLuint id;
+    std::uint32_t id;
 };
 
 class BlocksGraphicalDataBuffer
@@ -32,8 +32,8 @@ private:
 
 public:
     BlocksGraphicalDataBuffer();
-    GLuint Write(VertexDataPair data, AABB aabb);
-    void DeleteAt(GLuint id);
+    std::uint32_t Write(VertexDataPair data, AABB aabb);
+    void DeleteAt(std::uint32_t id);
     void Clear();
     std::vector<GraphicalBufferItem>& LoadGraphicalData();
 
@@ -135,10 +135,10 @@ public:
 private:
     std::vector<GraphicalBufferItem> m_graphicalData;
     PendingWritesVector m_pending_writes;
-    robin_hood::unordered_flat_set<GLuint> m_pending_ids;
+    robin_hood::unordered_flat_set<std::uint32_t> m_pending_ids;
 
-    std::stack<GLuint> m_indicesToDelete;
-    std::stack<GLuint> m_indicesToAdd;
-    GLuint m_maxIndexToAdd = 0;
+    std::stack<std::uint32_t> m_indicesToDelete;
+    std::stack<std::uint32_t> m_indicesToAdd;
+    std::uint32_t m_maxIndexToAdd = 0;
     mutable std::mutex m_mutex;
 };

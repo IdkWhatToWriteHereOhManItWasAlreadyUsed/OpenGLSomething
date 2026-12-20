@@ -1,5 +1,7 @@
 ﻿#pragma once
 
+#include <cstdint>
+
 #include <vector>
 #include <string>
 #include <render/Mesh.hpp>
@@ -9,7 +11,7 @@ struct Face
     std::string name;
     glm::vec3 normal;
     std::vector<Vertex> vertices;
-    std::vector<GLuint> indices;
+    std::vector<std::uint32_t> indices;
 };
 
 struct Geometry

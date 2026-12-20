@@ -1,4 +1,5 @@
 ﻿#include <render/Shader.hpp>
+#include <cstdint>
 #include <fstream>
 #include <iostream>
 #include <sstream>
@@ -36,17 +37,17 @@ Shader::Shader(const char* vertexPath, const char* fragmentPath, const char* geo
     const char* vShaderCode = vertexCode.c_str();
     const char* fShaderCode = fragmentCode.c_str();
 
-    GLuint vertex = glCreateShader(GL_VERTEX_SHADER);
+    std::uint32_t vertex = glCreateShader(GL_VERTEX_SHADER);
     glShaderSource(vertex, 1, &vShaderCode, nullptr);
     glCompileShader(vertex);
     CheckCompileErrors(vertex, "VERTEX");
 
-    GLuint fragment = glCreateShader(GL_FRAGMENT_SHADER);
+    std::uint32_t fragment = glCreateShader(GL_FRAGMENT_SHADER);
     glShaderSource(fragment, 1, &fShaderCode, nullptr);
     glCompileShader(fragment);
     CheckCompileErrors(fragment, "FRAGMENT");
 
-    GLuint geometry = 0;
+    std::uint32_t geometry = 0;
     if (geometryPath != nullptr) {
         std::string geometryCode = ReadFileFast(geometryPath);
         const char* gShaderCode = geometryCode.c_str();
@@ -75,9 +76,9 @@ Shader::Shader(const char* vertexPath, const char* fragmentPath, const char* geo
 
 }
 
-void Shader::CheckCompileErrors(GLuint shader, const std::string& type) {
-    GLint success;
-    GLchar infoLog[1024];
+void Shader::CheckCompileErrors(std::uint32_t shader, const std::string& type) {
+    std::int32_t success;
+    char infoLog[1024];
 
     glGetShaderiv(shader, GL_COMPILE_STATUS, &success);
     if (!success) {
@@ -87,9 +88,9 @@ void Shader::CheckCompileErrors(GLuint shader, const std::string& type) {
     }
 }
 
-void Shader::CheckLinkErrors(GLuint program) {
-    GLint success;
-    GLchar infoLog[1024];
+void Shader::CheckLinkErrors(std::uint32_t program) {
+    std::int32_t success;
+    char infoLog[1024];
 
     glGetProgramiv(program, GL_LINK_STATUS, &success);
     if (!success) {
